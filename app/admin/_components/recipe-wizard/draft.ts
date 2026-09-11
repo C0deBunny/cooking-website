@@ -243,7 +243,6 @@ export function toPreview(draft: Draft): RecipeView {
     prep_minutes: minutes(draft.prep_minutes),
     cook_minutes: minutes(draft.cook_minutes),
     servings: minutes(draft.servings),
-    notes: null,
 
     // Flat, not a `recipe_images` row array — see the note on `RecipeView` in types/recipes.ts.
     // Carrying the row shape here would make the wizard fabricate a one-element list of fake image

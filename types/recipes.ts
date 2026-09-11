@@ -53,8 +53,21 @@ export type RecipeListItem = Recipe & {
  * hand-written `description: string` once disagreed with a column that was always nullable.
  * This stays a *view* — a subset chosen by what the article shows — while its nullability comes
  * from the schema and cannot drift from it.
+ *
+ * ⚠ **Two components render this type, and a field added here has to reach both.** The redesigned
+ * `components/shared/RecipeArticle` serves the public page, `/admin/preview/[slug]` and the wizard's
+ * Review & Publish panel; `app/admin/_components/recipe-wizard/RecipeArticleCompact` — the
+ * pre-overhaul article, kept deliberately — serves the wizard's live rail. They are allowed to look
+ * different (decisions 1 and 20 of `docs/plans/recipe-detail-overhaul/`); they are not allowed to
+ * disagree about *what a recipe contains*. Add a field to one only and the rail becomes a preview
+ * that omits something the save is about to write, which is a preview that lies. This warning sits
+ * here rather than in either component because here is where the person who could cause it stands.
+ *
+ * `notes` was removed from this view on 2026-09-11 with the Notes section it fed (decision 13). The
+ * column is untouched — `RecipeRow` still reads it off the row — so restoring the section means
+ * adding one name back to the `Pick` below.
  */
-export type RecipeView = Pick<Recipe, "title" | "description" | "difficulty" | "prep_minutes" | "cook_minutes" | "servings" | "notes"> & {
+export type RecipeView = Pick<Recipe, "title" | "description" | "difficulty" | "prep_minutes" | "cook_minutes" | "servings"> & {
   /**
    * The cover's storage path, flat rather than row-shaped, and this follows directly from the
    * paragraph above. A `recipe_images[]` here would make the wizard fabricate a one-element list
