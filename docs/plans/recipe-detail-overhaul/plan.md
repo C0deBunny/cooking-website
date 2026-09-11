@@ -41,22 +41,32 @@ Same content, same data, same queries. No new sections, no schema change, no new
 Read `CLAUDE.md` first — the conventions for imports, Tailwind tokens, server/client boundaries and
 the page-shell pattern all live there and are not repeated here. What is specific to this change:
 
-- **`components/shared/RecipeArticle.tsx` is rendered by four callers**, and its own header comment
-  explains why it lives in `shared/` rather than under a route: `/recipes/[slug]`,
-  `/admin/preview/[slug]`, `ReviewPanel.tsx` and `PreviewRail.tsx`. Three of those get the new design.
+- **`components/shared/RecipeArticle.tsx` is rendered by four callers today**, and its own header
+  comment explains why it lives in `shared/` rather than under a route: `/recipes/[slug]`,
+  `/admin/preview/[slug]`, `ReviewPanel.tsx` and `PreviewRail.tsx`. **After decision 20 there is no
+  single file with four callers** — the first three get the new design in `shared/`, and the fourth
+  renders a moved copy under the wizard's own folder. The header comment has to be rewritten on both
+  sides rather than carried across: the moved file no longer lives in `shared/`, and the new one has
+  three callers, not four.
 - **That file may never gain a server-only import.** It is a server component on two routes _and_ is
   compiled into the wizard's client bundle. The existing comment lists every import it has so an
   addition can be checked against it. The same rule rules out `useState`, which is one of the reasons
   ticking was split out — this change adds no client code at all.
-- **`#ingredients-heading` and `#steps-heading` are load-bearing ids.** `PreviewRail.tsx` queries them
-  to scroll the rail, and its comment calls them "part of its markup contract". The new navigator
-  targets the same two ids.
+- **`#ingredients-heading` and `#steps-heading` are load-bearing ids, and after decision 20 they are
+  load-bearing in two files.** `PreviewRail.tsx` queries them to scroll the rail — but it queries them
+  inside the _moved_ component, not this one, so that markup contract now constrains the moved copy.
+  The new article carries the same two ids for its own `aria-labelledby` and for the navigator, plus
+  `scroll-mt-24`. Both files having them is safe: `RecipeWizard` renders the rail only when
+  `step !== 3` and `ReviewPanel` only when `step === 3`, so they never mount together and no duplicate
+  id is reachable.
 - **Every stored photo is a square the uploader cropped by hand.** `docs/image-storage.md` and
   decision 13 of the recipe-images plan settle that the file _is_ the final framing, which is why
   `RecipeArticle` does no aspect handling at all. The new design keeps that.
 - **`RecipeCard.tsx` holds `tileColor(slug)`** — an FNV-1a hash producing a stable oklch tile for
-  cover-less recipes in the grid. Not used by this plan, but it is the ready-made answer if the
-  cover-less case ever needs one.
+  cover-less recipes in the grid. **Not used here, and decisions 16 and 17 are why**, so this is no
+  longer a loose end to pick up: a draft reserves the hero as a dashed shape rather than a coloured
+  one, because the screen's job is to show what is missing, and a saved recipe with no cover gets no
+  hero at all. It stays the grid's answer, not this page's.
 - `types/recipes.ts` `RecipeView` gains no field. It **loses** one: `notes`, whose only reader was the
   section decision 13 removes.
 - **`prep_minutes`, `cook_minutes`, `servings` and `difficulty` are all optional** in `detailsSchema`.
@@ -89,8 +99,11 @@ orange numerals with no connector line. **Nothing on the page is interactive**, 
 this change entirely server-rendered.
 
 A **floating pill navigator** sits bottom-centre for the whole scroll, anchoring to the two heading
-ids that already exist — which need `scroll-mt-24` to clear the sticky navbar, and which is off in
-the wizard's Review preview, where `overflow-hidden` would break it.
+ids that already exist. Those ids need `scroll-mt-24` so a jump clears the sticky navbar instead of
+parking the card header behind it. The pill itself is **not rendered when `placeholders` is on** —
+that is the wizard's Review preview, where `ReviewPanel`'s `overflow-hidden` wrapper becomes the
+sticky element's scroll container and the pill would land on the last method card instead of
+floating.
 
 One icon rule across the whole page: **18px, `currentColor`, no tinted tiles**, from `lucide-react`
 which is already a dependency.

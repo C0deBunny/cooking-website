@@ -1,10 +1,11 @@
 // import lib
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { cn } from "@/lib/utils";
 import { getRecipeBySlug } from "@/lib/recipes/queries";
 
 // import components
-import RecipeArticle, { toRecipeView } from "@/components/shared/RecipeArticle";
+import RecipeArticle, { toRecipeView, RECIPE_BAND_TINT } from "@/components/shared/RecipeArticle";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // import types
@@ -47,20 +48,46 @@ async function RecipeContent({ params }: Props) {
   return <RecipeArticle recipe={toRecipeView(recipe)} />;
 }
 
+/**
+ * The same geometry as RecipeArticle, so the swap when the recipe arrives is invisible: tinted
+ * band, then the welded hero object — square plus a four-cell stat bar inside one border.
+ *
+ * ⚠ This is one of **two** skeletons that draw this layout. The other is PreviewFallback in
+ * app/admin/preview/[slug]/page.tsx, and it is the one that gets forgotten, because it lives in a
+ * different file from the page everyone is thinking about. Change the shape here and change it
+ * there, or that route flashes a stale layout on every cold load.
+ */
 function RecipeFallback() {
   return (
     <div className="w-full">
-      <div className="bg-foreground/5 w-full">
-        <div className="w-full max-w-3xl mx-auto px-6 py-8 space-y-4">
-          <Skeleton className="h-10 w-2/3" />
-          <Skeleton className="h-6 w-full" />
+      <div className={cn("w-full pt-13 pb-10", RECIPE_BAND_TINT)}>
+        <div className="w-full max-w-3xl mx-auto px-6">
+          <Skeleton className="h-8.5 w-2/3 bg-foreground/8" />
+          <Skeleton className="mt-4.5 h-4 w-full bg-foreground/8" />
+          <Skeleton className="mt-2 h-4 w-4/6 bg-foreground/8" />
+          <Skeleton className="mt-5 h-6 w-20 rounded-full bg-foreground/8" />
         </div>
       </div>
-      <div className="w-full max-w-3xl mx-auto px-6 py-12 space-y-3">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-5 w-full" />
-        <Skeleton className="h-5 w-5/6" />
-        <Skeleton className="h-5 w-4/6" />
+
+      <div className="w-full max-w-3xl mx-auto px-6 pt-8">
+        <div className="overflow-hidden rounded-[18px] border border-border bg-card">
+          <Skeleton className="aspect-square w-full rounded-none bg-foreground/8" />
+
+          {/* Four cells with their hairlines kept. The live bar renders one column per value it
+              has, but the skeleton cannot know the count before the recipe lands, and four is the
+              shape the design is drawn at. */}
+          <div className="grid grid-cols-4 border-t border-border">
+            {[0, 1, 2, 3].map((cell) => (
+              <div key={cell} className={cn("flex items-center justify-center gap-2.5 px-2.5 py-4", cell > 0 && "border-l border-border")}>
+                <Skeleton className="size-4.5 shrink-0 rounded-full bg-foreground/8" />
+                <div>
+                  <Skeleton className="h-4 w-12 bg-foreground/8" />
+                  <Skeleton className="mt-1 h-2 w-10 bg-foreground/8" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

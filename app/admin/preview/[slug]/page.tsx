@@ -2,10 +2,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cn } from "@/lib/utils";
 import { getDraftBySlug } from "@/lib/recipes/queries";
 
 // import components
-import RecipeArticle, { toRecipeView } from "@/components/shared/RecipeArticle";
+import RecipeArticle, { toRecipeView, RECIPE_BAND_TINT } from "@/components/shared/RecipeArticle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -53,12 +54,49 @@ async function PreviewContent({ params }: Props) {
   );
 }
 
+/**
+ * The second skeleton for the same layout, and the one that is easy to miss — the plan-shaped
+ * thought is "the skeleton", singular, and this one lives in a different file from the public page.
+ * It draws the status strip above the article as well, since that is what this route flushes first.
+ *
+ * Keep it in step with RecipeFallback in app/recipes/[slug]/page.tsx. They paint the same band and
+ * the same welded hero; a change to one that skips the other shows up as a flash on cold load, on
+ * the route nobody is looking at while they work on the other.
+ */
 function PreviewFallback() {
   return (
-    <div className="w-full max-w-3xl mx-auto px-6 py-12 space-y-4">
-      <Skeleton className="h-10 w-2/3" />
-      <Skeleton className="h-6 w-full" />
-      <Skeleton className="h-6 w-5/6" />
+    <div className="w-full">
+      <div className="flex flex-wrap items-center gap-4 border-b border-border bg-foreground/5 px-6 py-4">
+        <Skeleton className="h-6 w-24 rounded-full bg-foreground/8" />
+        <Skeleton className="h-4 w-72 bg-foreground/8" />
+      </div>
+
+      <div className={cn("w-full pt-13 pb-10", RECIPE_BAND_TINT)}>
+        <div className="w-full max-w-3xl mx-auto px-6">
+          <Skeleton className="h-8.5 w-2/3 bg-foreground/8" />
+          <Skeleton className="mt-4.5 h-4 w-full bg-foreground/8" />
+          <Skeleton className="mt-2 h-4 w-4/6 bg-foreground/8" />
+          <Skeleton className="mt-5 h-6 w-20 rounded-full bg-foreground/8" />
+        </div>
+      </div>
+
+      <div className="w-full max-w-3xl mx-auto px-6 pt-8">
+        <div className="overflow-hidden rounded-[18px] border border-border bg-card">
+          <Skeleton className="aspect-square w-full rounded-none bg-foreground/8" />
+
+          <div className="grid grid-cols-4 border-t border-border">
+            {[0, 1, 2, 3].map((cell) => (
+              <div key={cell} className={cn("flex items-center justify-center gap-2.5 px-2.5 py-4", cell > 0 && "border-l border-border")}>
+                <Skeleton className="size-4.5 shrink-0 rounded-full bg-foreground/8" />
+                <div>
+                  <Skeleton className="h-4 w-12 bg-foreground/8" />
+                  <Skeleton className="mt-1 h-2 w-10 bg-foreground/8" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
