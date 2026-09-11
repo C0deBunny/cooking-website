@@ -293,7 +293,7 @@ export default function RecipeArticle({ recipe, placeholders = false }: { recipe
         </div>
       </header>
 
-      <div className={cn(column, "pt-8 pb-20")}>
+      <div className={cn(column, "pt-8 pb-10")}>
         {/*
           2 · the hero object. Photo and numbers share one border, one radius and one
           overflow-hidden, so they read as a single object rather than as a photo plus a third
@@ -419,9 +419,16 @@ export default function RecipeArticle({ recipe, placeholders = false }: { recipe
           for why it cannot work there. No scrollspy: highlighting the current section needs a
           client component, and this file adds none. The links are plain anchors, so they work with
           JavaScript off.
+
+          ⚠ **It sits in flow with a positive margin, not the design's -56px pull.** Sticky handles
+          the floating; the margin only decides where the pill comes to rest at the bottom of the
+          scroll, and a negative one rests it *on top of the last method step*. The mockup could not
+          show this — its last card was taller than the pill's reach, so the overlap fell on card
+          padding rather than on a line of text. Measured against `kipsate`, whose third step the
+          pill covered outright. Keep it positive, and keep `pb-10` on the column below it.
         */}
         {placeholders ? null : (
-          <nav aria-label="Recipe sections" className="sticky bottom-5 z-[15] -mt-14 flex justify-center">
+          <nav aria-label="Recipe sections" className="sticky bottom-5 z-[15] mt-6 flex justify-center">
             <div className="inline-flex gap-0.75 rounded-full border border-border bg-card/90 p-1.25 shadow-[0_12px_34px_-12px_rgba(0,0,0,0.45)] backdrop-blur-[14px]">
               <a
                 href="#ingredients-heading"
