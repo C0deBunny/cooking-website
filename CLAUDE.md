@@ -253,8 +253,11 @@ as written rather than drifting.
 Each of these reads like a bug in your code and isn't — details in
 [docs/toolchain.md](docs/toolchain.md).
 
-- **eslint is pinned to 9.x on purpose — do not bump it to 10.** `eslint-plugin-react` crashes under
-  ESLint 10.
+- **ESLint 10 runs only through `eslint-config-next`'s compat shim** (≥ 16.5). `eslint-plugin-react`
+  itself still crashes on ESLint 10 without it. `npm ls` reporting `invalid` eslint peers is expected.
+  A `getFilename is not a function` crash means pin back to `eslint@^9.39`.
+- **TypeScript stays on 5.x.** TS 7 typechecks and builds, but `typescript-eslint` cannot load
+  without the JS compiler API that TS 7 dropped, so lint crashes.
 - **Never run `npm audit fix --force`** — it proposes installing `next@9.3.3`.
 - **Restart `next dev` before believing a 500.** Turbopack's dead-worker error swallows the real one
   and 500s every route.

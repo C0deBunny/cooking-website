@@ -40,13 +40,36 @@ What still works with the engine down, and why:
 
 See [database-workflow.md](database-workflow.md) for what to do with those.
 
-## eslint is pinned to the 9.x line on purpose — do not bump it to 10
+## ESLint 10 works only because `eslint-config-next` shims it
 
-`eslint-config-next` bundles `eslint-plugin-react`, whose latest release (7.37.5) declares
-`eslint: ^3 … ^9.7`. Under ESLint 10 it crashes with
-`contextOrFilename.getFilename is not a function`.
+ESLint 10 removed the old rule-context methods (`context.getFilename()`, `getSourceCode()`, …).
+`eslint-plugin-react` 7.37.5 still calls them — its React-version detection runs through
+`contextOrFilename.getFilename()` — and declares `eslint: ^3 … ^9.7`. Until 2026-12-15 this repo
+was pinned to ESLint 9 because of exactly that crash.
 
-Revisit once `eslint-plugin-react` ships ESLint 10 support.
+What changed is not the plugin: **`eslint-config-next` ≥ 16.5 wraps `react` and `import` in its own
+`fixupPluginRules` shim** (`node_modules/eslint-config-next/dist/rule-context.js`), which puts the
+removed methods back. `jsx-a11y` is left unwrapped and makes none of those calls. Verified on the
+bump with probe files that force the version-dependent rules (`react/no-deprecated`,
+`react/no-string-refs`) to run: they report correctly instead of crashing.
+
+So:
+
+- **`npm ls eslint` shows `invalid` peer ranges** for the three plugins. That is expected and
+  harmless — `npm ci` from the lockfile installs cleanly.
+- **If lint ever crashes with `getFilename is not a function`**, either `eslint-config-next` was
+  downgraded below 16.5, or a rule was enabled that the shim does not cover. Pin `eslint` back to
+  `^9.39` rather than debugging your code.
+- **Two React rules still call removed APIs directly** — `react/forward-ref-uses-ref` and
+  `react/jsx-filename-extension`. Neither is enabled; enable them only after checking they run.
+
+## TypeScript stays on 5.x until `eslint-config-next` allows 7
+
+TypeScript 7 (the native Go port) was tried on 2026-12-15 and reverted. `tsc --noEmit` and
+`next build` both pass under it, but **lint crashes at load**: `typescript-eslint` (pulled in by
+`eslint-config-next`) needs the JavaScript compiler API, which the `typescript@7` package no longer
+ships, and both declare `typescript: <6.1.0`. Revisit when `eslint-config-next`'s peer range
+admits 7.
 
 ## Never run `npm audit fix --force`
 
