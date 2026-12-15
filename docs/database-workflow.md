@@ -90,9 +90,10 @@ callers keep working.
 - All three child tables are unique on `(recipe_id, <ordering column>)`, so a duplicate position
   fails at the database. `recipe_images` is additionally unique on `(recipe_id, storage_path)`, plus
   a partial unique index limiting each recipe to one `is_primary` row.
-- None of those constraints is deferrable. That matters only for images — see issue 1 in
-  [known-issues.md](known-issues.md) for why steps and ingredients escape it and what the fix
-  options are.
+- None of those constraints is deferrable. Today that bites nothing: `save_recipe()` replaces all
+  three child tables wholesale, so no update ever swaps two positions in place. It would bite an
+  editor that patches rows in place — see issue 1 in [known-issues.md](known-issues.md) for the
+  mechanism and the fix options.
 - `difficulty` is a Postgres enum, which `db:types` emits as `"easy" | "medium" | "hard"`.
 - `updated_at` is maintained by a trigger, not by the app.
 

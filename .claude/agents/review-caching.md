@@ -23,7 +23,10 @@ Read `docs/rendering-and-caching.md` before you start. It carries each trap with
 - **Invalidation completeness.** A server action that writes must `updateTag("recipes")` — the
   read-your-own-writes call, fresh on the same response. `revalidateTag(tag, profile)` only marks
   entries stale for a later refresh; it is for webhooks, not form submissions. A write that
-  invalidates the wrong tag, or no tag, is blocking.
+  invalidates the wrong tag, or no tag, is blocking. A tag only covers _cached_ reads: a write whose
+  result shows on an uncached admin view also needs `revalidatePath` for that route —
+  `togglePublished` and `deleteRecipe` call both, and without `revalidatePath("/admin/manage")` the
+  manage table re-renders the row's pre-click state. A missing path call there is should-fix.
 - **Request data outside Suspense.** Cookie reads, `await params` in a page body, a server action
   bound to `<form action={…}>`, and `usePathname()` on a dynamic route all throw
   `StaticGenBailoutError`. Existing `Suspense` boundaries are load-bearing — a branch that removes or

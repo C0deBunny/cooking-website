@@ -309,7 +309,7 @@
   instinct as the `security invoker` warning living in the migration that creates it.
 - **Trade-off:** two renderers, permanently, which is the thing this repo has argued against once
   already. What it buys beyond the rail: the dashed-cover reservation stays in the moved file, so
-  `admin-create-wizard` decision 21's coupling between that reservation and the rail's scroll effect
+  `recipe-images` decision 21's coupling between that reservation and the rail's scroll effect
   never becomes a constraint on the new design, and `recipe.cover` never has to join that effect's
   dependency array.
 - **Checked, not assumed:** both components will carry `#ingredients-heading` and `#steps-heading`.

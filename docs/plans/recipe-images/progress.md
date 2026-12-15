@@ -7,6 +7,19 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-15 — status, reconstructed during the docs audit
+
+- **Status: shipped**, as `d361056` plus the pre-merge review fixes in `ee56ccb` (both 2026-08-08).
+  The first 2026-08-08 entry below says both "committed to `feat/recipe-images`" and "Nothing is
+  committed yet"; the second was overtaken the same day. The 2026-08-09 entry's work is `5ad371d`,
+  committed 2026-08-10.
+- **Decision 20's overlaid hero is gone from the public page** — the 2026-09-11 detail-page overhaul
+  put the title above the photo. A note under decision 20 says where.
+- **Still unrun, with no later record:** EXIF-portrait orientation, HEIC, a non-webp blob against the
+  bucket allowlist, and reorder or delete mid-upload. The "abandon a wizard" lifecycle check is the
+  orphan sweep's probe, also unrun — see `orphan-image-sweep/progress.md`. Delete-with-photos was
+  verified (2026-08-08 end-to-end pass).
+
 ## 2026-08-09 — three fixes off the first real use of the Details panel
 
 - **Did:** ported the prototype's rule-of-thirds guides into `CropDialog`, stopped the Details row

@@ -7,6 +7,17 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-15 — status, checked during the docs audit
+
+- **Status: shipped (`88022a8`), and the JS half has never been observed working.** No doc, commit
+  or log records the probe in [image-storage.md](../../image-storage.md) being run, so the
+  `.list()` pagination, the pattern gate, the age floor and `after()` firing are all still unproven.
+  The SQL half was proven on 2026-08-09 (below).
+- **The "nothing to see until ~2026-08-15" window below has long passed.** If the sweep works, the
+  first save after that date should have collected the two orphans named below (`0b136ba0…`,
+  `ea7fcce3…`). A read-only check of whether those two objects still exist in the bucket would show
+  whether any sweep has ever run; the probe is still the proper test.
+
 ## 2026-08-09
 
 - Did: built the whole plan (88022a8). `20260809202910_unreferenced_image_paths.sql` (pushed to the linked
