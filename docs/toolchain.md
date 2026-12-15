@@ -63,13 +63,15 @@ So:
 - **Two React rules still call removed APIs directly** — `react/forward-ref-uses-ref` and
   `react/jsx-filename-extension`. Neither is enabled; enable them only after checking they run.
 
-## TypeScript stays on 5.x until `eslint-config-next` allows 7
+## TypeScript is pinned to `~6.0` — the ceiling is lint, not the compiler
+
+`typescript-eslint` and `eslint-config-next` both declare `typescript: >=4.8.4 <6.1.0`. That is why
+the range is `~6.0.3` and not `^6`: a caret would let a routine `npm update` drift onto 6.1 and
+break lint. Widen it only when those two peer ranges move.
 
 TypeScript 7 (the native Go port) was tried on 2026-12-15 and reverted. `tsc --noEmit` and
-`next build` both pass under it, but **lint crashes at load**: `typescript-eslint` (pulled in by
-`eslint-config-next`) needs the JavaScript compiler API, which the `typescript@7` package no longer
-ships, and both declare `typescript: <6.1.0`. Revisit when `eslint-config-next`'s peer range
-admits 7.
+`next build` both pass under it, but **lint crashes at load**: `typescript-eslint` needs the
+JavaScript compiler API, which the `typescript@7` package no longer ships.
 
 ## Never run `npm audit fix --force`
 

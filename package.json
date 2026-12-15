@@ -49,6 +49,6 @@
     "shadcn": "^4.16.1",
     "supabase": "^3.6.0",
     "tailwindcss": "^4.2.1",
-    "typescript": "^5"
+    "typescript": "~6.0.3"
   }
 }

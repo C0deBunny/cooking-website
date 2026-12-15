@@ -256,8 +256,9 @@ Each of these reads like a bug in your code and isn't — details in
 - **ESLint 10 runs only through `eslint-config-next`'s compat shim** (≥ 16.5). `eslint-plugin-react`
   itself still crashes on ESLint 10 without it. `npm ls` reporting `invalid` eslint peers is expected.
   A `getFilename is not a function` crash means pin back to `eslint@^9.39`.
-- **TypeScript stays on 5.x.** TS 7 typechecks and builds, but `typescript-eslint` cannot load
-  without the JS compiler API that TS 7 dropped, so lint crashes.
+- **TypeScript is `~6.0`, not `^6`.** `typescript-eslint` caps it at `<6.1.0`; a caret would drift
+  past that on `npm update`. TS 7 typechecks and builds, but lint crashes — `typescript-eslint` needs
+  the JS compiler API TS 7 dropped.
 - **Never run `npm audit fix --force`** — it proposes installing `next@9.3.3`.
 - **Restart `next dev` before believing a 500.** Turbopack's dead-worker error swallows the real one
   and 500s every route.
