@@ -36,9 +36,10 @@ Revisit once `eslint-plugin-react` ships ESLint 10 support.
 
 ## Never run `npm audit fix --force`
 
-`npm audit` reports advisories in `sharp`, `postcss` and `brace-expansion`. All are transitive
-through `next` and `eslint` themselves, and `next` is already at the latest 16.2.12 — **there is
-nothing to fix here directly.**
+`npm audit` has at times reported advisories in `sharp`, `postcss` and `brace-expansion`. All were
+transitive through `next` and `eslint` themselves — **there is nothing to fix here directly**; they
+clear when upstream ships a patch and you `npm update`. (As of 2026-12-15, `next` 16.5.2, the audit
+is clean.)
 
 `--force` "fixes" them by installing `next@9.3.3`.
 
