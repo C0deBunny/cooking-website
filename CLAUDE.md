@@ -120,6 +120,14 @@ no hand-kept or derived schema document — it detaches from the real schema.
   and `deleteRecipe`: it collects files nothing references, through the `unreferenced_image_paths()`
   anti-join. That function is `security invoker` — **narrow the SELECT policy on `recipe_images` or
   `recipe_steps` and it starts reporting live photos as garbage.** The warning is in the migration.
+- **A new table starts with no privileges for `anon` or `authenticated` — its migration must grant
+  them.** Supabase's default privileges used to hand both roles ALL on every new table, and `grant`
+  only adds, so the initial migration's `grant select … to anon` narrowed nothing: until 2026-12-15
+  `anon` held insert, update, delete and truncate on all four tables, behind RLS alone.
+  `20261215214044_tighten_grants_restore_storage_select.sql` revoked that and removed those defaults
+  for `postgres`. Forgetting a grant now fails as `permission denied for table …`. Don't paper over
+  that with `grant all`; grant exactly what
+  [docs/permission-model.md](docs/permission-model.md) lists.
 - **Don't reintroduce hand-written row types.** `types/recipes.ts` derives from the generated types.
 
 Migration loop, the `db query` escape hatch, destructive-migration gating, and why `save_recipe`
@@ -219,7 +227,10 @@ gets nothing, because the public bucket serves bytes without touching that table
 migration granting what is already granted** — duplicate policies under fresh names show up as
 permanent drift in `npm run db:diff:storage` — and don't add them by clicking, per the Database rule
 above. The select policy is load-bearing for _deletes_ and for the orphan sweep's `.list()`, not
-decoration: [docs/image-storage.md](docs/image-storage.md).
+decoration: [docs/image-storage.md](docs/image-storage.md). **It went missing in production once**
+while its migration still read as applied, and every remove silently did nothing until
+`20261215214044_tighten_grants_restore_storage_select.sql` restored it under the same name — so
+_applied_ is not _present_. Check live with `pg_policies`, not by reading the migration.
 
 **`lib/images/sweep.ts` must never become a server action**, and nothing in it may be re-exported
 from a `"use server"` file. Every export from one compiles to a public HTTP endpoint, and this one

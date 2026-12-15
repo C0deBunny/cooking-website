@@ -41,9 +41,34 @@ grant select                 on <all four> to anon, authenticated;
 grant insert, update, delete on <all four> to authenticated;
 ```
 
-So an anonymous write is refused twice over — no grant, and no policy. The migration sets grants
-explicitly rather than relying on the project's default privileges, so a change to those defaults
-can't silently widen access.
+So an anonymous write is refused twice over — no grant, and no policy.
+
+**That only became true on 2026-12-15**, with
+`20261215214044_tighten_grants_restore_storage_select.sql`. Until then `anon` held _every_ privilege
+on all four tables — insert, update, delete and truncate included — and RLS alone stood between it
+and a write. The initial migration's grants were correct as written and changed nothing:
+
+> **Trap worth naming:** `grant` only ever adds. Supabase ships default privileges on schema `public`
+> that give `anon` and `authenticated` ALL on every table the `postgres` role creates, so a
+> migration's `grant select … to anon` lands on a role that already holds more. Making a grant the
+> _whole_ grant takes a `revoke all` first. `has_table_privilege()` or `pg_class.relacl` shows what a
+> role really holds; reading the migration does not.
+
+The repair migration revokes everything and re-grants exactly the table above, and also removes
+those defaults for objects `postgres` creates. So **a new table starts with no privileges for `anon`
+or `authenticated`**, and its migration must grant what it needs — forgetting shows up immediately as
+`permission denied for table …` rather than as a table quietly open to everyone. Functions are not
+covered by that change (EXECUTE to `public` is a global Postgres default a per-schema rule cannot
+remove), which is why every function migration here revokes it per function.
+
+To check the live state:
+
+```
+npx supabase db query --remote --read-only "select relname, relacl from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'"
+```
+
+Expected on each table: `anon=r` and `authenticated=arwd` (plus `postgres` and `service_role`,
+which are untouched).
 
 ## What the app-level checks are, and aren't
 

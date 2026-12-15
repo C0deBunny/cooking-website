@@ -151,9 +151,10 @@ by the writes that create the leak rather than by a screen.
 > benefit is never breaking a live recipe.
 
 The sweep's `.list()` needs the `select` policy on `storage.objects` that
-`20260808140816_recipe_images_storage.sql` already grants — see
-[image-storage.md](image-storage.md). Its anti-join has a second dependency, recorded in the
-migration itself: it is `security invoker`, so it is only correct while `authenticated` can read
+`20260808140816_recipe_images_storage.sql` grants — see [image-storage.md](image-storage.md). That
+policy was missing live until 2026-12-15 (issue 9 below), so the sweep had been listing an empty
+bucket and collecting nothing. Its anti-join has a second dependency, recorded in the migration
+itself: it is `security invoker`, so it is only correct while `authenticated` can read
 **every** row of `recipe_images` and `recipe_steps`. Narrow either SELECT policy and unreadable rows
 start reporting as unreferenced.
 
@@ -252,3 +253,41 @@ shadcn ships. What still holds it back: `components/ui/` is regenerated rather t
 `CLAUDE.md`), so the durable fix is a `shadcn` re-add rather than a patch, and a re-add can drift
 other classes in the file. The design-call reason that used to apply — it would add three rules to
 the public page — went away with the overhaul; what remains is one rule appearing in the admin rail.
+
+## 9. ~~Live permissions had drifted from the migrations~~ — RESOLVED
+
+- **Found:** 2026-12-15, auditing every policy and grant on the hosted project against the
+  migrations and [permission-model.md](permission-model.md)
+- **Resolved:** 2026-12-15, by `20261215214044_tighten_grants_restore_storage_select.sql`
+- **Status:** **fixed once that migration is pushed.** Confirm with
+  `select version from supabase_migrations.schema_migrations order by version desc limit 1`. The
+  migration checks its own result and rolls back if the grants or policies are not as stated.
+- **Where:** `storage.objects` policies; table privileges on all four recipe tables; default
+  privileges on schema `public`
+
+The twelve RLS policies on the recipe tables were exactly as written. Two layers around them were
+not:
+
+- **The `select` policy on `storage.objects` was missing**, while the migration that creates it was
+  recorded as applied. That broke every storage delete without an error: the wizard's ✕,
+  `deleteRecipe`'s file cleanup and the orphan sweep all reported success and removed nothing.
+  [image-storage.md](image-storage.md) explains why a delete needs `select`. Whether the policy was
+  removed in the dashboard or added to the file after the push is not recoverable. At the time, 8
+  of the bucket's 11 files were unreferenced and past the sweep's seven-day floor. That fits this
+  cause but does not prove it, because no recipe had been saved since 2026-08-08 to trigger a sweep.
+- **`anon` held every table privilege** (`arwdDxtm`), not the `select` the initial migration grants.
+  Supabase's default privileges on `public` grant ALL to `anon` and `authenticated`, and `grant`
+  only adds, so the explicit grants never narrowed anything. RLS was correctly refusing every
+  anonymous write on its own, and TRUNCATE (which RLS does not govern) is not reachable through
+  PostgREST, so no exploit is known. What failed was the second layer the docs relied on. The trap
+  is written up in [permission-model.md](permission-model.md).
+
+**Why neither surfaced on its own:** nothing compares the live catalog to the migrations unless
+someone runs `npm run db:diff` / `npm run db:diff:storage`, and the default engine does not see grants
+or storage drift at all (issue 5). The by-hand checks are the `pg_policies` query in
+[image-storage.md](image-storage.md) and the `relacl` query in [permission-model.md](permission-model.md).
+
+**Left alone, deliberately:** `public.rls_auto_enable()` and its event trigger `ensure_rls`, which
+switch RLS on for any new table in `public`. Supabase installed them, not a migration, so they are
+drift in the strict sense. They are harmless, though: an `event_trigger` function cannot be called
+through the API. They are also helpful, so they stay unless `db:diff` starts reporting them.
