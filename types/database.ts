@@ -35,15 +35,14 @@ export type Database = {
     Tables: {
       recipe_images: {
         Row: {
-          alt: string | null;
           id: number;
           is_primary: boolean;
           recipe_id: number;
           sort_order: number;
           storage_path: string;
         };
+        ComputedFields: never;
         Insert: {
-          alt?: string | null;
           id?: number;
           is_primary?: boolean;
           recipe_id: number;
@@ -51,7 +50,6 @@ export type Database = {
           storage_path: string;
         };
         Update: {
-          alt?: string | null;
           id?: number;
           is_primary?: boolean;
           recipe_id?: number;
@@ -77,6 +75,7 @@ export type Database = {
           sort_order: number;
           unit: string | null;
         };
+        ComputedFields: never;
         Insert: {
           amount?: number | null;
           id?: number;
@@ -112,6 +111,7 @@ export type Database = {
           recipe_id: number;
           step_number: number;
         };
+        ComputedFields: never;
         Insert: {
           id?: number;
           image_path?: string | null;
@@ -153,6 +153,7 @@ export type Database = {
           title: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           cook_minutes?: number | null;
           created_at?: string;
@@ -189,6 +190,7 @@ export type Database = {
     };
     Functions: {
       save_recipe: { Args: { payload: Json }; Returns: number };
+      unreferenced_image_paths: { Args: { paths: string[] }; Returns: string[] };
     };
     Enums: {
       recipe_difficulty: "easy" | "medium" | "hard";

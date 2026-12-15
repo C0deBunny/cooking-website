@@ -7,15 +7,34 @@ Rules and traps live here. The reasoning behind them lives in `docs/`, linked pe
 
 ## Commands
 
-`npm run` scripts: `dev` · `build` · `lint` · `typecheck` · `format` · `format:check` · `db:push` ·
-`db:types` · `db:doc`.
+`npm run` scripts: `dev` · `build` · `lint` · `typecheck` · `format` · `format:check` · `db:pull` ·
+`db:push` · `db:diff` · `db:diff:storage` · `db:types` · `db:doc`.
 
 - **Run `lint` + `typecheck` before declaring work done.** All four checks pass on a clean tree; keep
   it that way.
 - **There is no test suite.** Verify with `npx tsc --noEmit` plus a manual pass in `npm run dev`.
-- **`db:pull` and `db:diff` need Docker, which is not installed.** Don't retry them. Use
-  `npx supabase db query --linked "select …"` to inspect data — see
-  [docs/database-workflow.md](docs/database-workflow.md).
+- **`db:pull` and `db:diff` need Docker Desktop actually running**, not merely installed — they build
+  a throwaway shadow Postgres and replay every migration into it. If the engine is down they fail at
+  `Creating shadow database…`. The first run pulls ~4.8 GB of images; later runs take seconds.
+- **"failed to run docker. Docker Desktop is a prerequisite" can mean PATH, not Docker.** If it appears
+  _after_ `Creating shadow database…` succeeds, the daemon is plainly fine: the diff step pulls its own
+  image, the pull needs `docker-credential-desktop`, and that lives in
+  `C:\Program Files\Docker\Docker\resources\bin` — on the machine PATH, but absent from any shell
+  started before Docker was installed. Restart the terminal. A shadow container can be left running on
+  port 54320 after such a failure and will block the next run; remove it.
+- **Every `db:*` script carries `--remote` on purpose — don't drop it.** Since Supabase CLI v3,
+  `db diff`, `db pull`, `db push` and `gen types` all default to a _local_ stack this project never
+  runs, and die looking for it (`ECONNREFUSED 127.0.0.1:54322`). v2 pointed `push`/`pull` at the
+  linked project by default, so old habits and old docs will mislead you. `--linked` is the v2
+  spelling: it still works but is deprecated and goes away in v4.
+- **`db:diff:storage` runs a different engine than the `db:diff` beside it, and that is the point.**
+  It is `--schema storage --use-migra`, because the default pg-delta engine prints
+  `No schema changes found` over storage policy drift rather than reporting it. Storage is the only
+  schema that needs it; don't "unify" the two commands. The bucket row itself is data, so no engine
+  covers it — see [docs/known-issues.md](docs/known-issues.md).
+- `npx supabase db query --remote --read-only "select …"` remains the way to inspect _rows_ — see
+  [docs/database-workflow.md](docs/database-workflow.md). **Keep `--read-only`**: since CLI v3 a
+  hosted query without it needs confirmation, and an agent run refuses it outright.
 
 ## Environment
 
@@ -38,7 +57,10 @@ lib/<domain>/actions.ts   writes — "use server". Only async functions may be e
 lib/<domain>/schema.ts    zod schemas + the useActionState state type.
 ```
 
-`lib/auth/` and `lib/recipes/` both follow it in full; follow the same shape for new domains.
+`lib/auth/` and `lib/recipes/` both follow it in full; follow the same shape for new domains. The one
+exception is `lib/images/`, which holds a single plain module — the shape has no slot for an internal
+server-side write that must not become an endpoint. See the storage rule under Auth & permissions
+before adding a second one.
 Route-specific **components** colocate under their route in `_components/`, but domain logic does
 not — recipes are read from three routes.
 
@@ -58,11 +80,11 @@ components colocate under their route, leaving `components/` for genuinely cross
 
 ## Supabase clients — pick correctly
 
-| File                             | Use from                          | Notes                                                                                         |
-| -------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------- |
-| `lib/supabase/server-client.ts`  | server components, server actions | cookie-backed, `await createClient()` — this is the only one that knows who the user is       |
-| `lib/supabase/public-client.ts`  | cached/unauthenticated reads      | no cookies, so it's safe inside `"use cache"`                                                 |
-| `lib/supabase/browser-client.ts` | client components                 | **currently unused** — kept for realtime/uploads. Don't reach for it to fetch or mutate data. |
+| File                             | Use from                          | Notes                                                                                                    |
+| -------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `lib/supabase/server-client.ts`  | server components, server actions | cookie-backed, `await createClient()` — this is the only one that knows who the user is                  |
+| `lib/supabase/public-client.ts`  | cached/unauthenticated reads      | no cookies, so it's safe inside `"use cache"`                                                            |
+| `lib/supabase/browser-client.ts` | client components                 | used for **photo uploads only** (`recipe-wizard/upload.ts`). Don't reach for it to fetch or mutate data. |
 
 **Never use `server-client.ts` inside a `"use cache"` function** — reading cookies there is illegal
 in Next 16. That's why `lib/recipes/queries.ts` uses the public client.
@@ -73,7 +95,9 @@ any new client.
 ## Database
 
 Four tables — `recipes` (`slug` unique, `published`, …), plus `recipe_steps`, `recipe_ingredients`
-and `recipe_images`, each keyed on `recipe_id`. Live schema:
+and `recipe_images`, each keyed on `recipe_id`. **`recipe_images` has no `alt` column** — it was
+dropped deliberately, and both image placements pass `alt=""` because the accessible name is always
+adjacent; see [docs/image-storage.md](docs/image-storage.md). Live schema:
 [docs/schema-current.html](docs/schema-current.html) — **generated, don't hand-edit** (`npm run db:doc`,
 also run by `db:types`).
 
@@ -81,8 +105,20 @@ also run by `db:types`).
   reading another key off the payload, never by adding parameters.
 - **Never change structure in the Supabase Table Editor.** There is no drift detection — a clicked
   column is invisible to the migration history. The Table Editor is for _rows_ only.
-- **Don't write cleanup code for child rows** — `on delete cascade` handles them. It does not delete
-  the storage files those rows name; see [docs/image-storage.md](docs/image-storage.md).
+- **Storage needs its own version of that warning, and it is worse.** The `recipe-images` bucket's
+  policies are covered only by `db:diff:storage`; the default engine reports _clean_ over drift it
+  cannot see, and the bucket row is data that no engine diffs at all. Never touch the bucket or its
+  policies in the dashboard — [docs/image-storage.md](docs/image-storage.md) carries the by-hand
+  check.
+- **Don't write cleanup code for child rows** — `on delete cascade` handles them. **Files are the
+  exception and `deleteRecipe` does exactly that**, on purpose: cascade removes the `recipe_images`
+  and `recipe_steps` rows and leaves the photos they name in the bucket forever. Read the paths
+  _before_ the row delete, remove the files _after_ it, and never fail the action on a storage error
+  — [docs/image-storage.md](docs/image-storage.md) explains which way each half-failure has to fall.
+  **The second file-cleanup path is `lib/images/sweep.ts`**, scheduled with `after()` by `saveRecipe`
+  and `deleteRecipe`: it collects files nothing references, through the `unreferenced_image_paths()`
+  anti-join. That function is `security invoker` — **narrow the SELECT policy on `recipe_images` or
+  `recipe_steps` and it starts reporting live photos as garbage.** The warning is in the migration.
 - **Don't reintroduce hand-written row types.** `types/recipes.ts` derives from the generated types.
 
 Migration loop, the `db query` escape hatch, destructive-migration gating, and why `save_recipe`
@@ -108,10 +144,29 @@ Four things are load-bearing and easy to undo by accident:
   `recipe-wizard/draft.ts`. Add a field with a validation rule and no sanitiser and the tick goes
   green over a value the server rejects. **Nothing enforces this.** Where an invalid state can't be
   sanitised away (a title that slugifies to nothing), the wizard explains it on the panel instead.
+  The rule is about _typed_ input: `ImageField` has no sanitiser because it has no text input — it
+  yields either `null` or a path its own pipeline just built, so the invalid state is unreachable by
+  construction. Don't bolt a meaningless sanitiser onto a field with no keystrokes, and don't read
+  that carve-out as the rule being optional.
 
 The slug is derived from the title, never editable, and follows it forever — including on edit, where
 a rename changes a live URL and `updateTag("recipes")` 404s the old one immediately. A collision asks
 for a different title.
+
+**Photos** — one cover on Details, one per step on Method, each cropped to a square in the browser
+and uploaded the moment the crop is confirmed. Two things are load-bearing here too:
+
+- **The draft holds a path, never a `File`.** Uploading eagerly is what keeps the submit one JSON
+  blob and one transaction; the alternative — hold the file, upload after the recipe exists — turns
+  one atomic write into three independently-failing phases. The cost is orphaned files, which
+  `lib/images/sweep.ts` now collects — not instantly, though: an orphan survives a seven-day age
+  floor, and nothing is collected at all if the owner stops writing. See
+  [docs/image-storage.md](docs/image-storage.md) question 7.
+- **Upload write-backs go through `replaceById`, never `replaceAt`.** An upload resolves seconds
+  after it starts, and a positional write lands the finished path on whichever step now sits at that
+  index — leaving the real one busy forever with Publish disabled and nothing on screen saying why.
+  Keystroke handlers stay positional, which is correct for them. That is the whole reason
+  `StepDraft` carries an `id`, and why `EMPTY_STEP`/`EMPTY_DRAFT` are `newStep()`/`emptyDraft()`.
 
 ## Caching & rendering
 
@@ -124,6 +179,10 @@ for a different title.
   a server action bound to `<form action={…}>`, and `usePathname()` on a dynamic route all throw
   `StaticGenBailoutError`. Wrap them in `Suspense` — existing boundaries are load-bearing, not
   decoration.
+- **So does `crypto.randomUUID()`, and it isn't request data.** Next patches the non-deterministic
+  platform APIs — `randomUUID`, `getRandomValues`, `Math.random`, `Date.now` — and aborts a prerender
+  that reaches one without a `Suspense` frame above it. `recipe-wizard/draft.ts` calls it, which is
+  the second reason the `/admin/create` boundary must wrap the whole wizard.
 - **There is no route-level escape hatch.** `export const dynamic = "force-dynamic"` is rejected
   under `cacheComponents`. When a build fails this way, `next build --debug-prerender` names the
   component; the default trace usually doesn't.
@@ -150,8 +209,23 @@ policies are `using (true)` and no table has a `user_id` — recipes are not own
 Auth**, because account creation is the only admission control.
 
 Full model, including the rebuild path if personal accounts are ever added:
-[docs/permission-model.md](docs/permission-model.md). Storage has separate policies and currently has
-none — [docs/image-storage.md](docs/image-storage.md).
+[docs/permission-model.md](docs/permission-model.md).
+
+**Storage is a second policy surface, and it already has four policies** — since 2026-08-08, in
+`supabase/migrations/20260808140816_recipe_images_storage.sql`. Select, insert, update and delete on
+`storage.objects`, each `to authenticated` and each scoped by `bucket_id = 'recipe-images'`; `anon`
+gets nothing, because the public bucket serves bytes without touching that table. **Don't add a fifth
+migration granting what is already granted** — duplicate policies under fresh names show up as
+permanent drift in `npm run db:diff:storage` — and don't add them by clicking, per the Database rule
+above. The select policy is load-bearing for _deletes_ and for the orphan sweep's `.list()`, not
+decoration: [docs/image-storage.md](docs/image-storage.md).
+
+**`lib/images/sweep.ts` must never become a server action**, and nothing in it may be re-exported
+from a `"use server"` file. Every export from one compiles to a public HTTP endpoint, and this one
+deletes files — not creating the endpoint beats defending it. It is why `lib/images/` is the single
+folder under `lib/` without the queries/actions/schema trio; that is deliberate, not an omission.
+Its `after()` in `saveRecipe` also has to stay **above** the `redirect()`, which throws: below that
+line it never registers, and nothing reports it.
 
 ## Conventions
 
@@ -179,8 +253,16 @@ as written rather than drifting.
 Each of these reads like a bug in your code and isn't — details in
 [docs/toolchain.md](docs/toolchain.md).
 
-- **eslint is pinned to 9.x on purpose — do not bump it to 10.** `eslint-plugin-react` crashes under
-  ESLint 10.
+- **Next's own docs ship with it, matched to the installed version:** `node_modules/next/dist/docs/`
+  (`index.md` to browse, `llms.txt` as an index). This Next is newer than most training data — read
+  the relevant page there before using an API you are not sure of, rather than trusting memory.
+
+- **ESLint 10 runs only through `eslint-config-next`'s compat shim** (≥ 16.5). `eslint-plugin-react`
+  itself still crashes on ESLint 10 without it. `npm ls` reporting `invalid` eslint peers is expected.
+  A `getFilename is not a function` crash means pin back to `eslint@^9.39`.
+- **TypeScript is `~6.0`, not `^6`.** `typescript-eslint` caps it at `<6.1.0`; a caret would drift
+  past that on `npm update`. TS 7 typechecks and builds, but lint crashes — `typescript-eslint` needs
+  the JS compiler API TS 7 dropped.
 - **Never run `npm audit fix --force`** — it proposes installing `next@9.3.3`.
 - **Restart `next dev` before believing a 500.** Turbopack's dead-worker error swallows the real one
   and 500s every route.
