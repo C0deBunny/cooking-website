@@ -8,7 +8,7 @@ Rules and traps live here. The reasoning behind them lives in `docs/`, linked pe
 ## Commands
 
 `npm run` scripts: `dev` · `build` · `lint` · `typecheck` · `format` · `format:check` · `db:pull` ·
-`db:push` · `db:diff` · `db:diff:storage` · `db:types` · `db:doc`.
+`db:push` · `db:diff` · `db:diff:storage` · `db:types`.
 
 - **Run `lint` + `typecheck` before declaring work done.** All four checks pass on a clean tree; keep
   it that way.
@@ -97,9 +97,9 @@ any new client.
 Four tables — `recipes` (`slug` unique, `published`, …), plus `recipe_steps`, `recipe_ingredients`
 and `recipe_images`, each keyed on `recipe_id`. **`recipe_images` has no `alt` column** — it was
 dropped deliberately, and both image placements pass `alt=""` because the accessible name is always
-adjacent; see [docs/image-storage.md](docs/image-storage.md). Live schema:
-[docs/schema-current.html](docs/schema-current.html) — **generated, don't hand-edit** (`npm run db:doc`,
-also run by `db:types`).
+adjacent; see [docs/image-storage.md](docs/image-storage.md). The schema is `supabase/migrations/`;
+`types/database.ts` is generated from the live database by `npm run db:types`. There is deliberately
+no hand-kept or derived schema document — it detaches from the real schema.
 
 - **`save_recipe(payload jsonb)` is the only write path** for a recipe and its children. Extend it by
   reading another key off the payload, never by adding parameters.

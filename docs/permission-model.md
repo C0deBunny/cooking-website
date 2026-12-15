@@ -1,7 +1,7 @@
 # Permission model
 
 How access is decided in this project, and what would have to change if personal accounts are ever
-added. Companion to [schema-current.html](schema-current.html) (the schema it is enforced in) and
+added. Companion to [database-workflow.md](database-workflow.md) and
 [known-issues.md](known-issues.md).
 
 ## There are two roles, not three

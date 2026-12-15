@@ -45,8 +45,7 @@ Always dispatch: `review-invariants`, `review-correctness`, `review-structure`, 
 
 From the changed-file list, additionally dispatch:
 
-- `review-data` — if any of `supabase/`, `types/database.ts`, `types/recipes.ts`, `*.sql`, or
-  `docs/schema-current.html` moved.
+- `review-data` — if any of `supabase/`, `types/database.ts`, `types/recipes.ts`, or `*.sql` moved.
 - `review-ux` — if any `*.tsx` or `app/globals.css` moved.
 
 A band that has nothing to look at is not free: it pads its findings to justify the run. Leave it out.

@@ -1,7 +1,6 @@
 # Database workflow
 
 How to change and inspect the schema, and the reasoning behind the one write path. Companion to
-[schema-current.html](schema-current.html) (the live schema, generated),
 [known-issues.md](known-issues.md) and [permission-model.md](permission-model.md).
 
 Docker Desktop was installed on 2026-08-08, so `db:diff` and `db:pull` work — while the engine is
@@ -12,23 +11,18 @@ running. See [toolchain.md](toolchain.md) for that trap and for what still works
 ```bash
 npx supabase migration new <name>   # creates an empty timestamped file to write SQL into
 npm run db:push                     # apply it
-npm run db:types                    # regenerate types/database.ts AND docs/schema-current.html
+npm run db:types                    # regenerate types/database.ts
 npm run typecheck                   # the payoff: a dropped column breaks every reader
 ```
 
 The schema lives in `supabase/migrations/` as hand-written SQL; `types/database.ts` is generated from
 the live database. Both are committed.
 
-**If the migration added or changed a constraint, index or policy, edit
-`scripts/schema-annotations.json` in the same commit.** Generated types carry columns, types,
-nullability, defaults, enums, functions and foreign keys — and nothing about `unique`, `check`,
-partial indexes or RLS. That sidecar supplies the rest, and
-[schema-current.html](schema-current.html) is built from the two together by
-`scripts/gen-schema-doc.mjs` (`npm run db:doc` to run it alone).
-
-The generator warns, on the console and in the page itself, when a table exists in one and not the
-other — a second drift signal alongside `db:diff`. It writes no timestamp, so regenerating an
-unchanged schema is a no-op in `git diff`.
+Generated types carry columns, types, nullability, defaults, enums, functions and foreign keys — and
+nothing about `unique`, `check`, partial indexes or RLS. For those, read the migrations. There used to
+be a generated `docs/schema-current.html` plus a hand-kept annotations sidecar; both were removed on
+2026-12-15 because a second description of the schema detaches from the real one. Don't bring one
+back — the Supabase dashboard's schema visualizer draws the live database when a picture is wanted.
 
 ## Drift detection — `npm run db:diff`
 
