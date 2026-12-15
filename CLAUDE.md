@@ -22,16 +22,19 @@ Rules and traps live here. The reasoning behind them lives in `docs/`, linked pe
   `C:\Program Files\Docker\Docker\resources\bin` — on the machine PATH, but absent from any shell
   started before Docker was installed. Restart the terminal. A shadow container can be left running on
   port 54320 after such a failure and will block the next run; remove it.
-- **`db:diff` carries `--linked` on purpose — don't drop it.** Bare `supabase db diff` defaults to
-  `--local` and dies with `ECONNREFUSED 127.0.0.1:54322` looking for a local stack this project never
-  runs.
+- **Every `db:*` script carries `--remote` on purpose — don't drop it.** Since Supabase CLI v3,
+  `db diff`, `db pull`, `db push` and `gen types` all default to a _local_ stack this project never
+  runs, and die looking for it (`ECONNREFUSED 127.0.0.1:54322`). v2 pointed `push`/`pull` at the
+  linked project by default, so old habits and old docs will mislead you. `--linked` is the v2
+  spelling: it still works but is deprecated and goes away in v4.
 - **`db:diff:storage` runs a different engine than the `db:diff` beside it, and that is the point.**
   It is `--schema storage --use-migra`, because the default pg-delta engine prints
   `No schema changes found` over storage policy drift rather than reporting it. Storage is the only
   schema that needs it; don't "unify" the two commands. The bucket row itself is data, so no engine
   covers it — see [docs/known-issues.md](docs/known-issues.md).
-- `npx supabase db query --linked "select …"` remains the way to inspect _rows_ — see
-  [docs/database-workflow.md](docs/database-workflow.md).
+- `npx supabase db query --remote --read-only "select …"` remains the way to inspect _rows_ — see
+  [docs/database-workflow.md](docs/database-workflow.md). **Keep `--read-only`**: since CLI v3 a
+  hosted query without it needs confirmation, and an agent run refuses it outright.
 
 ## Environment
 

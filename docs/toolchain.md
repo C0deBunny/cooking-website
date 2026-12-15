@@ -12,17 +12,31 @@ Desktop and re-run. Closing the window doesn't stop it (it lives in the tray); _
 
 The first run pulls ~4.8 GB of Supabase images. Afterwards they're cached and a diff takes seconds.
 
-**`supabase db diff` must be told `--linked`.** It defaults to `--local` and dies with
-`ECONNREFUSED 127.0.0.1:54322`, hunting for a `supabase start` stack this project never runs.
-`npm run db:diff` carries the flag; a bare `npx supabase db diff` does not.
+**Every Supabase command must be told `--remote`.** Since CLI v3 (adopted 2026-12-15) `db diff`,
+`db pull`, `db push` and `gen types` all default to a local stack, and die with
+`ECONNREFUSED 127.0.0.1:54322` hunting for a `supabase start` this project never runs. Every
+`npm run db:*` script carries the flag; a bare `npx supabase db …` does not.
+
+Two v2 habits that now mislead:
+
+- **v2 pointed `db push` and `db pull` at the linked project by default.** v3 does not — a bare
+  `npx supabase db push` no longer reaches production. `npm run db:push -- --dry-run` lists what
+  would be applied without applying it.
+- **`--linked` is the v2 spelling of `--remote`.** It still works, prints a deprecation warning, and
+  is removed in v4 — so old commands in the plan folders still run, for now.
+
+The CLI also warns that `auth.email.enable_signup` / `auth.sms.enable_signup` in
+`supabase/config.toml` are deprecated. Those keys only configure a local stack, so the warning is
+harmless today — but rename them deliberately, not mechanically: public signups must stay disabled
+(see [permission-model.md](permission-model.md)), and the new key is not obviously a like-for-like.
 
 What still works with the engine down, and why:
 
 - `npm run db:push` — connects to Postgres directly. It prints a non-fatal Docker warning about
   caching a catalog _after_ it has already applied the migration, so the warning is not a failure.
-- `npm run db:types` (`gen types --linked`) — goes through the Supabase API.
-- `npx supabase db query --linked "<sql>"` — goes through the Management API, the same path the
-  dashboard's SQL editor uses.
+- `npm run db:types` (`gen types --remote`) — goes through the Supabase API.
+- `npx supabase db query --remote --read-only "<sql>"` — goes through the Management API, the same
+  path the dashboard's SQL editor uses.
 
 See [database-workflow.md](database-workflow.md) for what to do with those.
 
