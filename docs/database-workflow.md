@@ -43,12 +43,18 @@ warns you at the moment you click it. The Table Editor is for reading and editin
 ## Inspecting without starting Docker
 
 ```bash
-npx supabase db query --linked "select …"
+npx supabase db query --remote --read-only "select …"
 ```
 
-runs arbitrary SQL against the live database, because it goes through the Management API rather than
-a shadow Postgres. The CLI is already linked and authenticated. Still the quickest way in — no engine
-to wait for, no container to build.
+runs SQL against the live database, because it goes through the Management API rather than a shadow
+Postgres. The CLI is already linked and authenticated. Still the quickest way in — no engine to wait
+for, no container to build.
+
+**Keep `--read-only` on every inspection query.** Since CLI v3, any statement against the hosted
+project asks for confirmation first — and when an AI agent runs it there is no one to ask, so it
+refuses outright with `HostedMutationConsentRequiredError`. `--read-only` wraps the statement in a
+read-only transaction, which needs no confirmation and also guarantees an inspection cannot write.
+Omitting it is for deliberate writes only, and those belong in a migration anyway.
 
 - That is the fastest way to inspect **data**.
 - `npm run db:types` is the fastest way to inspect **schema**.

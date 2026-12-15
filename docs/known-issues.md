@@ -167,7 +167,7 @@ start reporting as unreferenced.
 recipe tables have `npm run db:diff` as a backstop. Storage has two gaps behind that rule:
 
 - **The policies** on `storage.objects` are diffable, but only under the non-default engine.
-  `supabase db diff --linked --schema storage` on the default **pg-delta** engine prints
+  `supabase db diff --remote --schema storage` on the default **pg-delta** engine prints
   `No schema changes found` over a planted policy — it does not merely omit storage, it actively
   reassures. The same command with `--use-migra` reports the drift correctly. That is what
   `npm run db:diff:storage` runs, and why it uses a different engine than the `db:diff` beside it.
@@ -178,7 +178,7 @@ recipe tables have `npm run db:diff` as a backstop. Storage has two gaps behind 
 Check the bucket by hand instead:
 
 ```
-npx supabase db query --linked "select id, public, file_size_limit, allowed_mime_types from storage.buckets where id = 'recipe-images'"
+npx supabase db query --remote --read-only "select id, public, file_size_limit, allowed_mime_types from storage.buckets where id = 'recipe-images'"
 ```
 
 Expected: `public = true`, `file_size_limit = 2097152`, `allowed_mime_types = {image/webp}`.

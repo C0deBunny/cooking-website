@@ -41,6 +41,7 @@ export type Database = {
           sort_order: number;
           storage_path: string;
         };
+        ComputedFields: never;
         Insert: {
           id?: number;
           is_primary?: boolean;
@@ -74,6 +75,7 @@ export type Database = {
           sort_order: number;
           unit: string | null;
         };
+        ComputedFields: never;
         Insert: {
           amount?: number | null;
           id?: number;
@@ -109,6 +111,7 @@ export type Database = {
           recipe_id: number;
           step_number: number;
         };
+        ComputedFields: never;
         Insert: {
           id?: number;
           image_path?: string | null;
@@ -150,6 +153,7 @@ export type Database = {
           title: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           cook_minutes?: number | null;
           created_at?: string;

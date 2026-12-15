@@ -10,7 +10,7 @@
  * Division of labour:
  *   types/database.ts             — authoritative for tables, columns, types, nullability,
  *                                   defaults, enums, functions, foreign keys. Regenerated from
- *                                   the LIVE schema by `supabase gen types --linked`.
+ *                                   the LIVE schema by `supabase gen types --remote`.
  *   scripts/schema-annotations.json — everything the generated types cannot know: unique and check
  *                                   constraints, partial indexes, RLS policies, prose notes.
  *

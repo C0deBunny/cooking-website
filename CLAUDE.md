@@ -22,16 +22,19 @@ Rules and traps live here. The reasoning behind them lives in `docs/`, linked pe
   `C:\Program Files\Docker\Docker\resources\bin` — on the machine PATH, but absent from any shell
   started before Docker was installed. Restart the terminal. A shadow container can be left running on
   port 54320 after such a failure and will block the next run; remove it.
-- **`db:diff` carries `--linked` on purpose — don't drop it.** Bare `supabase db diff` defaults to
-  `--local` and dies with `ECONNREFUSED 127.0.0.1:54322` looking for a local stack this project never
-  runs.
+- **Every `db:*` script carries `--remote` on purpose — don't drop it.** Since Supabase CLI v3,
+  `db diff`, `db pull`, `db push` and `gen types` all default to a _local_ stack this project never
+  runs, and die looking for it (`ECONNREFUSED 127.0.0.1:54322`). v2 pointed `push`/`pull` at the
+  linked project by default, so old habits and old docs will mislead you. `--linked` is the v2
+  spelling: it still works but is deprecated and goes away in v4.
 - **`db:diff:storage` runs a different engine than the `db:diff` beside it, and that is the point.**
   It is `--schema storage --use-migra`, because the default pg-delta engine prints
   `No schema changes found` over storage policy drift rather than reporting it. Storage is the only
   schema that needs it; don't "unify" the two commands. The bucket row itself is data, so no engine
   covers it — see [docs/known-issues.md](docs/known-issues.md).
-- `npx supabase db query --linked "select …"` remains the way to inspect _rows_ — see
-  [docs/database-workflow.md](docs/database-workflow.md).
+- `npx supabase db query --remote --read-only "select …"` remains the way to inspect _rows_ — see
+  [docs/database-workflow.md](docs/database-workflow.md). **Keep `--read-only`**: since CLI v3 a
+  hosted query without it needs confirmation, and an agent run refuses it outright.
 
 ## Environment
 
@@ -250,8 +253,16 @@ as written rather than drifting.
 Each of these reads like a bug in your code and isn't — details in
 [docs/toolchain.md](docs/toolchain.md).
 
-- **eslint is pinned to 9.x on purpose — do not bump it to 10.** `eslint-plugin-react` crashes under
-  ESLint 10.
+- **Next's own docs ship with it, matched to the installed version:** `node_modules/next/dist/docs/`
+  (`index.md` to browse, `llms.txt` as an index). This Next is newer than most training data — read
+  the relevant page there before using an API you are not sure of, rather than trusting memory.
+
+- **ESLint 10 runs only through `eslint-config-next`'s compat shim** (≥ 16.5). `eslint-plugin-react`
+  itself still crashes on ESLint 10 without it. `npm ls` reporting `invalid` eslint peers is expected.
+  A `getFilename is not a function` crash means pin back to `eslint@^9.39`.
+- **TypeScript is `~6.0`, not `^6`.** `typescript-eslint` caps it at `<6.1.0`; a caret would drift
+  past that on `npm update`. TS 7 typechecks and builds, but lint crashes — `typescript-eslint` needs
+  the JS compiler API TS 7 dropped.
 - **Never run `npm audit fix --force`** — it proposes installing `next@9.3.3`.
 - **Restart `next dev` before believing a 500.** Turbopack's dead-worker error swallows the real one
   and 500s every route.
