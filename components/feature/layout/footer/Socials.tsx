@@ -1,5 +1,6 @@
 // import components
-import { Instagram, Facebook, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
+import { Instagram, Facebook } from "./BrandIcons";
 
 export default function Socials() {
   return (
