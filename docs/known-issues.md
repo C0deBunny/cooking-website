@@ -3,8 +3,7 @@
 Things found and deliberately not fixed yet. Each entry records what is wrong, why it was deferred,
 and what fixing it would take — so a later session doesn't have to rediscover it.
 
-Companion to [schema-current.html](schema-current.html), which is generated from the live schema —
-see [database-workflow.md](database-workflow.md).
+Companion to [database-workflow.md](database-workflow.md).
 
 Two larger topics have their own docs rather than an entry here:
 [image-storage.md](image-storage.md) (the bucket, its policies, the path convention and the orphan
