@@ -7,6 +7,24 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-15 — status, reconstructed during the docs audit
+
+- **Status: shipped (`eaadfb8`); edit is the one action still missing.** Four later commits changed
+  this page and were never logged here: `d91f002` (header bands, control polish), `3827ad8` (the
+  delete confirmation never actually deleted), and `c65bf67` / `632b04a` (view/preview disabled,
+  then re-enabled as never broken).
+- **Closed: "the table itself is unverified."** `3827ad8` came from exercising delete, and
+  `recipe-images/progress.md` (2026-08-08) deleted a real recipe from this table and watched the row
+  leave.
+- **Risk 3 is answered by design, not by observation.** `togglePublished` calls both
+  `updateTag("recipes")` and `revalidatePath("/admin/manage")`, and
+  [rendering-and-caching.md](../../rendering-and-caching.md) records why each is needed. No log
+  records anyone watching the badge flip after a toggle; one signed-in click settles it.
+- **Next, reworded:** the edit route. `RecipeForm` no longer exists — `ee36175` replaced it with the
+  wizard — so edit means hydrating the wizard's draft from a saved recipe; `save_recipe()` already
+  branches on `payload.id`. The disabled button is in `manage/_components/RecipeRow.tsx` ("The edit
+  form isn't built yet").
+
 ## 2026-08-01
 
 - Did: built the page — `page.tsx`, `RecipeTableSection`, `RecipeTable`, `RecipeRow`,

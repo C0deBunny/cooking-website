@@ -15,9 +15,10 @@ Your band is the one where a mistake is not recoverable by editing a file. Read
 ## What you own
 
 - **A migration for every schema change.** Structure changes only ever arrive as a migration file.
-  There is no drift detection: a column clicked in the Supabase Table Editor is invisible to the
-  migration history. If the branch's code reads or writes a column, check that a migration in this
-  branch created it — code that assumes a hand-clicked column is blocking.
+  A column clicked in the Supabase Table Editor is invisible to the migration history, and drift is
+  caught only when someone runs `npm run db:diff` — which you do not. If the branch's code reads or
+  writes a column, check that a migration in this branch created it — code that assumes a
+  hand-clicked column is blocking.
 - **Regenerated types.** `types/database.ts` is generated. A migration in the branch with no
   corresponding regeneration means every client's `<Database>` generic is lying. `docs/schema-current.html`
   is generated alongside it by `db:doc`.

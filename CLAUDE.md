@@ -103,8 +103,9 @@ also run by `db:types`).
 
 - **`save_recipe(payload jsonb)` is the only write path** for a recipe and its children. Extend it by
   reading another key off the payload, never by adding parameters.
-- **Never change structure in the Supabase Table Editor.** There is no drift detection — a clicked
-  column is invisible to the migration history. The Table Editor is for _rows_ only.
+- **Never change structure in the Supabase Table Editor.** A clicked column enters no migration file,
+  and drift is caught only when someone runs `npm run db:diff` — nothing warns at the moment of the
+  click. The Table Editor is for _rows_ only.
 - **Storage needs its own version of that warning, and it is worse.** The `recipe-images` bucket's
   policies are covered only by `db:diff:storage`; the default engine reports _clean_ over drift it
   cannot see, and the bucket row is data that no engine diffs at all. Never touch the bucket or its

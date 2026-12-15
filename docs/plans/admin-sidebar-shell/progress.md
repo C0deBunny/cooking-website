@@ -7,6 +7,12 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-15 — closed during the docs audit
+
+- **Status: shipped. Nothing outstanding.** The one open item below — the inconsistent
+  `--sidebar-*` tokens in `app/globals.css` — was resolved by
+  [admin-sidebar-restyle](../admin-sidebar-restyle/plan.md) in `8d8b7ed`.
+
 ## 2026-07-30
 
 - Did: implemented the shell — installed the `sidebar` primitive (declining all four overwrite

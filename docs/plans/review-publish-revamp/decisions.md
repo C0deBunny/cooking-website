@@ -12,7 +12,8 @@ Four of them exist because the grilling falsified something in the first proposa
   to — pin a 768px column to the left edge of a ~1150px card — not the photo being square.
 - **Why not change the shared hero:** the public recipe page and the preview are deliberately the
   same component, so a hero change is a change to the live site. `admin-create-wizard` decisions 7/15
-  (no second renderer) and 13/20 (no re-crop, column-bleed square) all survive by not touching it.
+  (no second renderer) and `recipe-images` decisions 13/20 (no re-crop, column-bleed square) all
+  survive by not touching it.
 - **Why not crop 16:9 at capture:** `RecipeCard`'s square tile would re-crop the banner, and every
   square cover already in the bucket would be orphaned by the new aspect ratio.
 - **Trade-off:** the square hero is still 768px tall on Review and still buries what is under it.

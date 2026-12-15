@@ -7,6 +7,18 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-15 — status, reconstructed during the docs audit
+
+- **Status: shipped.** "Not verified — the authenticated happy path" below has since been exercised
+  repeatedly: signed-in wizard saves are logged in `recipe-images/progress.md` (2026-08-08) and
+  `review-publish-revamp/progress.md` (2026-08-10).
+- **The "Next" chain below, item by item:** the manage list shipped (`eaadfb8`); the Storage bucket
+  shipped (`d361056`); edit mode is **still open** (see `admin-manage-page/progress.md`); tags are
+  **still a placeholder page** (`7c98ee8`).
+- **No tags design was ever recorded.** `plan.md` and `decisions.md` say tags were "being designed
+  in their own session", and `app/admin/tags/page.tsx` calls them "designed but unbuilt" — but no
+  plan folder, decision or schema for tags exists in this repo. Treat tags as undesigned.
+
 ## 2026-08-01
 
 - **Did:** implemented the whole create-only slice. _(Was logged as "uncommitted"; it landed in
