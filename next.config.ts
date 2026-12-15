@@ -24,6 +24,14 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: supabaseHostname, pathname: "/storage/v1/object/public/**" }],
   },
+
+  // Since 16.5, `next dev`/`next build` write an AGENTS.md of AI-agent instructions and restore it if
+  // deleted. CLAUDE.md already does that job here, and its one useful line — the version-matched docs
+  // in node_modules/next/dist/docs/ — lives there now. With both off, Next removes its own blocks.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
 };
 
 export default nextConfig;

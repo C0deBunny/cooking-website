@@ -253,6 +253,10 @@ as written rather than drifting.
 Each of these reads like a bug in your code and isn't — details in
 [docs/toolchain.md](docs/toolchain.md).
 
+- **Next's own docs ship with it, matched to the installed version:** `node_modules/next/dist/docs/`
+  (`index.md` to browse, `llms.txt` as an index). This Next is newer than most training data — read
+  the relevant page there before using an API you are not sure of, rather than trusting memory.
+
 - **ESLint 10 runs only through `eslint-config-next`'s compat shim** (≥ 16.5). `eslint-plugin-react`
   itself still crashes on ESLint 10 without it. `npm ls` reporting `invalid` eslint peers is expected.
   A `getFilename is not a function` crash means pin back to `eslint@^9.39`.
