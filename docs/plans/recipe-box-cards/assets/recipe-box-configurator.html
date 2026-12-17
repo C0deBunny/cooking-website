@@ -1,0 +1,2543 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recipe box — configurator</title>
+    <style>
+      @property --peel {
+        syntax: "<length>";
+        inherits: true;
+        initial-value: 0px;
+      }
+      @property --ear {
+        syntax: "<length>";
+        inherits: true;
+        initial-value: 0px;
+      }
+
+      :root {
+        color-scheme: dark;
+        --chrome-bg: oklch(0.165 0.008 75);
+        --chrome-panel: oklch(0.205 0.01 75);
+        --chrome-panel-2: oklch(0.245 0.01 75);
+        --chrome-line: oklch(0.3 0.008 75);
+        --chrome-fg: oklch(0.96 0.01 75);
+        --chrome-dim: oklch(0.7 0.012 75);
+        --brand: oklch(0.75 0.183 55.934);
+        --good: oklch(0.78 0.15 150);
+        --warn: oklch(0.82 0.14 80);
+        --bad: oklch(0.72 0.17 25);
+        --sans: "Alan Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+        --mono: "Courier New", "American Typewriter", ui-monospace, monospace;
+      }
+
+      /* ---------- site tokens (app/globals.css), keyed off body[data-theme] ---------- */
+      [data-theme="dark"] {
+        --bg: oklch(0.18 0.012 75);
+        --fg: oklch(0.96 0.01 75);
+        --primary: oklch(0.75 0.183 55.934);
+        --easy: oklch(0.82 0.14 150);
+        --easy-bg: oklch(0.3 0.06 150);
+        --medium: oklch(0.85 0.13 70);
+        --medium-bg: oklch(0.31 0.06 65);
+        --hard: oklch(0.8 0.15 25);
+        --hard-bg: oklch(0.31 0.07 25);
+      }
+      [data-theme="light"] {
+        --bg: oklch(0.98 0.016 73.684);
+        --fg: oklch(0.147 0.004 49.25);
+        --primary: oklch(0.75 0.183 55.934);
+        --easy: oklch(0.45 0.13 150);
+        --easy-bg: oklch(0.93 0.06 150);
+        --medium: oklch(0.52 0.14 55);
+        --medium-bg: oklch(0.94 0.06 65);
+        --hard: oklch(0.51 0.19 25);
+        --hard-bg: oklch(0.94 0.05 25);
+      }
+
+      /* ---------- paper stocks: each sets paper, ink lightness, secondary text, rules ---------- */
+      [data-theme="dark"] .pp-index {
+        --paper: oklch(0.27 0.016 75);
+        --paper-back: oklch(0.21 0.014 75);
+        --ink-l: 0.9;
+        --text2: oklch(0.78 0.012 75);
+        --rule: oklch(0.48 0.05 240 / 0.45);
+        --margin: oklch(0.62 0.16 20 / 0.75);
+      }
+      [data-theme="light"] .pp-index {
+        --paper: oklch(0.992 0.012 88);
+        --paper-back: oklch(0.92 0.016 85);
+        --ink-l: 0.36;
+        --text2: oklch(0.48 0.01 75);
+        --rule: oklch(0.82 0.05 240 / 0.65);
+        --margin: oklch(0.68 0.16 20 / 0.65);
+      }
+      [data-theme="dark"] .pp-polaroid {
+        --paper: oklch(0.9 0.008 85);
+        --paper-back: oklch(0.78 0.01 85);
+        --ink-l: 0.3;
+        --text2: oklch(0.42 0.01 75);
+        --rule: transparent;
+        --margin: transparent;
+      }
+      [data-theme="light"] .pp-polaroid {
+        --paper: oklch(0.995 0.003 85);
+        --paper-back: oklch(0.9 0.006 85);
+        --ink-l: 0.3;
+        --text2: oklch(0.45 0.01 75);
+        --rule: transparent;
+        --margin: transparent;
+      }
+      [data-theme="dark"] .pp-kraft {
+        --paper: oklch(0.46 0.058 65);
+        --paper-back: oklch(0.38 0.05 65);
+        --ink-l: 0.95;
+        --text2: oklch(0.88 0.03 70);
+        --rule: oklch(0.3 0.04 60 / 0.4);
+        --margin: oklch(0.3 0.04 60 / 0.4);
+      }
+      [data-theme="light"] .pp-kraft {
+        --paper: oklch(0.74 0.068 70);
+        --paper-back: oklch(0.65 0.06 68);
+        --ink-l: 0.24;
+        --text2: oklch(0.33 0.04 60);
+        --rule: oklch(0.55 0.05 60 / 0.4);
+        --margin: oklch(0.55 0.05 60 / 0.4);
+      }
+      [data-theme="dark"] .pp-notebook {
+        --paper: oklch(0.245 0.012 250);
+        --paper-back: oklch(0.2 0.01 250);
+        --ink-l: 0.9;
+        --text2: oklch(0.76 0.012 250);
+        --rule: oklch(0.5 0.06 240 / 0.3);
+        --margin: oklch(0.5 0.06 240 / 0.3);
+      }
+      [data-theme="light"] .pp-notebook {
+        --paper: oklch(0.995 0.002 250);
+        --paper-back: oklch(0.92 0.004 250);
+        --ink-l: 0.34;
+        --text2: oklch(0.48 0.005 250);
+        --rule: oklch(0.84 0.05 240 / 0.5);
+        --margin: oklch(0.84 0.05 240 / 0.5);
+      }
+      [data-theme="dark"] .pp-catalogue {
+        --paper: oklch(0.85 0.035 88);
+        --paper-back: oklch(0.74 0.03 85);
+        --ink-l: 0.26;
+        --text2: oklch(0.38 0.02 75);
+        --rule: oklch(0.66 0.05 240 / 0.35);
+        --margin: oklch(0.58 0.17 25 / 0.75);
+      }
+      [data-theme="light"] .pp-catalogue {
+        --paper: oklch(0.955 0.035 90);
+        --paper-back: oklch(0.86 0.03 85);
+        --ink-l: 0.26;
+        --text2: oklch(0.4 0.02 75);
+        --rule: oklch(0.78 0.05 240 / 0.4);
+        --margin: oklch(0.6 0.17 25 / 0.7);
+      }
+      [data-theme="dark"] .pp-form {
+        --paper: oklch(0.285 0.022 70);
+        --paper-back: oklch(0.23 0.02 70);
+        --ink-l: 0.9;
+        --text2: oklch(0.76 0.02 70);
+        --rule: oklch(0.5 0.03 70 / 0.55);
+        --margin: oklch(0.75 0.15 56);
+      }
+      [data-theme="light"] .pp-form {
+        --paper: oklch(0.985 0.02 85);
+        --paper-back: oklch(0.91 0.025 80);
+        --ink-l: 0.34;
+        --text2: oklch(0.48 0.02 70);
+        --rule: oklch(0.82 0.035 70 / 0.8);
+        --margin: oklch(0.68 0.16 56);
+      }
+
+      /* ---------- ink ---------- */
+      .ink-blue {
+        --ink-h: 262;
+        --ink-c: 0.15;
+      }
+      .ink-black {
+        --ink-h: 260;
+        --ink-c: 0.015;
+      }
+      .ink-orange {
+        --ink-h: 52;
+        --ink-c: 0.16;
+      }
+      .ink-pencil {
+        --ink-h: 250;
+        --ink-c: 0.006;
+      }
+      .ink-red {
+        --ink-h: 25;
+        --ink-c: 0.17;
+      }
+
+      /* ---------- title lettering ---------- */
+      .tf-pen {
+        --title-font: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+        --title-size: 20px;
+        --title-weight: 700;
+        --fill-font: var(--title-font);
+        --desc-font: var(--sans);
+      }
+      .tf-script {
+        --title-font: "Segoe Script", "Brush Script MT", "Snell Roundhand", cursive;
+        --title-size: 21px;
+        --title-weight: 700;
+        --fill-font: var(--title-font);
+        --desc-font: var(--sans);
+      }
+      .tf-marker {
+        --title-font: "Ink Free", "Segoe Print", "Chalkboard SE", cursive;
+        --title-size: 25px;
+        --title-weight: 700;
+        --fill-font: var(--title-font);
+        --desc-font: var(--sans);
+      }
+      .tf-typewriter {
+        --title-font: var(--mono);
+        --title-size: 19px;
+        --title-weight: 700;
+        --fill-font: var(--mono);
+        --desc-font: var(--mono);
+      }
+      .tf-label {
+        --title-font: ui-monospace, Consolas, monospace;
+        --title-size: 13.5px;
+        --title-weight: 700;
+        --fill-font: "Segoe Print", "Bradley Hand", cursive;
+        --desc-font: var(--sans);
+      }
+      .tf-serif {
+        --title-font: var(--serif);
+        --title-size: 23px;
+        --title-weight: 600;
+        --fill-font: var(--serif);
+        --desc-font: var(--serif);
+      }
+
+      /* ---------- backdrops ---------- */
+      .bd-plain {
+        background: var(--bg);
+      }
+      .bd-cork {
+        background-color: #a87a48;
+        background-image:
+          radial-gradient(rgb(60 30 5 / 0.38) 1px, transparent 1.6px), radial-gradient(rgb(255 225 180 / 0.28) 1px, transparent 1.8px), radial-gradient(rgb(80 45 10 / 0.25) 2px, transparent 3px);
+        background-size:
+          7px 7px,
+          11px 13px,
+          23px 19px;
+        background-position:
+          0 0,
+          4px 6px,
+          9px 3px;
+        box-shadow:
+          inset 0 0 0 10px #6b4426,
+          inset 0 0 0 12px #4a2d17,
+          inset 0 0 50px rgb(0 0 0 / 0.35);
+      }
+      [data-theme="dark"] .bd-cork {
+        background-color: #7a5432;
+      }
+      .bd-table {
+        background-color: #8a5a34;
+        background-image:
+          linear-gradient(90deg, rgb(0 0 0 / 0.35) 0 2px, transparent 2px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 7px),
+          repeating-linear-gradient(90deg, rgb(255 220 170 / 0.06) 0 3px, transparent 3px 19px), linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(0 0 0 / 0.18));
+        background-size:
+          170px 100%,
+          auto,
+          auto,
+          auto;
+      }
+      [data-theme="dark"] .bd-table {
+        background-color: #573720;
+      }
+      .bd-fridge {
+        background-image:
+          repeating-linear-gradient(90deg, rgb(255 255 255 / 0.35) 0 1px, transparent 1px 3px), linear-gradient(100deg, rgb(255 255 255 / 0.55), transparent 40%),
+          linear-gradient(180deg, #eceff2, #d3d8dc);
+      }
+      [data-theme="dark"] .bd-fridge {
+        background-image:
+          repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px), linear-gradient(100deg, rgb(255 255 255 / 0.07), transparent 40%),
+          linear-gradient(180deg, #3b4045, #2a2e32);
+      }
+      .bd-gingham {
+        background-color: #f3ebe0;
+        background-image: linear-gradient(90deg, rgb(196 48 43 / 0.4) 50%, transparent 50%), linear-gradient(rgb(196 48 43 / 0.4) 50%, transparent 50%);
+        background-size: 34px 34px;
+      }
+      [data-theme="dark"] .bd-gingham {
+        background-color: #2a2220;
+        background-image: linear-gradient(90deg, rgb(160 38 33 / 0.42) 50%, transparent 50%), linear-gradient(rgb(160 38 33 / 0.42) 50%, transparent 50%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--chrome-bg);
+        color: var(--chrome-fg);
+        font-family: var(--sans);
+        line-height: 1.5;
+      }
+      code {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.88em;
+        background: oklch(0.13 0.006 75);
+        padding: 1px 5px;
+        border-radius: 4px;
+        color: oklch(0.86 0.08 60);
+      }
+
+      /* ---------- app shell ---------- */
+      .app {
+        display: grid;
+        grid-template-columns: 372px 1fr;
+        min-height: 100vh;
+      }
+      aside.panel {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        background: var(--chrome-panel);
+        border-right: 1px solid var(--chrome-line);
+        padding: 22px 20px 60px;
+        scrollbar-width: thin;
+      }
+      .panel h1 {
+        font-size: 22px;
+        line-height: 1.15;
+        margin: 4px 0 6px;
+        letter-spacing: -0.01em;
+      }
+      .eyebrow {
+        font-size: 10.5px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--brand);
+        font-weight: 700;
+        margin: 0;
+      }
+      .panel .lede {
+        color: var(--chrome-dim);
+        font-size: 13px;
+        margin: 0 0 16px;
+      }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0 0 8px;
+      }
+      .presets button,
+      .act {
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--chrome-fg);
+        background: var(--chrome-panel-2);
+        border: 1px solid var(--chrome-line);
+        border-radius: 999px;
+        padding: 5px 11px;
+        cursor: pointer;
+      }
+      .presets button:hover,
+      .act:hover {
+        border-color: var(--brand);
+      }
+      .presets button.on {
+        background: var(--brand);
+        color: oklch(0.2 0 0);
+        border-color: var(--brand);
+      }
+      .acts {
+        display: flex;
+        gap: 6px;
+        margin: 0 0 18px;
+      }
+      .act.surprise {
+        background: linear-gradient(90deg, oklch(0.42 0.12 30), oklch(0.42 0.12 300));
+        border-color: transparent;
+      }
+
+      .dg {
+        border-top: 1px solid var(--chrome-line);
+        padding: 14px 0 12px;
+      }
+      .dg-h {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 9px;
+      }
+      .dg-h .num {
+        font:
+          700 11px ui-monospace,
+          monospace;
+        color: var(--brand);
+      }
+      .dg-h b {
+        font-size: 14px;
+      }
+      .dg-h .cur {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--chrome-dim);
+      }
+      .opts {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .opts.two {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .opt {
+        font: inherit;
+        color: var(--chrome-fg);
+        background: var(--chrome-bg);
+        border: 1px solid var(--chrome-line);
+        border-radius: 10px;
+        padding: 6px 7px 7px;
+        cursor: pointer;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+        position: relative;
+      }
+      .opt:hover {
+        border-color: oklch(0.5 0.08 60);
+      }
+      .opt[aria-pressed="true"] {
+        border-color: var(--brand);
+        background: oklch(0.25 0.035 60);
+        box-shadow: 0 0 0 1px var(--brand) inset;
+      }
+      .opt:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+      }
+      .opt .nm {
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+      .opt .tag {
+        position: absolute;
+        top: -6px;
+        right: -4px;
+        font-style: normal;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        padding: 1px 6px;
+        border-radius: 99px;
+        background: var(--bad);
+        color: oklch(0.2 0 0);
+      }
+      .opt .tag.w {
+        background: var(--warn);
+      }
+      .sw {
+        display: block;
+        height: 30px;
+        border-radius: 6px;
+        border: 1px solid rgb(255 255 255 / 0.08);
+      }
+      .swp.pp-index {
+        background:
+          linear-gradient(var(--margin), var(--margin)) 0 9px / 100% 1.5px no-repeat,
+          repeating-linear-gradient(transparent 0 8px, var(--rule) 8px 9px),
+          var(--paper);
+      }
+      .swp.pp-polaroid {
+        background:
+          linear-gradient(oklch(0.55 0.1 60), oklch(0.45 0.1 40)) 4px 4px / calc(100% - 8px) 16px no-repeat,
+          var(--paper);
+      }
+      .swp.pp-kraft {
+        background:
+          radial-gradient(rgb(60 30 0 / 0.25) 1px, transparent 1.4px) 0 0 / 5px 6px,
+          var(--paper);
+      }
+      .swp.pp-notebook {
+        background:
+          linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 7px 7px,
+          linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 7px 7px,
+          var(--paper);
+      }
+      .swp.pp-catalogue {
+        background: linear-gradient(90deg, transparent 10px, var(--margin) 10px 11.5px, transparent 11.5px), repeating-linear-gradient(transparent 0 8px, var(--rule) 8px 9px), var(--paper);
+      }
+      .swp.pp-form {
+        background: var(--paper);
+        box-shadow:
+          inset 0 0 0 3px var(--paper),
+          inset 0 0 0 5px var(--margin);
+      }
+      .fontprev {
+        display: block;
+        height: 30px;
+        border-radius: 6px;
+        background: oklch(0.96 0.012 85);
+        color: oklch(0.3 0.12 262);
+        font-family: var(--title-font);
+        font-weight: var(--title-weight);
+        font-size: 18px;
+        line-height: 30px;
+        text-align: center;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .fontprev.tf-label span {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        background: oklch(0.3 0.13 262);
+        color: #fff;
+        padding: 3px 6px;
+        border-radius: 3px;
+        text-transform: uppercase;
+      }
+      .inkdot {
+        display: block;
+        height: 30px;
+        border-radius: 6px;
+        background: oklch(0.62 var(--ink-c) var(--ink-h));
+      }
+      .why {
+        margin: 9px 0 0;
+        font-size: 12.5px;
+        color: var(--chrome-dim);
+        line-height: 1.45;
+      }
+      .why b {
+        color: var(--chrome-fg);
+      }
+
+      main {
+        min-width: 0;
+        padding: 0 28px 80px;
+      }
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: color-mix(in oklch, var(--chrome-bg) 88%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--chrome-line);
+        margin: 0 -28px 22px;
+        padding: 11px 28px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        align-items: center;
+      }
+      .ctl {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 11px;
+        color: var(--chrome-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 700;
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--chrome-panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 999px;
+        padding: 3px;
+      }
+      .seg button {
+        font: inherit;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--chrome-dim);
+        background: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 5px 12px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--brand);
+        color: oklch(0.2 0 0);
+      }
+
+      /* ---------- the site surface ---------- */
+      .surface {
+        color: var(--fg);
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid var(--chrome-line);
+        margin: 0 auto;
+        max-width: 100%;
+        transition: max-width 0.35s ease;
+        --ink: oklch(var(--ink-l) var(--ink-c) var(--ink-h));
+      }
+      body.mobile .surface {
+        max-width: 390px;
+      }
+      .band {
+        background: color-mix(in oklch, var(--fg) 5%, var(--bg));
+        padding: 22px 24px;
+        text-align: center;
+      }
+      .band h3 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 700;
+      }
+      .sbody {
+        padding: 40px 30px 54px;
+        container-type: inline-size;
+      }
+      .grid {
+        display: grid;
+        gap: 50px 30px;
+        grid-template-columns: 1fr;
+        align-items: start;
+        padding-top: 8px;
+      }
+      @container (min-width: 560px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @container (min-width: 880px) {
+        .grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      /* ---------- card skeleton ---------- */
+      .card {
+        position: relative;
+        isolation: isolate;
+        cursor: pointer;
+        rotate: var(--rot, 0deg);
+        translate: var(--dx, 0px) var(--dy, 0px);
+        filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.3));
+        perspective: 1400px;
+        transition:
+          rotate 0.45s cubic-bezier(0.2, 0.7, 0.3, 1.25),
+          translate 0.45s cubic-bezier(0.2, 0.7, 0.3, 1.25),
+          scale 0.35s cubic-bezier(0.2, 0.7, 0.3, 1),
+          opacity 0.3s,
+          filter 0.3s,
+          --peel 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+      }
+      .card:has(a.go:focus-visible) {
+        outline: 3px solid var(--primary);
+        outline-offset: 6px;
+        border-radius: 6px;
+      }
+      .card a.go {
+        color: inherit;
+        text-decoration: none;
+      }
+      .card a.go:focus-visible {
+        outline: none;
+      }
+      .face a.go::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 8;
+      }
+      .flipper {
+        position: relative;
+      }
+      .face {
+        position: relative;
+        background-color: var(--paper);
+        padding: 12px 12px 14px;
+        border-radius: 4px;
+        color: var(--text2);
+        clip-path: polygon(var(--ear) 0, 100% 0, 100% calc(100% - var(--peel)), calc(100% - var(--peel)) 100%, 0 100%, 0 var(--ear));
+      }
+      .face.back {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .media {
+        position: relative;
+        aspect-ratio: 1;
+        overflow: hidden;
+        border-radius: 2px;
+      }
+      .frame {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .pic {
+        position: absolute;
+        inset: 0;
+      }
+      .pic svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .tile {
+        display: grid;
+        place-items: center;
+        color: rgb(255 255 255 / 0.85);
+        font-family: var(--title-font);
+        font-weight: 700;
+        font-size: 92px;
+        line-height: 1;
+      }
+      .tile.pattern {
+        background-image: var(--pattern);
+        background-size: 96px 96px;
+      }
+      .doodle {
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        background: repeating-linear-gradient(45deg, color-mix(in oklch, var(--ink) 9%, transparent) 0 1px, transparent 1px 10px), color-mix(in oklch, var(--ink) 6%, var(--paper));
+      }
+      .doodle svg {
+        width: 58%;
+        height: 58%;
+      }
+      .lined {
+        margin-top: 10px;
+        padding: 0 6px;
+      }
+      .title {
+        margin: 0;
+        font-family: var(--title-font);
+        font-size: var(--title-size);
+        font-weight: var(--title-weight);
+        line-height: 30px;
+        color: var(--ink);
+      }
+      .tf-label .title span {
+        font-size: 13.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #fff;
+        background: oklch(0.3 calc(var(--ink-c) * 0.9) var(--ink-h));
+        padding: 5px 9px 4px;
+        border-radius: 3px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+        text-shadow:
+          0 1px 0 rgb(0 0 0 / 0.6),
+          0 -1px 0 rgb(255 255 255 / 0.22);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.18),
+          0 1px 2px rgb(0 0 0 / 0.35);
+      }
+      .tf-serif .title {
+        font-style: italic;
+      }
+      .rlabel {
+        font: 800 10px var(--sans);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--margin);
+        margin-right: 7px;
+        vertical-align: 3px;
+        font-style: normal;
+      }
+      .desc {
+        margin: 0;
+        font-family: var(--desc-font);
+        font-size: 14px;
+        line-height: 30px;
+        color: var(--text2);
+      }
+      .clamp2,
+      .clamp4,
+      .clamp6 {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .clamp2 {
+        -webkit-line-clamp: 2;
+      }
+      .clamp4 {
+        -webkit-line-clamp: 4;
+      }
+      .clamp6 {
+        -webkit-line-clamp: 6;
+      }
+      .textonly .lined {
+        min-height: 210px;
+        margin-top: 6px;
+      }
+      .textonly .title {
+        font-size: calc(var(--title-size) * 1.3);
+        line-height: 40px;
+        margin-bottom: 10px;
+      }
+
+      /* paper-specific surfaces */
+      .pp-index .lined {
+        background:
+          linear-gradient(var(--margin), var(--margin)) 0 29px / 100% 2px no-repeat,
+          repeating-linear-gradient(to bottom, transparent 0 29px, var(--rule) 29px 30px);
+      }
+      .pp-index .textonly .lined {
+        background:
+          linear-gradient(var(--margin), var(--margin)) 0 39px / 100% 2px no-repeat,
+          repeating-linear-gradient(to bottom, transparent 0 39px, var(--rule) 39px 40px, transparent 40px 49px),
+          repeating-linear-gradient(to bottom, transparent 0 29px, var(--rule) 29px 30px) 0 50px / 100% calc(100% - 50px) no-repeat;
+      }
+      .pp-catalogue .lined,
+      .pp-form .lined {
+        background: repeating-linear-gradient(to bottom, transparent 0 29px, var(--rule) 29px 30px);
+      }
+      .pp-polaroid .face {
+        padding: 12px 12px 20px;
+        border-radius: 2px;
+      }
+      .pp-polaroid .lined,
+      .pp-polaroid .foot {
+        text-align: center;
+        justify-content: center;
+      }
+      .pp-polaroid .lined {
+        margin-top: 14px;
+      }
+      .pp-kraft .face {
+        background-image:
+          radial-gradient(rgb(60 30 0 / 0.2) 1px, transparent 1.4px), radial-gradient(rgb(255 240 210 / 0.14) 1px, transparent 1.5px),
+          linear-gradient(170deg, rgb(255 255 255 / 0.05), rgb(0 0 0 / 0.06));
+        background-size:
+          7px 9px,
+          11px 13px,
+          auto;
+        background-position:
+          0 0,
+          3px 5px;
+      }
+      .pp-notebook .face {
+        padding-top: 20px;
+        background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+        background-size: 15px 15px;
+        -webkit-mask: radial-gradient(circle 5px at 50% 0, transparent 96%, #000 100%) 0 0 / 15px 100% repeat-x;
+        mask: radial-gradient(circle 5px at 50% 0, transparent 96%, #000 100%) 0 0 / 15px 100% repeat-x;
+        border-radius: 0 0 3px 3px;
+      }
+      .pp-catalogue .face {
+        padding-bottom: 34px;
+        background-image: linear-gradient(90deg, transparent 24px, var(--margin) 24px 25.5px, transparent 25.5px);
+        -webkit-mask: radial-gradient(circle 7px at 50% calc(100% - 15px), transparent 96%, #000 100%);
+        mask: radial-gradient(circle 7px at 50% calc(100% - 15px), transparent 96%, #000 100%);
+        border-radius: 3px;
+      }
+      .pp-catalogue .media {
+        margin-left: 22px;
+      }
+      .pp-catalogue .lined,
+      .pp-catalogue .foot {
+        padding-left: 28px;
+      }
+      .cathead {
+        display: flex;
+        justify-content: space-between;
+        font: 700 11px var(--mono);
+        color: var(--text2);
+        padding: 0 4px 8px 28px;
+        letter-spacing: 0.06em;
+      }
+      .pp-form .face::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border: 3px double color-mix(in oklch, var(--margin) 70%, transparent);
+        border-radius: 4px;
+        pointer-events: none;
+      }
+      .pp-form .face {
+        padding: 14px 16px 16px;
+      }
+      .kitchen {
+        font: italic 12.5px var(--serif);
+        color: var(--text2);
+        text-align: center;
+        padding: 0 0 8px;
+      }
+      .kitchen b {
+        font:
+          400 19px "Segoe Script",
+          "Brush Script MT",
+          cursive;
+        color: var(--ink);
+        margin-left: 4px;
+      }
+
+      /* ---------- photo treatments ---------- */
+      .ph-vintage .media {
+        background: #f3ede0;
+        border-radius: 1px;
+      }
+      .ph-vintage .frame {
+        inset: 7px;
+      }
+      .ph-vintage .pic {
+        filter: sepia(0.5) saturate(0.72) contrast(1.05) brightness(1.03);
+      }
+      .ph-vintage .frame::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse at center, transparent 55%, rgb(60 40 10 / 0.38)),
+          radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px) 0 0 / 3px 3px;
+        pointer-events: none;
+      }
+      .ph-snap .media,
+      .ph-sticker .media {
+        overflow: visible;
+      }
+      .ph-snap .frame {
+        inset: 8%;
+        border: 6px solid #fbfaf6;
+        rotate: var(--snap);
+        box-shadow: 0 6px 12px rgb(0 0 0 / 0.32);
+      }
+      .snaptape {
+        position: absolute;
+        top: 3%;
+        left: 50%;
+        width: 64px;
+        height: 19px;
+        translate: -50% 0;
+        rotate: calc(var(--snap) * -1.2);
+        background: rgb(255 250 220 / 0.55);
+        backdrop-filter: blur(1px);
+        z-index: 2;
+        clip-path: polygon(2% 0, 98% 6%, 100% 100%, 0 94%);
+      }
+      .ph-stamp .media {
+        background:
+          radial-gradient(circle, var(--paper) 4.5px, transparent 5px) -6px -6px / 12px 12px round,
+          #fbf9f3;
+        overflow: visible;
+      }
+      .ph-stamp .frame {
+        inset: 11px;
+      }
+      .postmark {
+        position: absolute;
+        top: 1%;
+        right: -6%;
+        width: 64%;
+        color: oklch(0.24 0.02 260);
+        opacity: 0.58;
+        z-index: 3;
+        rotate: -9deg;
+        pointer-events: none;
+      }
+      .ph-riso .pic.photo {
+        filter: grayscale(1) contrast(1.35) brightness(1.12);
+      }
+      .ph-riso .frame.has-photo::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(rgb(0 0 0 / 0.22) 32%, transparent 36%) 0 0 / 4px 4px,
+          oklch(0.78 0.16 50);
+        mix-blend-mode: multiply;
+        pointer-events: none;
+      }
+      .ph-sticker .frame {
+        inset: 4%;
+        border-radius: 50%;
+        border: 7px solid #fff;
+        box-shadow: 0 5px 12px rgb(0 0 0 / 0.35);
+        rotate: var(--snap);
+      }
+
+      /* ---------- fasteners ---------- */
+      .washi {
+        position: absolute;
+        top: -13px;
+        left: 50%;
+        width: 104px;
+        height: 27px;
+        translate: -50% 0;
+        rotate: -3deg;
+        z-index: 9;
+        display: grid;
+        place-items: center;
+        background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.22) 0 5px, transparent 5px 10px), var(--tape);
+        clip-path: polygon(3% 0, 97% 4%, 100% 30%, 96% 55%, 100% 82%, 97% 100%, 2% 96%, 0 70%, 4% 45%, 0 18%);
+      }
+      .ctape {
+        position: absolute;
+        top: -4px;
+        width: 80px;
+        height: 22px;
+        z-index: 9;
+        display: grid;
+        place-items: center;
+        background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.2) 0 5px, transparent 5px 10px), var(--tape);
+        clip-path: polygon(4% 0, 96% 6%, 100% 50%, 96% 100%, 3% 94%, 0 50%);
+      }
+      .ctape.l {
+        left: -24px;
+        rotate: -40deg;
+      }
+      .ctape.r {
+        right: -24px;
+        rotate: 40deg;
+      }
+      .tapeword {
+        font:
+          700 12.5px "Segoe Print",
+          "Bradley Hand",
+          cursive;
+        color: oklch(0.22 0.03 60);
+        line-height: 1;
+      }
+      .pin {
+        position: absolute;
+        top: -9px;
+        left: 50%;
+        translate: -50% 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        z-index: 9;
+        background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.85) 0 2.5px, var(--pin) 4px, color-mix(in oklch, var(--pin) 55%, black) 100%);
+        box-shadow: 3px 5px 5px rgb(0 0 0 / 0.4);
+      }
+      .clip {
+        position: absolute;
+        top: -20px;
+        left: 22px;
+        width: 26px;
+        height: 70px;
+        z-index: 9;
+        rotate: 6deg;
+        filter: drop-shadow(1px 2px 1.5px rgb(0 0 0 / 0.4));
+      }
+      .magnet {
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        translate: -50% 0;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        z-index: 9;
+        background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.7) 0 4px, var(--mag) 9px, color-mix(in oklch, var(--mag) 60%, black) 100%);
+        box-shadow:
+          0 6px 8px rgb(0 0 0 / 0.4),
+          inset 0 -3px 5px rgb(0 0 0 / 0.25);
+      }
+      .pc {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        z-index: 4;
+        background: linear-gradient(135deg, #3d3d3d, #0e0e0e);
+      }
+      .pc.tl {
+        top: 0;
+        left: 0;
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+      }
+      .pc.tr {
+        top: 0;
+        right: 0;
+        clip-path: polygon(0 0, 100% 0, 100% 100%);
+      }
+      .pc.bl {
+        bottom: 0;
+        left: 0;
+        clip-path: polygon(0 0, 0 100%, 100% 100%);
+      }
+      .pc.br {
+        bottom: 0;
+        right: 0;
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+      }
+
+      /* ---------- facts ---------- */
+      .foot {
+        margin-top: 10px;
+        padding: 0 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        align-items: center;
+        font-size: 13px;
+        color: var(--text2);
+      }
+      .foot .dslot {
+        margin-left: auto;
+      }
+      .pp-polaroid .foot .dslot {
+        margin-left: 0;
+      }
+      .i {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        white-space: nowrap;
+      }
+      .ic {
+        width: 15px;
+        height: 15px;
+        flex: none;
+      }
+      .m-note .scrib {
+        font-family: var(--fill-font);
+        color: var(--ink);
+        font-size: 15px;
+        position: relative;
+      }
+      .m-note .swoosh {
+        display: block;
+        width: 100%;
+        height: 8px;
+        color: var(--ink);
+        opacity: 0.7;
+        margin-top: -3px;
+      }
+      .m-form {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .ff small {
+        display: block;
+        font: 800 9.5px var(--sans);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--text2);
+      }
+      .ff b {
+        display: block;
+        font-family: var(--fill-font);
+        font-weight: 700;
+        color: var(--ink);
+        font-size: 14px;
+        border-bottom: 1.5px dotted var(--text2);
+        padding-bottom: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .dline {
+        justify-content: flex-end;
+      }
+      .m-typed {
+        font: 700 11.5px var(--mono);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      /* ---------- difficulty ---------- */
+      .diff {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font: 600 12px var(--sans);
+        padding: 3px 10px 3px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .diff svg {
+        width: 12px;
+        height: 12px;
+      }
+      .diff.easy {
+        color: var(--easy);
+        background: var(--easy-bg);
+      }
+      .diff.medium {
+        color: var(--medium);
+        background: var(--medium-bg);
+      }
+      .diff.hard {
+        color: var(--hard);
+        background: var(--hard-bg);
+      }
+      .spoons {
+        display: inline-flex;
+        gap: 1px;
+        color: var(--ink);
+      }
+      .spoons svg {
+        width: 19px;
+        height: 19px;
+      }
+      .spoons svg.off {
+        opacity: 0.22;
+      }
+      .dstamp {
+        position: absolute;
+        right: 10px;
+        bottom: 12px;
+        z-index: 3;
+        rotate: -12deg;
+        font: 800 13px/1 var(--mono);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        padding: 6px 9px 5px;
+        border: 3px double currentColor;
+        border-radius: 6px;
+        background: rgb(255 250 240 / 0.72);
+        -webkit-mask-image: var(--grunge);
+        mask-image: var(--grunge);
+        -webkit-mask-size: 120px;
+        mask-size: 120px;
+      }
+      .dstamp.free {
+        top: 14px;
+        bottom: auto;
+        right: 14px;
+      }
+      .dstamp.easy {
+        color: oklch(0.5 0.16 150);
+      }
+      .dstamp.medium {
+        color: oklch(0.58 0.15 60);
+      }
+      .dstamp.hard {
+        color: oklch(0.52 0.2 25);
+      }
+      .tab {
+        position: absolute;
+        top: -22px;
+        right: 18px;
+        height: 26px;
+        padding: 0 13px;
+        border-radius: 8px 8px 0 0;
+        font: 800 10.5px/24px var(--sans);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        z-index: -1;
+      }
+      .tab.easy {
+        color: var(--easy);
+        background: var(--easy-bg);
+      }
+      .tab.medium {
+        color: var(--medium);
+        background: var(--medium-bg);
+      }
+      .tab.hard {
+        color: var(--hard);
+        background: var(--hard-bg);
+      }
+
+      /* ---------- arrangement ---------- */
+      .stack {
+        position: absolute;
+        inset: 0;
+        background: var(--paper-back);
+        border-radius: 4px;
+        z-index: -1;
+      }
+      .stack.s1 {
+        rotate: 3.2deg;
+        translate: 5px 4px;
+      }
+      .stack.s2 {
+        rotate: -2.4deg;
+        translate: -4px 7px;
+        filter: brightness(0.92);
+      }
+
+      /* ---------- wear ---------- */
+      .wear {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 4;
+        border-radius: inherit;
+      }
+      .wr-loved .wear,
+      .wr-worn .wear {
+        box-shadow: inset 0 0 26px rgb(150 105 30 / 0.22);
+      }
+      [data-theme="light"] .wear {
+        mix-blend-mode: multiply;
+      }
+      .wr-worn .card {
+        --ear: 17px;
+      }
+      .ear {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: var(--ear);
+        height: var(--ear);
+        background: linear-gradient(to bottom right, transparent 50%, var(--paper-back) 50%);
+        filter: drop-shadow(2px 2px 2px rgb(0 0 0 / 0.28));
+        z-index: 7;
+        pointer-events: none;
+      }
+
+      /* ---------- hover modes ---------- */
+      .hv-lift .card:hover {
+        rotate: 0deg;
+        translate: 0 -7px;
+        scale: 1.03;
+        z-index: 5;
+        filter: drop-shadow(0 22px 20px rgb(0 0 0 / 0.38));
+      }
+      .hv-flip .card:hover,
+      .hv-flip .card:focus-within {
+        rotate: 0deg;
+        z-index: 5;
+      }
+      .hv-flip .flipper {
+        transform-style: preserve-3d;
+        transition: transform 0.75s cubic-bezier(0.3, 0.7, 0.2, 1);
+      }
+      .hv-flip .card:hover .flipper,
+      .hv-flip .card:focus-within .flipper {
+        transform: rotateY(180deg);
+      }
+      .hv-flip .face {
+        backface-visibility: hidden;
+      }
+      .hv-flip .face.back {
+        transform: rotateY(180deg);
+      }
+      .hv-spot .grid:has(.card:hover) .card:not(:hover) {
+        opacity: 0.42;
+        filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.2)) grayscale(0.7);
+      }
+      .hv-spot .card:hover {
+        rotate: 0deg;
+        translate: 0 -16px;
+        scale: 1.06;
+        z-index: 5;
+        filter: drop-shadow(0 28px 26px rgb(0 0 0 / 0.45));
+      }
+      .hv-swing .card {
+        transform-origin: 50% 0;
+      }
+      .hv-swing .card:hover {
+        animation: swing 1.4s cubic-bezier(0.3, 0.6, 0.3, 1) forwards;
+        z-index: 5;
+      }
+      @keyframes swing {
+        0% {
+          rotate: var(--rot, 0deg);
+        }
+        16% {
+          rotate: 6deg;
+        }
+        38% {
+          rotate: -4.2deg;
+        }
+        60% {
+          rotate: 2.2deg;
+        }
+        80% {
+          rotate: -0.9deg;
+        }
+        100% {
+          rotate: 0deg;
+        }
+      }
+      .hv-peel .card {
+        --peel: 13px;
+      }
+      .hv-peel .card:hover {
+        --peel: 74px;
+        rotate: 0deg;
+        z-index: 5;
+      }
+      .fold {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: var(--peel);
+        height: var(--peel);
+        background: linear-gradient(to bottom right, var(--paper-back) 0 50%, transparent 50%);
+        filter: drop-shadow(-3px -3px 4px rgb(0 0 0 / 0.28));
+        pointer-events: none;
+        z-index: 7;
+      }
+      .fold em {
+        position: absolute;
+        left: 6px;
+        top: 9px;
+        font: 700 11px var(--fill-font);
+        color: var(--ink);
+        opacity: 0;
+        transition: opacity 0.2s;
+        font-style: normal;
+        white-space: nowrap;
+        rotate: -45deg;
+        transform-origin: 0 0;
+        translate: 2px 22px;
+      }
+      .hv-peel .card:hover .fold em {
+        opacity: 1;
+        transition-delay: 0.15s;
+      }
+      .back .cta {
+        margin-top: auto;
+        padding: 10px 6px 0;
+        font: 700 13px var(--sans);
+        color: var(--primary);
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .surface *,
+        .surface *::before,
+        .surface *::after {
+          transition-duration: 1ms !important;
+          animation: none !important;
+        }
+      }
+
+      /* ---------- verdict panel ---------- */
+      .verdict {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 18px;
+        margin-top: 26px;
+      }
+      @media (max-width: 1250px) {
+        .verdict {
+          grid-template-columns: 1fr;
+        }
+      }
+      .box {
+        background: var(--chrome-panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 14px;
+        padding: 16px 18px;
+      }
+      .box h2 {
+        margin: 0 0 12px;
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--chrome-dim);
+      }
+      .picks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 6px 14px;
+        font-size: 13px;
+        margin: 0;
+      }
+      .picks div {
+        display: flex;
+        flex-direction: column;
+        border-left: 2px solid var(--brand);
+        padding-left: 9px;
+      }
+      .picks dt {
+        font-size: 10.5px;
+        color: var(--chrome-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+      .picks dd {
+        margin: 0;
+        font-weight: 600;
+      }
+      .flags {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--chrome-dim);
+      }
+      .flags li {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        gap: 6px;
+      }
+      .flags li::before {
+        content: "i";
+        width: 18px;
+        height: 18px;
+        border-radius: 99px;
+        display: grid;
+        place-items: center;
+        font: 800 11px var(--sans);
+        background: oklch(0.45 0.08 250);
+        color: #fff;
+        margin-top: 1px;
+      }
+      .flags li.bad::before {
+        content: "!";
+        background: var(--bad);
+        color: oklch(0.2 0 0);
+      }
+      .flags li.font::before {
+        content: "F";
+        background: var(--warn);
+        color: oklch(0.2 0 0);
+      }
+      .flags li.ok::before {
+        content: "✓";
+        background: var(--good);
+        color: oklch(0.2 0 0);
+      }
+      .copyrow {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 14px;
+      }
+      .copyrow textarea {
+        flex: 1;
+        height: 64px;
+        resize: vertical;
+        background: var(--chrome-bg);
+        color: var(--chrome-dim);
+        border: 1px solid var(--chrome-line);
+        border-radius: 8px;
+        font:
+          12px ui-monospace,
+          monospace;
+        padding: 8px;
+      }
+      .copied {
+        color: var(--good);
+        font-size: 12px;
+        font-weight: 700;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .copied.show {
+        opacity: 1;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 26px;
+        translate: -50% 30px;
+        opacity: 0;
+        background: var(--chrome-panel-2);
+        border: 1px solid var(--chrome-line);
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 14px;
+        box-shadow: 0 16px 40px -10px rgb(0 0 0 / 0.7);
+        transition:
+          translate 0.25s,
+          opacity 0.25s;
+        z-index: 100;
+        pointer-events: none;
+      }
+      .toast.show {
+        translate: -50% 0;
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body data-theme="dark">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <filter id="blur8" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" /></filter>
+        <filter id="blur3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" /></filter>
+        <filter id="wobble" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" />
+          <feDisplacementMap in="SourceGraphic" scale="3.2" />
+        </filter>
+        <path id="pmArc" d="M11 32 a23 23 0 1 1 46 0" />
+        <radialGradient id="ceramic" cx=".38" cy=".33" r=".78">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset=".72" stop-color="#ece6dc" />
+          <stop offset="1" stop-color="#c9bfb0" />
+        </radialGradient>
+        <radialGradient id="plateG" cx=".38" cy=".33" r=".8">
+          <stop offset="0" stop-color="#fdfbf7" />
+          <stop offset=".76" stop-color="#eee8de" />
+          <stop offset="1" stop-color="#d3c9ba" />
+        </radialGradient>
+        <radialGradient id="vign" cx=".5" cy=".48" r=".72">
+          <stop offset=".55" stop-color="#000" stop-opacity="0" />
+          <stop offset="1" stop-color="#000" stop-opacity=".5" />
+        </radialGradient>
+        <radialGradient id="sheen" cx=".2" cy=".15" r=".9">
+          <stop offset="0" stop-color="#fff" stop-opacity=".16" />
+          <stop offset=".6" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="pea" cx=".42" cy=".38" r=".7">
+          <stop offset="0" stop-color="#b8c25a" />
+          <stop offset=".6" stop-color="#8f9c38" />
+          <stop offset="1" stop-color="#66741f" />
+        </radialGradient>
+        <radialGradient id="mash" cx=".4" cy=".35" r=".72">
+          <stop offset="0" stop-color="#fbc874" />
+          <stop offset=".6" stop-color="#ec9638" />
+          <stop offset="1" stop-color="#c76d1a" />
+        </radialGradient>
+        <radialGradient id="apple" cx=".42" cy=".38" r=".7">
+          <stop offset="0" stop-color="#f8e9bd" />
+          <stop offset=".6" stop-color="#ecce8a" />
+          <stop offset="1" stop-color="#d2a35a" />
+        </radialGradient>
+        <radialGradient id="potage" cx=".42" cy=".38" r=".7">
+          <stop offset="0" stop-color="#f8efda" />
+          <stop offset=".6" stop-color="#e8d5aa" />
+          <stop offset="1" stop-color="#c9ad75" />
+        </radialGradient>
+        <radialGradient id="kale" cx=".42" cy=".38" r=".72">
+          <stop offset="0" stop-color="#f1eacf" />
+          <stop offset=".65" stop-color="#ded2ae" />
+          <stop offset="1" stop-color="#c3b38b" />
+        </radialGradient>
+        <radialGradient id="gravy" cx=".4" cy=".35" r=".75">
+          <stop offset="0" stop-color="#93522a" />
+          <stop offset=".6" stop-color="#5e2d13" />
+          <stop offset="1" stop-color="#3b1a09" />
+        </radialGradient>
+        <radialGradient id="sausage" cx=".4" cy=".35" r=".75">
+          <stop offset="0" stop-color="#cf6a49" />
+          <stop offset=".6" stop-color="#a5442b" />
+          <stop offset="1" stop-color="#7a2c1a" />
+        </radialGradient>
+        <radialGradient id="chick" cx=".38" cy=".32" r=".8">
+          <stop offset="0" stop-color="#eab468" />
+          <stop offset=".6" stop-color="#c97f36" />
+          <stop offset="1" stop-color="#8f4f1c" />
+        </radialGradient>
+        <radialGradient id="satay" cx=".4" cy=".35" r=".75">
+          <stop offset="0" stop-color="#b9783a" />
+          <stop offset="1" stop-color="#7a461b" />
+        </radialGradient>
+        <radialGradient id="redapple" cx=".35" cy=".3" r=".8">
+          <stop offset="0" stop-color="#e5584a" />
+          <stop offset=".7" stop-color="#b4271f" />
+          <stop offset="1" stop-color="#7d1611" />
+        </radialGradient>
+      </defs>
+    </svg>
+
+    <div class="app">
+      <aside class="panel">
+        <p class="eyebrow">/recipes · option D, explored</p>
+        <h1>Build your recipe box</h1>
+        <p class="lede">Twelve decisions. Each one tells you why it works and what it costs. Start from a preset, or press <em>Surprise me</em> and work back from something you like.</p>
+        <div class="presets" id="presets"></div>
+        <div class="acts"><button class="act surprise" id="surprise">✦ Surprise me</button><button class="act" id="reset">Reset to D</button></div>
+        <div id="decisions"></div>
+      </aside>
+
+      <main>
+        <div class="toolbar">
+          <div class="ctl">
+            Site theme <span class="seg" data-ctl="theme"><button data-v="dark">Dark</button><button data-v="light">Light</button></span>
+          </div>
+          <div class="ctl">
+            Covers <span class="seg" data-ctl="covers"><button data-v="none">None (today)</button><button data-v="mixed">Mixed</button><button data-v="all">All</button></span>
+          </div>
+          <div class="ctl">
+            Cards <span class="seg" data-ctl="count"><button data-v="6">6</button><button data-v="12">12</button></span>
+          </div>
+          <div class="ctl">
+            Viewport <span class="seg" data-ctl="vp"><button data-v="desktop">Desktop</button><button data-v="mobile">Mobile · touch</button></span>
+          </div>
+        </div>
+
+        <div class="surface" id="surface">
+          <div class="band"><h3>Recipes</h3></div>
+          <div class="sbody" id="sbody"><div class="grid" id="grid"></div></div>
+        </div>
+
+        <div class="verdict">
+          <div class="box">
+            <h2>Your recipe box</h2>
+            <dl class="picks" id="picks"></dl>
+            <div class="copyrow">
+              <textarea id="spec" readonly aria-label="Your choices as text"></textarea>
+              <div>
+                <button class="act" id="copy">Copy</button>
+                <div class="copied" id="copied">Copied</div>
+              </div>
+            </div>
+          </div>
+          <div class="box">
+            <h2>What this combination costs</h2>
+            <ul class="flags" id="flags"></ul>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      // ================= data =================
+      const BASE = [
+        { slug: "kipsate", title: "Kipsaté", desc: "Lekker kip op de barbecue.", prep: 15, cook: 5, servings: null, diff: "easy", art: "sate", mixed: true },
+        { slug: "potato-potage", title: "Potato potage", desc: "This is yummy.", prep: 15, cook: 30, servings: 4, diff: "hard", art: "potage", mixed: false },
+        { slug: "grandmas-stamppot", title: "Grandma's Stamppot", desc: "Mashed potatoes with kale and smoked sausage.", prep: 15, cook: 30, servings: 4, diff: "easy", art: "stamppot", mixed: true },
+        { slug: "appelmoes", title: "Appelmoes", desc: "Slow-cooked apple sauce with cinnamon and a strip of lemon peel.", prep: 10, cook: 25, servings: 6, diff: "easy", art: "appel", mixed: false },
+        {
+          slug: "hutspot-met-klapstuk",
+          title: "Hutspot met Klapstuk",
+          desc: "Carrot, onion and potato mash with slow-braised beef.",
+          prep: 20,
+          cook: 150,
+          servings: 4,
+          diff: "medium",
+          art: "hutspot",
+          mixed: true,
+        },
+        {
+          slug: "erwtensoep",
+          title: "Erwtensoep",
+          desc: "Split pea soup thick enough to stand a spoon in. Better on the second day.",
+          prep: 30,
+          cook: 180,
+          servings: 8,
+          diff: "hard",
+          art: "erwten",
+          mixed: true,
+        },
+      ];
+
+      // ================= decisions =================
+      const DECISIONS = [
+        {
+          key: "paper",
+          label: "Card stock",
+          swatch: "paper",
+          options: [
+            { v: "index", name: "Index card", note: "Ruled lines under a red top rule, like a 3×5 recipe card. This is the original D." },
+            { v: "polaroid", name: "Polaroid", note: "A thick white lip with the caption underneath. The most photo-first stock, and it stays light in dark mode because it's a physical object." },
+            { v: "kraft", name: "Kraft paper", note: "Brown, fibrous and rustic. It hides wear, but ink has the least contrast here." },
+            { v: "notebook", name: "Notebook page", note: "Graph paper torn from a spiral pad, perforations and all. Feels like a quick scribble rather than an heirloom." },
+            { v: "catalogue", name: "Library card", note: "Cream card, red margin, a punch hole, and a typed call number. 641.5 is the real Dewey number for cooking." },
+            { v: "form", name: "Kitchen form", note: "Printed 'From the kitchen of Chique' with fill-in lines. The most personal option, because it names the cook." },
+          ],
+        },
+        {
+          key: "fastener",
+          label: "Held by",
+          options: [
+            { v: "none", name: "Nothing", note: "The cleanest grid. The paper does all the talking." },
+            { v: "washi", name: "Washi tape", note: "One strip, top centre. Cheap to build and reads as 'scrapbook' instantly." },
+            { v: "corners", name: "Corner tape", note: "Two diagonal strips across the top corners. Frames the card more than a single strip does." },
+            { v: "pin", name: "Push pin", note: "A glossy pin head. Pairs naturally with the cork backdrop and the swing hover." },
+            { v: "clip", name: "Paper clip", note: "Silver clip on the top-left edge. Feels like an office or library, and suits the catalogue card." },
+            { v: "magnet", name: "Fridge magnet", note: "A round glossy magnet in a colour per recipe. Made for the fridge backdrop." },
+            { v: "photocorners", name: "Photo corners", note: "Black album corners hold the photo, not the card. Quiet, and only visible where there's an image." },
+          ],
+        },
+        {
+          key: "title",
+          label: "Title lettering",
+          swatch: "font",
+          options: [
+            { v: "pen", name: "Pen", tag: ["webfont", "w"], note: "Ballpoint handwriting (Segoe Print), as in D. Friendly and legible." },
+            { v: "script", name: "Script", tag: ["webfont", "w"], note: "Joined-up cursive. Charming, but long Dutch titles get hard to read at a glance." },
+            { v: "marker", name: "Marker", tag: ["webfont", "w"], note: "Felt-tip (Ink Free). Loud, casual, and very legible." },
+            { v: "typewriter", name: "Typewriter", note: "Monospace slab. Pairs with the catalogue card and needs no webfont (Courier exists everywhere)." },
+            { v: "label", name: "Label maker", note: "Embossed white capitals on a plastic strip. Very playful. Long titles wrap into two strips." },
+            { v: "serif", name: "Cookbook serif", note: "Italic Georgia. A printed cookbook rather than a handwritten card. Calmer than the hands." },
+          ],
+        },
+        {
+          key: "photo",
+          label: "Photo treatment",
+          options: [
+            { v: "clean", name: "Clean", note: "Your square, untouched. The safest for appetite: food looks the way you shot it." },
+            { v: "vintage", name: "Vintage print", note: "Cream border, sepia, grain, vignette. Cosy, but warm filters dull greens like kale and peas." },
+            { v: "snap", name: "Taped snapshot", note: "The photo is a smaller print, tilted and taped onto the card. Keeps the square, but shows it a bit smaller." },
+            { v: "stamp", name: "Postage stamp", note: "Perforated edge plus a 'Chique · Keuken 2026' postmark. Full of character." },
+            { v: "riso", name: "Riso duotone", note: "Grayscale photo printed in brand orange with a halftone. Very graphic. You lose real food colour." },
+            { v: "sticker", name: "Sticker", tag: ["crops", "b"], note: "A round sticker with a white die-cut border. Crops every square to a circle (decision 13)." },
+          ],
+        },
+        {
+          key: "layout",
+          label: "Arrangement",
+          options: [
+            { v: "neat", name: "Neat grid", note: "Everything straight. The paper alone carries the personality." },
+            { v: "tilt", name: "Gentle tilt", note: "The D rhythm: −1.4°, +1.2°, −0.5° repeating. Lively, but the pattern is predictable." },
+            { v: "scatter", name: "Scattered", note: "Seeded random tilt and nudge per recipe, stable across visits. Most organic. Check it at 12 cards." },
+            { v: "stacked", name: "Stacked deck", note: "Two more cards peek out behind each one, as if each recipe has its own little pile." },
+          ],
+        },
+        {
+          key: "backdrop",
+          label: "Backdrop",
+          swatch: "backdrop",
+          options: [
+            { v: "plain", name: "Page", note: "The site's own background token. The cards are the only object." },
+            { v: "cork", name: "Cork board", note: "A framed pinboard. Strongest with pins. Very busy behind kraft paper." },
+            { v: "table", name: "Kitchen table", note: "Warm wooden planks, like cards spread out while you plan the week." },
+            { v: "fridge", name: "Fridge door", note: "Brushed steel. Made for magnets." },
+            { v: "gingham", name: "Gingham cloth", note: "Red check tablecloth, the most 'Grandma' option. Loud: pair it with a calm card." },
+          ],
+        },
+        {
+          key: "meta",
+          label: "Recipe facts",
+          options: [
+            { v: "icons", name: "Icon row", note: "Clock and people icons, as in D. Fastest to scan." },
+            { v: "note", name: "Scribbled note", note: "'≈ 45 min · for 4' handwritten with a swoosh underneath. Warm, slower to read." },
+            { v: "form", name: "Fill-in form", note: "Printed PREP / COOK / SERVES labels with handwritten answers. Pairs with the kitchen form." },
+            { v: "typed", name: "Typewritten", note: "One mono line: PREP 15 MIN / COOK 30 MIN / SERVES 4. Pairs with the library card." },
+          ],
+        },
+        {
+          key: "diff",
+          label: "Difficulty",
+          options: [
+            { v: "pill", name: "Pill", note: "The site's own difficulty tokens, the same badge as the detail page. Consistent, least crafty." },
+            { v: "stamp", name: "Rubber stamp", note: "A grungy, tilted ink stamp over the photo corner: EASY / MEDIUM / HARD. Full of character." },
+            { v: "spoons", name: "Wooden spoons", note: "One to three spoons in ink colour. Cute, but needs a hidden text label for screen readers." },
+            { v: "tape", name: "Tape colour", note: "The tape itself is green, amber or red, with the word handwritten on it. Only works with a tape fastener." },
+            { v: "tab", name: "Index tab", note: "A divider tab sticks up from the card, like a sorted recipe tin." },
+          ],
+        },
+        {
+          key: "hover",
+          label: "On hover",
+          options: [
+            { v: "lift", name: "Straighten & lift", note: "D's behaviour: the card un-tilts, rises and grows. Clear and calm." },
+            { v: "flip", name: "Flip over", tag: ["touch", "b"], note: "The card turns over in 3D to show the description and facts on its back. Magical with a mouse. Phones never see the back." },
+            { v: "spot", name: "Spotlight", note: "The hovered card lifts high while the rest fade and desaturate. Strong focus." },
+            { v: "swing", name: "Swing", note: "The card swings on its fastener and settles. Best with a pin or magnet." },
+            { v: "peel", name: "Peel corner", note: "Resting cards have a tiny dog-ear. On hover the corner curls up to reveal 'open'. Quietly inviting." },
+          ],
+        },
+        {
+          key: "ink",
+          label: "Ink",
+          swatch: "ink",
+          options: [
+            { v: "blue", name: "Blue ballpoint", note: "The classic recipe-card pen." },
+            { v: "black", name: "Black", note: "Neutral. It goes light on dark paper automatically." },
+            { v: "orange", name: "Brand orange", note: "Ties the cards to the site's primary colour. It turns brown on light paper, peach on dark." },
+            { v: "pencil", name: "Pencil", note: "Grey graphite. Soft and the lowest contrast. Check it on Light." },
+            { v: "red", name: "Red", note: "Teacher's red. Warm, and pairs with gingham." },
+          ],
+        },
+        {
+          key: "wear",
+          label: "Wear",
+          options: [
+            { v: "pristine", name: "Pristine", note: "Fresh cards." },
+            { v: "loved", name: "Loved", note: "Yellowed edges, and a coffee ring or grease spot on some cards (seeded by slug, so each recipe keeps its own stains)." },
+            { v: "worn", name: "Well-worn", note: "Loved, plus a folded corner and a crease. The most storied, and the most visual noise." },
+          ],
+        },
+        {
+          key: "fallback",
+          label: "No photo yet",
+          options: [
+            { v: "letter", name: "Letter tile", note: "Today's slug-tinted tile, with the letter now in the title's handwriting." },
+            { v: "pattern", name: "Pattern tile", note: "The same tint, with a faint kitchen-doodle wallpaper behind the letter. Less flat." },
+            { v: "doodle", name: "Ink doodle", note: "A hand-drawn pot, whisk or pan in ink on hatched paper, picked per slug. Feels intended, not missing." },
+            { v: "text", name: "Text only", note: "No image block at all: a pure handwritten card with a bigger title. Cards end up at different heights." },
+          ],
+        },
+      ];
+
+      const PRESETS = [
+        {
+          name: "D, as you saw it",
+          s: {
+            paper: "index",
+            fastener: "washi",
+            title: "pen",
+            photo: "clean",
+            layout: "tilt",
+            backdrop: "plain",
+            meta: "icons",
+            diff: "pill",
+            hover: "lift",
+            ink: "blue",
+            wear: "pristine",
+            fallback: "letter",
+          },
+        },
+        {
+          name: "Grandma's tin",
+          s: {
+            paper: "form",
+            fastener: "corners",
+            title: "script",
+            photo: "vintage",
+            layout: "tilt",
+            backdrop: "gingham",
+            meta: "form",
+            diff: "spoons",
+            hover: "peel",
+            ink: "blue",
+            wear: "loved",
+            fallback: "doodle",
+          },
+        },
+        {
+          name: "Polaroid wall",
+          s: {
+            paper: "polaroid",
+            fastener: "pin",
+            title: "marker",
+            photo: "clean",
+            layout: "scatter",
+            backdrop: "cork",
+            meta: "note",
+            diff: "stamp",
+            hover: "swing",
+            ink: "black",
+            wear: "pristine",
+            fallback: "pattern",
+          },
+        },
+        {
+          name: "Library catalogue",
+          s: {
+            paper: "catalogue",
+            fastener: "clip",
+            title: "typewriter",
+            photo: "stamp",
+            layout: "neat",
+            backdrop: "table",
+            meta: "typed",
+            diff: "stamp",
+            hover: "spot",
+            ink: "black",
+            wear: "worn",
+            fallback: "text",
+          },
+        },
+        {
+          name: "Fridge door",
+          s: {
+            paper: "notebook",
+            fastener: "magnet",
+            title: "label",
+            photo: "snap",
+            layout: "scatter",
+            backdrop: "fridge",
+            meta: "note",
+            diff: "tab",
+            hover: "flip",
+            ink: "red",
+            wear: "pristine",
+            fallback: "doodle",
+          },
+        },
+        {
+          name: "Riso zine",
+          s: {
+            paper: "kraft",
+            fastener: "washi",
+            title: "marker",
+            photo: "riso",
+            layout: "stacked",
+            backdrop: "plain",
+            meta: "typed",
+            diff: "tape",
+            hover: "spot",
+            ink: "orange",
+            wear: "pristine",
+            fallback: "pattern",
+          },
+        },
+      ];
+
+      const S = { ...PRESETS[0].s };
+      const V = { theme: "dark", covers: "mixed", count: "6", vp: "desktop" };
+
+      // ================= helpers =================
+      const fmt = (m) => (m == null ? null : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) + " min" : ""}`);
+      const total = (r) => fmt((r.prep ?? 0) + (r.cook ?? 0) || null);
+      const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+      const optOf = (key, v) => DECISIONS.find((d) => d.key === key).options.find((o) => o.v === v);
+      function fnv(s) {
+        let h = 0x811c9dc5;
+        for (const ch of s) {
+          h ^= ch.charCodeAt(0);
+          h = Math.imul(h, 0x01000193) >>> 0;
+        }
+        return h;
+      }
+      // Ported from components/shared/RecipeCard.tsx.
+      function tileColor(slug) {
+        const h = fnv(slug);
+        return `oklch(${(0.48 + ((h >>> 9) % 4) * 0.06).toFixed(2)} ${(0.05 + ((h >>> 17) % 4) * 0.04).toFixed(2)} ${h % 360})`;
+      }
+      const I = {
+        clock: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+        users: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="8" r="3.5"/><path d="M21 20v-1a4 4 0 0 0-3-3.87M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/></svg>`,
+        arrow: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+      };
+      const bars = (d) => {
+        const n = { easy: 1, medium: 2, hard: 3 }[d];
+        return `<svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="9" width="3.6" height="6" rx="1" opacity="${n >= 1 ? 1 : 0.3}"/><rect x="6.2" y="5" width="3.6" height="10" rx="1" opacity="${n >= 2 ? 1 : 0.3}"/><rect x="11.4" y="1" width="3.6" height="14" rx="1" opacity="${n >= 3 ? 1 : 0.3}"/></svg>`;
+      };
+      const SPOON = (on) =>
+        `<svg class="${on ? "" : "off"}" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8" cy="8" rx="4.6" ry="6.4" transform="rotate(-45 8 8)" fill="currentColor"/><path d="M11.3 11.3 L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+      const SWOOSH = `<svg class="swoosh" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 C 30 1, 60 8, 118 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+      const CLIP = `<svg class="clip" viewBox="0 0 26 70" aria-hidden="true" fill="none" stroke-linecap="round"><path d="M8 62 V14 a7 7 0 0 1 14 0 V56 a4.5 4.5 0 0 1 -9 0 V20" stroke="#aab1b9" stroke-width="3"/><path d="M8 62 V14 a7 7 0 0 1 14 0" stroke="#eef2f5" stroke-width="1" opacity=".8"/></svg>`;
+      const POSTMARK = `<svg class="postmark" viewBox="0 0 130 64" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="34" cy="32" r="27" stroke-width="2"/><circle cx="34" cy="32" r="18" stroke-width="1.2"/><text x="34" y="36" text-anchor="middle" font-size="11" font-family="Courier New, monospace" font-weight="700" fill="currentColor" stroke="none">2026</text><text font-size="6.4" font-family="Courier New, monospace" font-weight="700" fill="currentColor" stroke="none" letter-spacing="1.2"><textPath href="#pmArc" startOffset="50%" text-anchor="middle">CHIQUE · KEUKEN</textPath></text><path d="M66 14 q8 -5 16 0 t16 0 t16 0 t14 0 M66 26 q8 -5 16 0 t16 0 t16 0 t14 0 M66 38 q8 -5 16 0 t16 0 t16 0 t14 0 M66 50 q8 -5 16 0 t16 0 t16 0 t14 0" stroke-width="2"/></svg>`;
+      const PIN_COLORS = ["oklch(0.6 0.2 25)", "oklch(0.62 0.15 250)", "oklch(0.75 0.16 85)", "oklch(0.6 0.15 150)", "oklch(0.6 0.18 330)"];
+      const DOODLES = [
+        `<path d="M12 26h40v18a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z"/><path d="M8 26h48M6 30h6M52 30h6"/><path d="M26 20c0-4 4-4 4-8M34 20c0-4 4-4 4-8"/>`,
+        `<path d="M32 40c-11-6-13-24 0-32 13 8 11 26 0 32z"/><path d="M32 40c-4-7-5-22 0-32 5 10 4 25 0 32z"/><path d="M32 40v4"/><rect x="28.5" y="44" width="7" height="15" rx="3.5"/>`,
+        `<path d="M8 30h48c0 14-10 22-24 22S8 44 8 30z"/><path d="M22 22c0-4 3-4 3-8M32 22c0-4 3-4 3-8M42 22c0-4 3-4 3-8"/>`,
+        `<ellipse cx="22" cy="18" rx="7" ry="10"/><path d="M22 28v28"/><path d="M38 8v14a5 5 0 0 0 10 0V8M43 8v14M43 27v29"/>`,
+        `<g transform="rotate(-30 32 32)"><rect x="16" y="24" width="32" height="16" rx="8"/><path d="M4 32h12M48 32h12"/><path d="M24 28v8M32 28v8M40 28v8" stroke-opacity=".5"/></g>`,
+        `<path d="M14 34h36l-5 20H19z"/><path d="M14 34c0-10 8-16 18-16s18 6 18 16"/><path d="M32 18v-5"/><circle cx="32" cy="10" r="3"/><path d="M25 34l2 20M32 34v20M39 34l-2 20"/>`,
+        `<circle cx="26" cy="36" r="17"/><path d="M43 36h17"/><path d="M26 29c4 0 7 3 7 7s-3 7-7 7-7-3-7-7 3-7 7-7z"/><circle cx="26" cy="36" r="3" fill="currentColor"/>`,
+      ];
+      const doodle = (h) =>
+        `<svg viewBox="-4 -4 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#wobble)">${DOODLES[h % DOODLES.length]}</g></svg>`;
+
+      // Data-URI textures (still self-contained): doodle wallpaper and stamp grunge.
+      const patternSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><g fill='none' stroke='white' stroke-opacity='.2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><g transform='translate(2 2) scale(.62)'>${DOODLES[0]}</g><g transform='translate(50 48) scale(.62) rotate(18 32 32)'>${DOODLES[1]}</g><g transform='translate(52 0) scale(.42)'>${DOODLES[3]}</g><g transform='translate(4 58) scale(.42)'>${DOODLES[6]}</g></g></svg>`;
+      const grungeSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 3'/></filter><rect width='120' height='120' filter='url(#n)'/></svg>`;
+      document.documentElement.style.setProperty("--pattern", `url("data:image/svg+xml,${encodeURIComponent(patternSvg)}")`);
+      document.documentElement.style.setProperty("--grunge", `url("data:image/svg+xml,${encodeURIComponent(grungeSvg)}")`);
+
+      // ================= illustrated photos (same as the first file) =================
+      function R(seed) {
+        let s = seed >>> 0;
+        return () => {
+          s = (s + 0x6d2b79f5) | 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rnd = (r, a, b) => a + (b - a) * r();
+      const f = (n) => n.toFixed(1);
+      function inDisk(r, cx, cy, rad) {
+        const a = r() * Math.PI * 2,
+          d = Math.sqrt(r()) * rad;
+        return [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
+      }
+      const bg = (c) => `<rect width="400" height="400" fill="${c}"/><rect width="400" height="400" fill="url(#sheen)"/>`;
+      function grain(r, n, color, op) {
+        let s = "";
+        for (let i = 0; i < n; i++) {
+          const y = rnd(r, -10, 410);
+          s += `<path d="M-10 ${f(y)} Q200 ${f(y + rnd(r, -16, 16))} 410 ${f(y + rnd(r, -10, 10))}" stroke="${color}" stroke-opacity="${rnd(r, op * 0.3, op).toFixed(2)}" stroke-width="${f(rnd(r, 0.6, 2.6))}" fill="none"/>`;
+        }
+        return s;
+      }
+      const drop = (cx, cy, rad) => `<circle cx="${cx + 8}" cy="${cy + 16}" r="${rad}" fill="#000" opacity=".42" filter="url(#blur8)"/>`;
+      const bowl = (cx, cy, rad, fill) =>
+        drop(cx, cy, rad) +
+        `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="url(#ceramic)"/><circle cx="${cx}" cy="${cy}" r="${rad * 0.86}" fill="#000" opacity=".14"/><circle cx="${cx}" cy="${cy + 2}" r="${rad * 0.84}" fill="url(#${fill})"/>`;
+      const plate = (cx, cy, rad) =>
+        drop(cx, cy, rad) +
+        `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="url(#plateG)"/><circle cx="${cx}" cy="${cy}" r="${rad * 0.75}" fill="none" stroke="#000" stroke-opacity=".07" stroke-width="3"/>`;
+      const vign = `<rect width="400" height="400" fill="url(#vign)"/>`;
+      const ART = {
+        erwten() {
+          const r = R(11);
+          let s = bg("#2b353a") + grain(r, 34, "#9fb3bd", 0.14) + bowl(195, 195, 160, "pea");
+          for (let i = 0; i < 110; i++) {
+            const [x, y] = inDisk(r, 195, 197, 126);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 1.5, 5.5))}" fill="${r() < 0.5 ? "#d2da78" : "#55621a"}" opacity="${rnd(r, 0.15, 0.4).toFixed(2)}"/>`;
+          }
+          for (const [x, y] of [
+            [150, 148],
+            [232, 138],
+            [258, 214],
+            [172, 236],
+            [215, 272],
+            [128, 206],
+            [205, 192],
+          ]) {
+            let g = `<ellipse cx="3" cy="5" rx="23" ry="21" fill="#000" opacity=".28" filter="url(#blur3)"/><ellipse rx="23" ry="21" fill="url(#sausage)"/><ellipse rx="17" ry="15.5" fill="#b9553a"/>`;
+            for (let k = 0; k < 6; k++) {
+              const [dx, dy] = inDisk(r, 0, 0, 12);
+              g += `<circle cx="${f(dx)}" cy="${f(dy)}" r="${f(rnd(r, 1, 2))}" fill="#efb6a0"/>`;
+            }
+            s += `<g transform="translate(${x} ${y}) rotate(${f(rnd(r, 0, 360))})">${g}</g>`;
+          }
+          for (let i = 0; i < 7; i++) {
+            const [x, y] = inDisk(r, 195, 195, 110);
+            let g = "";
+            for (let k = 0; k < 3; k++) g += `<ellipse cx="${k * 6 - 6}" cy="${k % 2 ? 4 : -2}" rx="7" ry="4" fill="${k % 2 ? "#4b7a29" : "#6c9e3b"}" transform="rotate(${k * 40 - 40})"/>`;
+            s += `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rnd(r, 0, 360))})">${g}</g>`;
+          }
+          s += `<ellipse cx="282" cy="284" rx="34" ry="22" transform="rotate(45 282 284)" fill="#c6cbd0" opacity=".9"/><ellipse cx="280" cy="282" rx="26" ry="15" transform="rotate(45 280 282)" fill="#86952f" opacity=".9"/>`;
+          s += `<path d="M304 306 L420 422" stroke="#8f959b" stroke-width="15" stroke-linecap="round"/><path d="M304 304 L420 420" stroke="#eef1f4" stroke-width="5" stroke-linecap="round" opacity=".75"/>`;
+          return s + vign;
+        },
+        hutspot() {
+          const r = R(23);
+          let s = bg("#7a4e2c") + grain(r, 50, "#2a1206", 0.38) + plate(200, 205, 172);
+          s += `<ellipse cx="258" cy="246" rx="86" ry="64" fill="url(#gravy)"/><ellipse cx="240" cy="222" rx="34" ry="9" fill="#fff" opacity=".14"/>`;
+          s += `<circle cx="180" cy="196" r="106" fill="#000" opacity=".25" filter="url(#blur8)"/><circle cx="172" cy="184" r="106" fill="url(#mash)"/>`;
+          for (let i = 0; i < 16; i++) {
+            const [x, y] = inDisk(r, 172, 184, 80);
+            const a = rnd(r, 0, Math.PI);
+            s += `<path d="M${f(x)} ${f(y)} q${f(Math.cos(a) * 22)} ${f(Math.sin(a) * 22 - 10)} ${f(Math.cos(a) * 40)} ${f(Math.sin(a) * 40)}" stroke="#b3601a" stroke-opacity=".45" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+            s += `<path d="M${f(x)} ${f(y - 4)} q${f(Math.cos(a) * 20)} ${f(Math.sin(a) * 20 - 10)} ${f(Math.cos(a) * 36)} ${f(Math.sin(a) * 36 - 3)}" stroke="#ffe2ad" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+          }
+          for (let i = 0; i < 40; i++) {
+            const [x, y] = inDisk(r, 172, 184, 98);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 1.5, 4))}" fill="#e7650d" opacity=".55"/>`;
+          }
+          for (const [x, y] of [
+            [230, 236],
+            [270, 222],
+            [292, 262],
+            [250, 280],
+            [214, 270],
+          ]) {
+            s += `<g transform="translate(${x} ${y}) rotate(${f(rnd(r, -40, 40))})"><rect x="-17" y="-10" width="38" height="30" rx="9" fill="#000" opacity=".3" filter="url(#blur3)"/><rect x="-19" y="-15" width="38" height="30" rx="9" fill="#5a2913"/><rect x="-13" y="-11" width="24" height="8" rx="4" fill="#8a4524" opacity=".85"/><path d="M-14 2 h26 M-12 8 h20" stroke="#3a1608" stroke-width="2"/></g>`;
+          }
+          for (let i = 0; i < 12; i++) {
+            const [x, y] = inDisk(r, 150, 160, 50);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 2.5, 4.5))}" fill="${r() < 0.5 ? "#3f7a2a" : "#62a03c"}"/>`;
+          }
+          return s + vign;
+        },
+        appel() {
+          const r = R(37);
+          let s = bg("#d6cab6");
+          for (let i = 0; i < 400; i += 5) s += `<path d="M${i} 0 V400" stroke="#fff" stroke-opacity=".09"/><path d="M0 ${i} H400" stroke="#7c6a4e" stroke-opacity=".08"/>`;
+          s += `<circle cx="60" cy="355" r="52" fill="#000" opacity=".3" filter="url(#blur8)"/><circle cx="52" cy="345" r="50" fill="url(#redapple)"/><ellipse cx="38" cy="328" rx="14" ry="8" fill="#fff" opacity=".3"/>`;
+          s += bowl(178, 180, 142, "apple");
+          for (let i = 0; i < 160; i++) {
+            const [x, y] = inDisk(r, 178, 182, 112);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 0.8, 2.8))}" fill="#c48a39" opacity="${rnd(r, 0.15, 0.38).toFixed(2)}"/>`;
+          }
+          for (let i = 0; i < 90; i++) {
+            const [x, y] = inDisk(r, 185, 165, 55);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 0.6, 1.9))}" fill="#7a3e18" opacity="${rnd(r, 0.5, 0.9).toFixed(2)}"/>`;
+          }
+          s += `<g transform="translate(200 150) rotate(-28)"><rect x="-72" y="-6" width="144" height="22" rx="11" fill="#000" opacity=".25" filter="url(#blur3)"/><rect x="-72" y="-11" width="144" height="22" rx="11" fill="#7d3f1c"/><rect x="-70" y="-9" width="140" height="7" rx="3.5" fill="#a65e2e" opacity=".75"/><ellipse cx="72" cy="0" rx="5" ry="11" fill="#5c2c12"/><path d="M70 -6 q-6 6 0 12" stroke="#b06a36" fill="none" stroke-width="1.5"/></g>`;
+          s += `<path d="M110 232 q32 -26 72 -8 q26 12 48 -6" stroke="#e5b72a" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M112 230 q32 -26 72 -8 q26 12 46 -6" stroke="#fbe58e" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+          s += `<circle cx="345" cy="345" r="64" fill="#000" opacity=".3" filter="url(#blur8)"/><circle cx="337" cy="337" r="63" fill="#b5281f"/><circle cx="337" cy="337" r="56" fill="#f6e7bf"/><circle cx="337" cy="337" r="44" fill="none" stroke="#e8d29c" stroke-width="2"/><ellipse cx="337" cy="337" rx="13" ry="20" fill="#ecd7a1" stroke="#d6bb80"/><ellipse cx="333" cy="332" rx="3" ry="6" fill="#4a2a12"/><ellipse cx="341" cy="342" rx="3" ry="6" fill="#4a2a12"/>`;
+          return s + `<rect width="400" height="400" fill="url(#vign)" opacity=".6"/>`;
+        },
+        sate() {
+          const r = R(53);
+          let s = bg("#3a2a1f") + grain(r, 44, "#000", 0.45);
+          s += `<ellipse cx="208" cy="222" rx="186" ry="142" transform="rotate(-12 208 222)" fill="#000" opacity=".42" filter="url(#blur8)"/><ellipse cx="200" cy="206" rx="186" ry="142" transform="rotate(-12 200 206)" fill="url(#plateG)"/>`;
+          const d = [Math.cos(-0.5), Math.sin(-0.5)],
+            n = [-d[1], d[0]];
+          for (const off of [-58, 0, 58]) {
+            const c = [200 + n[0] * off, 206 + n[1] * off];
+            s += `<path d="M${f(c[0] - d[0] * 175)} ${f(c[1] - d[1] * 175)} L${f(c[0] + d[0] * 160)} ${f(c[1] + d[1] * 160)}" stroke="#d6b47e" stroke-width="5" stroke-linecap="round"/>`;
+            for (let j = -2; j <= 2; j++) {
+              const p = [c[0] + d[0] * j * 44, c[1] + d[1] * j * 44];
+              s += `<g transform="translate(${f(p[0])} ${f(p[1])}) rotate(${f((-0.5 * 180) / Math.PI + rnd(r, -10, 10))})"><rect x="-17" y="-11" width="38" height="30" rx="10" fill="#000" opacity=".3" filter="url(#blur3)"/><rect x="-19" y="-15" width="38" height="30" rx="10" fill="url(#chick)"/><path d="M-9 -10 l6 20 M4 -12 l6 22" stroke="#3a1a08" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g>`;
+            }
+            let path = "";
+            for (let t = -110; t <= 110; t += 10) {
+              const w = Math.sin(t / 9) * 6;
+              path += (t === -110 ? "M" : "L") + f(c[0] + d[0] * t + n[0] * w) + " " + f(c[1] + d[1] * t + n[1] * w) + " ";
+            }
+            s += `<path d="${path}" stroke="#7b4a1e" stroke-width="13" stroke-opacity=".93" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${path}" stroke="#c08848" stroke-width="3" stroke-opacity=".6" fill="none" transform="translate(-2 -3)"/>`;
+          }
+          for (let i = 0; i < 40; i++) {
+            const [x, y] = inDisk(r, 200, 206, 120);
+            s += `<rect x="${f(x)}" y="${f(y)}" width="${f(rnd(r, 3, 7))}" height="2.5" rx="1" transform="rotate(${f(rnd(r, 0, 180))} ${f(x)} ${f(y)})" fill="#c98f3e"/>`;
+          }
+          s += bowl(340, 335, 54, "satay");
+          for (const [x, y] of [
+            [76, 118],
+            [104, 90],
+            [62, 160],
+          ])
+            s += `<circle cx="${x}" cy="${y}" r="19" fill="#4b7a2b"/><circle cx="${x}" cy="${y}" r="15.5" fill="#dcebb8"/><circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#b7d08a" stroke-width="2" stroke-dasharray="2 3"/>`;
+          return s + vign;
+        },
+        potage() {
+          const r = R(71);
+          let s = bg("#233042") + grain(r, 26, "#9ab", 0.1);
+          s += `<path d="M0 0 H170 L0 130 Z" fill="#dcd0b8"/>`;
+          for (let i = 0; i < 6; i++) s += `<path d="M${20 + i * 24} 0 L0 ${18 + i * 19}" stroke="#b5483a" stroke-width="3" opacity=".7"/>`;
+          s += bowl(205, 205, 158, "potage");
+          for (let i = 0; i < 130; i++) {
+            const [x, y] = inDisk(r, 205, 207, 124);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 1, 3))}" fill="#c09a5c" opacity="${rnd(r, 0.12, 0.3).toFixed(2)}"/>`;
+          }
+          let sp = "";
+          for (let t = 0; t < Math.PI * 4.2; t += 0.15) {
+            const rad = 6 + t * 7.2;
+            sp += (t === 0 ? "M" : "L") + f(208 + Math.cos(t) * rad) + " " + f(200 + Math.sin(t) * rad) + " ";
+          }
+          s += `<path d="${sp}" stroke="#c7ad78" stroke-width="7" fill="none" stroke-linecap="round" opacity=".5" transform="translate(2 3)"/><path d="${sp}" stroke="#fffdf5" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>`;
+          for (let i = 0; i < 34; i++) {
+            const [x, y] = inDisk(r, 205, 205, 112);
+            const a = rnd(r, 0, Math.PI),
+              l = rnd(r, 6, 10);
+            s += `<path d="M${f(x - Math.cos(a) * l)} ${f(y - Math.sin(a) * l)} L${f(x + Math.cos(a) * l)} ${f(y + Math.sin(a) * l)}" stroke="${r() < 0.5 ? "#3b8a2a" : "#5fae42"}" stroke-width="3.6" stroke-linecap="round"/>`;
+          }
+          for (const [x, y] of [
+            [150, 160],
+            [262, 178],
+            [236, 262],
+            [160, 250],
+            [282, 236],
+            [190, 130],
+            [130, 214],
+          ])
+            s += `<rect x="${x - 8}" y="${y - 8}" width="16" height="16" rx="3.5" transform="rotate(${f(rnd(r, 0, 90))} ${x} ${y})" fill="#d89c46" stroke="#a6651f" stroke-width="1.5"/>`;
+          for (let i = 0; i < 50; i++) {
+            const [x, y] = inDisk(r, 205, 205, 118);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 0.7, 1.6))}" fill="#2a2622"/>`;
+          }
+          return s + vign;
+        },
+        stamppot() {
+          const r = R(97);
+          let s = bg("#6c4427") + grain(r, 50, "#1f0d04", 0.4) + plate(200, 205, 172);
+          s += `<circle cx="198" cy="216" r="118" fill="#000" opacity=".25" filter="url(#blur8)"/>`;
+          for (let i = 0; i < 26; i++) {
+            const a = (i / 26) * Math.PI * 2;
+            s += `<circle cx="${f(190 + Math.cos(a) * 108)}" cy="${f(205 + Math.sin(a) * 108)}" r="${f(rnd(r, 14, 21))}" fill="#e2d7b5"/>`;
+          }
+          s += `<circle cx="190" cy="205" r="112" fill="url(#kale)"/>`;
+          const greens = ["#2f5a22", "#3f6e2a", "#4d7f31", "#24481a"];
+          for (let i = 0; i < 300; i++) {
+            const [x, y] = inDisk(r, 190, 205, 122);
+            s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rnd(r, 1.2, 3.6))}" ry="${f(rnd(r, 0.8, 2))}" transform="rotate(${f(rnd(r, 0, 180))} ${f(x)} ${f(y)})" fill="${greens[Math.floor(r() * 4)]}" opacity="${rnd(r, 0.7, 1).toFixed(2)}"/>`;
+          }
+          s += `<ellipse cx="178" cy="196" rx="44" ry="35" fill="#c9b78a" opacity=".6"/><ellipse cx="178" cy="196" rx="40" ry="31" fill="url(#gravy)"/><ellipse cx="166" cy="186" rx="14" ry="5" fill="#fff" opacity=".2"/>`;
+          const arc = "M 262 96 A 150 150 0 0 1 334 282";
+          s += `<path d="${arc}" stroke="#000" stroke-opacity=".35" stroke-width="40" stroke-linecap="round" fill="none" filter="url(#blur3)" transform="translate(5 9)"/><path d="${arc}" stroke="#8c331e" stroke-width="38" stroke-linecap="round" fill="none"/><path d="${arc}" stroke="#b5513a" stroke-width="22" stroke-linecap="round" fill="none" opacity=".75"/><path d="M 268 104 A 140 140 0 0 1 326 268" stroke="#f3b9a2" stroke-width="5" stroke-linecap="round" fill="none" opacity=".5"/>`;
+          s += `<ellipse cx="96" cy="312" rx="20" ry="15" fill="#d6a01a"/><ellipse cx="91" cy="307" rx="7" ry="4" fill="#fff" opacity=".35"/>`;
+          return s + vign;
+        },
+      };
+      const artCache = {};
+      const art = (k) => (artCache[k] ??= `<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[k]()}</svg>`);
+
+      // ================= card builder =================
+      const hasCover = (r) => (V.covers === "all" ? true : V.covers === "none" ? false : r.mixed);
+      const tapeFastener = () => S.fastener === "washi" || S.fastener === "corners";
+      const diffMode = () => (S.diff === "tape" && !tapeFastener() ? "pill" : S.diff);
+      const TAPE = { easy: "oklch(0.8 0.14 150 / .82)", medium: "oklch(0.85 0.14 85 / .85)", hard: "oklch(0.72 0.17 25 / .82)" };
+
+      function fastener(r, h) {
+        const dm = diffMode();
+        const tape = dm === "tape" ? TAPE[r.diff] : "color-mix(in oklch, var(--primary) 62%, transparent)";
+        const word = dm === "tape" ? `<span class="tapeword">${r.diff}</span>` : "";
+        switch (S.fastener) {
+          case "washi":
+            return `<span class="washi" style="--tape:${tape}">${word}</span>`;
+          case "corners":
+            return `<span class="ctape l" style="--tape:${tape}">${word}</span><span class="ctape r" style="--tape:${tape}"></span>`;
+          case "pin":
+            return `<span class="pin" style="--pin:${PIN_COLORS[h % 5]}"></span>`;
+          case "clip":
+            return CLIP;
+          case "magnet":
+            return `<span class="magnet" style="--mag:${PIN_COLORS[(h >>> 3) % 5]}"></span>`;
+          default:
+            return "";
+        }
+      }
+
+      function media(r, cover, h) {
+        const letter = r.title.trim().charAt(0).toUpperCase();
+        let inner;
+        if (cover) inner = `<div class="pic photo">${art(r.art)}</div>`;
+        else if (S.fallback === "doodle") inner = `<div class="pic doodle" aria-hidden="true">${doodle(h)}</div>`;
+        else if (S.fallback === "pattern") inner = `<div class="pic tile pattern" aria-hidden="true" style="background-color:${tileColor(r.slug)}">${letter}</div>`;
+        else inner = `<div class="pic tile" aria-hidden="true" style="background-color:${tileColor(r.slug)}">${letter}</div>`;
+        const extra = S.photo === "snap" ? '<span class="snaptape"></span>' : S.photo === "stamp" ? POSTMARK : "";
+        const pc = S.fastener === "photocorners" ? '<span class="pc tl"></span><span class="pc tr"></span><span class="pc bl"></span><span class="pc br"></span>' : "";
+        const stamp = diffMode() === "stamp" ? `<span class="dstamp ${r.diff}">${r.diff}</span>` : "";
+        return `<div class="media"><div class="frame${cover ? " has-photo" : ""}">${inner}</div>${extra}${pc}${stamp}</div>`;
+      }
+
+      function diffInline(r) {
+        const dm = diffMode();
+        if (dm === "pill") return `<span class="diff ${r.diff}">${bars(r.diff)}${cap(r.diff)}</span>`;
+        if (dm === "spoons") {
+          const n = { easy: 1, medium: 2, hard: 3 }[r.diff];
+          return `<span class="spoons" role="img" aria-label="Difficulty: ${r.diff}" title="${cap(r.diff)}">${SPOON(n >= 1)}${SPOON(n >= 2)}${SPOON(n >= 3)}</span>`;
+        }
+        return "";
+      }
+
+      function facts(r) {
+        const t = total(r),
+          sv = r.servings,
+          d = diffInline(r);
+        switch (S.meta) {
+          case "note": {
+            const txt = [t ? "≈ " + t : null, sv ? "for " + sv : null].filter(Boolean).join(" · ");
+            return `<div class="foot m-note"><span class="scrib">${txt}${SWOOSH}</span>${d ? `<span class="dslot">${d}</span>` : ""}</div>`;
+          }
+          case "form":
+            return `<div class="foot m-form"><div class="ff"><small>Prep</small><b>${fmt(r.prep) ?? "—"}</b></div><div class="ff"><small>Cook</small><b>${fmt(r.cook) ?? "—"}</b></div><div class="ff"><small>Serves</small><b>${sv ?? "—"}</b></div></div>${d ? `<div class="foot dline">${d}</div>` : ""}`;
+          case "typed":
+            return `<div class="foot m-typed"><span>Prep ${fmt(r.prep) ?? "—"} / Cook ${fmt(r.cook) ?? "—"} / Serves ${sv ?? "—"}</span>${d ? `<span class="dslot">${d}</span>` : ""}</div>`;
+          default:
+            return `<div class="foot m-icons">${t ? `<span class="i">${I.clock}${t}</span>` : ""}${sv ? `<span class="i">${I.users}${sv}</span>` : ""}${d ? `<span class="dslot">${d}</span>` : ""}</div>`;
+        }
+      }
+
+      function wear(h) {
+        if (S.wear === "pristine") return "";
+        const layers = [];
+        const x = 20 + ((h >>> 4) % 60),
+          y = 15 + ((h >>> 11) % 60);
+        if (h % 3 !== 1) layers.push(`radial-gradient(circle at ${x}% ${y}%, transparent 13%, rgb(120 70 20 / .26) 14.5%, rgb(120 70 20 / .1) 16%, transparent 17.5%)`);
+        if (h % 3 !== 0) layers.push(`radial-gradient(ellipse 18% 12% at ${100 - x}% ${100 - y / 2}%, rgb(150 110 40 / .18), transparent)`);
+        if (S.wear === "worn") layers.push(`linear-gradient(${95 + (h % 25)}deg, transparent 49%, rgb(255 255 255 / .16) 49.6%, rgb(0 0 0 / .1) 50.4%, transparent 51%)`);
+        return `<span class="wear" aria-hidden="true" style="background:${layers.join(",")}"></span>`;
+      }
+
+      function card(r, i) {
+        const h = fnv(r.slug + ":" + i);
+        const u = (n) => ((h >>> n) % 1000) / 1000;
+        let rot = 0,
+          dx = 0,
+          dy = 0;
+        if (S.layout === "tilt") rot = [-1.4, 1.2, -0.5][i % 3];
+        if (S.layout === "scatter") {
+          rot = (u(1) - 0.5) * 8;
+          dx = (u(5) - 0.5) * 22;
+          dy = (u(9) - 0.5) * 26;
+        }
+        if (S.layout === "stacked") rot = [-0.8, 0.6, -0.3][i % 3];
+        const snap = ((u(13) - 0.5) * 7).toFixed(2);
+        const cover = hasCover(r);
+        const textOnly = !cover && S.fallback === "text";
+        const flip = S.hover === "flip" && V.vp !== "mobile";
+        const href = `/recipes/${r.slug}`;
+        const title = `<h4 class="title">${S.paper === "form" ? '<span class="rlabel">Recipe</span>' : ""}<a class="go" href="${href}"><span>${r.title}</span></a></h4>`;
+        const header =
+          S.paper === "form"
+            ? `<div class="kitchen">From the kitchen of<b>Chique</b></div>`
+            : S.paper === "catalogue"
+              ? `<div class="cathead"><span>641.5 ${r.slug.slice(0, 3).toUpperCase()}</span><span>No. ${100 + (h % 900)}</span></div>`
+              : "";
+        const freeStamp = textOnly && diffMode() === "stamp" ? `<span class="dstamp free ${r.diff}">${r.diff}</span>` : "";
+        const desc = r.desc ? `<p class="desc ${textOnly ? "clamp4" : "clamp2"}">${r.desc}</p>` : "";
+
+        let front;
+        if (flip) {
+          front = `<div class="face front${textOnly ? " textonly" : ""}">${header}${textOnly ? "" : media(r, cover, h)}${freeStamp}<div class="lined">${title}${textOnly ? desc : ""}</div>${wear(h)}</div>`;
+          front += `<div class="face back" aria-hidden="true"><div class="lined">${title.replace('class="go"', 'class="go" tabindex="-1"')}${r.desc ? `<p class="desc clamp6">${r.desc}</p>` : ""}</div>${facts(r)}<span class="cta">Open recipe ${I.arrow}</span>${wear(h ^ 99)}</div>`;
+        } else {
+          front = `<div class="face${textOnly ? " textonly" : ""}">${header}${textOnly ? "" : media(r, cover, h)}${freeStamp}<div class="lined">${title}${desc}</div>${facts(r)}${wear(h)}</div>`;
+        }
+
+        const stack = S.layout === "stacked" ? '<span class="stack s1"></span><span class="stack s2"></span>' : "";
+        const tab = diffMode() === "tab" ? `<span class="tab ${r.diff}">${r.diff}</span>` : "";
+        const fold = S.hover === "peel" && V.vp !== "mobile" ? `<span class="fold" aria-hidden="true"><em>open ↗</em></span>` : "";
+        const ear = S.wear === "worn" ? '<span class="ear" aria-hidden="true"></span>' : "";
+        return `<article class="card" style="--rot:${rot.toFixed(2)}deg;--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;--snap:${snap}deg">${stack}${tab}<div class="flipper">${front}</div>${fastener(r, h)}${fold}${ear}</article>`;
+      }
+
+      // ================= render =================
+      const surface = document.getElementById("surface");
+      const sbody = document.getElementById("sbody");
+      const grid = document.getElementById("grid");
+
+      function recipes() {
+        if (V.count === "6") return BASE;
+        return BASE.concat(BASE.map((r, i) => ({ ...r, slug: r.slug + "-ii", mixed: i % 2 === 0 })));
+      }
+
+      function renderPreview() {
+        document.body.dataset.theme = V.theme;
+        document.body.classList.toggle("mobile", V.vp === "mobile");
+        const hv = V.vp === "mobile" ? "touch" : S.hover;
+        surface.className = `surface pp-${S.paper} tf-${S.title} ph-${S.photo} ly-${S.layout} hv-${hv} ink-${S.ink} wr-${S.wear}`;
+        sbody.className = `sbody bd-${S.backdrop}`;
+        grid.innerHTML = recipes()
+          .map((r, i) => card(r, i))
+          .join("");
+      }
+
+      function swatch(d, o) {
+        if (d.swatch === "paper") return `<span class="sw swp pp-${o.v}"></span>`;
+        if (d.swatch === "backdrop") return `<span class="sw bd-${o.v}"></span>`;
+        if (d.swatch === "ink") return `<span class="inkdot ink-${o.v}"></span>`;
+        if (d.swatch === "font") return `<span class="fontprev tf-${o.v}"><span>${o.v === "label" ? "Hutspot" : "Hutspot"}</span></span>`;
+        return "";
+      }
+
+      function renderControls() {
+        document.getElementById("decisions").innerHTML = DECISIONS.map(
+          (d, i) => `<div class="dg" data-key="${d.key}">
+            <div class="dg-h"><span class="num">${String(i + 1).padStart(2, "0")}</span><b>${d.label}</b><span class="cur"></span></div>
+            <div class="opts${d.options.length === 4 || d.options.length === 2 ? " two" : ""}">${d.options.map((o) => `<button class="opt" data-v="${o.v}" aria-pressed="false">${o.tag ? `<i class="tag ${o.tag[1]}">${o.tag[0]}</i>` : ""}${swatch(d, o)}<span class="nm">${o.name}</span></button>`).join("")}</div>
+            <p class="why"></p>
+          </div>`
+        ).join("");
+        document.getElementById("presets").innerHTML = PRESETS.map((p, i) => `<button data-i="${i}">${p.name}</button>`).join("");
+      }
+
+      function syncControls() {
+        for (const d of DECISIONS) {
+          const el = document.querySelector(`.dg[data-key="${d.key}"]`);
+          el.querySelectorAll(".opt").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === S[d.key])));
+          const o = optOf(d.key, S[d.key]);
+          el.querySelector(".cur").textContent = o.name;
+          el.querySelector(".why").innerHTML = `<b>${o.name}.</b> ${o.note}`;
+        }
+        document.querySelectorAll("#presets button").forEach((b) =>
+          b.classList.toggle(
+            "on",
+            DECISIONS.every((d) => PRESETS[b.dataset.i].s[d.key] === S[d.key])
+          )
+        );
+        document.querySelectorAll(".toolbar .seg").forEach((seg) => seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(V[seg.dataset.ctl] === b.dataset.v))));
+      }
+
+      function flags() {
+        const F = [];
+        const fontNames = { pen: "Segoe Print", script: "Segoe Script", marker: "Ink Free" };
+        if (fontNames[S.title])
+          F.push([
+            "font",
+            `<b>${fontNames[S.title]}</b> is a Windows system font. On a Mac or phone it falls back to something else, so shipping it means choosing a real handwriting webfont and loading it with <code>next/font</code>.`,
+          ]);
+        if (S.title === "label") F.push(["info", "Label-maker titles are all caps and wide: 'Hutspot met Klapstuk' wraps into two strips."]);
+        if (S.photo === "sticker") F.push(["bad", "<b>Sticker crops every square photo to a circle</b>, which breaks decision 13 ('the card crops nothing')."]);
+        else F.push(["ok", "Your square photos stay whole (decision 13 holds)."]);
+        if (S.hover === "flip")
+          F.push([
+            "bad",
+            "<b>Flip hides the description and facts on the back.</b> Phones have no hover, so touch users never see them. Switch to Mobile to see what they get. It would need a tap-to-flip control, and the stretched link already takes the tap.",
+          ]);
+        if (["flip", "swing", "peel", "spot"].includes(S.hover)) F.push(["info", "Heavy motion. It has to collapse under <code>prefers-reduced-motion</code> (this preview already does)."]);
+        if (S.diff === "tape" && !tapeFastener()) F.push(["bad", "Tape-colour difficulty needs a tape fastener (Washi or Corner tape). The preview falls back to the pill."]);
+        if (S.diff === "spoons") F.push(["info", 'Spoons are an image. They carry <code>aria-label="Difficulty: easy"</code> so screen readers still hear it.']);
+        if (S.diff === "pill") F.push(["ok", "Difficulty reuses the site's own tokens. It matches the detail page and the admin."]);
+        if (S.fastener === "photocorners" && V.covers === "none") F.push(["info", "Photo corners hold tiles, not photos, when there are no covers. Today, that's every card."]);
+        if (S.backdrop !== "plain")
+          F.push(["info", "A textured backdrop replaces the page background behind the grid only. The header band stays on site tokens, so the seam between them needs care."]);
+        if (S.backdrop === "cork" && S.paper === "kraft") F.push(["info", "Kraft on cork is brown on brown. The cards blend into the board."]);
+        if (S.layout === "scatter") F.push(["info", "Random offsets look charming at 6 and messy at 40. Set Cards to 12 to judge."]);
+        if (S.fallback === "text") F.push(["info", "Text-only cards are shorter than photo cards, so rows go uneven. That's fine when scattered and odd in a neat grid."]);
+        if ((S.paper === "polaroid" || S.paper === "catalogue") && V.theme === "dark") F.push(["info", "This paper stays light in dark mode on purpose. It will be the brightest thing on the page."]);
+        if (S.photo === "riso" || S.photo === "vintage")
+          F.push(["info", "Filters change how your food looks. Grayscale and sepia cost appetite appeal, so judge them with real photos, not these drawings."]);
+        if (S.wear !== "pristine") F.push(["info", "Stains are seeded by slug, so a recipe keeps the same coffee ring between visits. They're <code>aria-hidden</code> and don't catch clicks."]);
+        if (S.paper === "form") F.push(["ok", "'From the kitchen of Chique' is a nice brand moment. The name is hard-coded, so make it a constant if it ever changes."]);
+        F.push(["ok", "One stretched link per card, and focus draws around the whole card. Press Tab in the preview."]);
+        return F;
+      }
+
+      function renderVerdict() {
+        document.getElementById("picks").innerHTML = DECISIONS.map((d) => `<div><dt>${d.label}</dt><dd>${optOf(d.key, S[d.key]).name}</dd></div>`).join("");
+        const F = flags();
+        const order = { bad: 0, font: 1, info: 2, ok: 3 };
+        F.sort((a, b) => order[a[0]] - order[b[0]]);
+        document.getElementById("flags").innerHTML = F.map(([k, t]) => `<li class="${k}"><span>${t}</span></li>`).join("");
+        document.getElementById("spec").value = "Recipe box picks: " + DECISIONS.map((d) => `${d.label}: ${optOf(d.key, S[d.key]).name}`).join(" · ");
+      }
+
+      function writeHash() {
+        history.replaceState(null, "", "#" + DECISIONS.map((d) => `${d.key}=${S[d.key]}`).join("&"));
+      }
+      function readHash() {
+        const p = new URLSearchParams(location.hash.slice(1));
+        for (const d of DECISIONS) {
+          const v = p.get(d.key);
+          if (v && d.options.some((o) => o.v === v)) S[d.key] = v;
+        }
+      }
+
+      function update() {
+        syncControls();
+        renderPreview();
+        renderVerdict();
+        writeHash();
+      }
+
+      // ================= events =================
+      renderControls();
+      readHash();
+
+      document.getElementById("decisions").addEventListener("click", (e) => {
+        const b = e.target.closest(".opt");
+        if (!b) return;
+        S[b.closest(".dg").dataset.key] = b.dataset.v;
+        update();
+      });
+      document.getElementById("presets").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        Object.assign(S, PRESETS[b.dataset.i].s);
+        update();
+      });
+      document.getElementById("reset").addEventListener("click", () => {
+        Object.assign(S, PRESETS[0].s);
+        update();
+      });
+      document.getElementById("surprise").addEventListener("click", () => {
+        for (const d of DECISIONS) S[d.key] = d.options[Math.floor(Math.random() * d.options.length)].v;
+        update();
+      });
+      document.querySelectorAll(".toolbar .seg").forEach((seg) =>
+        seg.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          V[seg.dataset.ctl] = b.dataset.v;
+          update();
+        })
+      );
+      document.getElementById("copy").addEventListener("click", async () => {
+        const ta = document.getElementById("spec");
+        try {
+          await navigator.clipboard.writeText(ta.value);
+        } catch {
+          ta.select();
+          document.execCommand("copy");
+        }
+        const c = document.getElementById("copied");
+        c.classList.add("show");
+        setTimeout(() => c.classList.remove("show"), 1400);
+      });
+
+      const toast = document.getElementById("toast");
+      let tt;
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest("a.go");
+        if (!a) return;
+        e.preventDefault();
+        toast.textContent = `→ would open ${a.getAttribute("href")}`;
+        toast.classList.add("show");
+        clearTimeout(tt);
+        tt = setTimeout(() => toast.classList.remove("show"), 1700);
+      });
+
+      update();
+    </script>
+  </body>
+</html>

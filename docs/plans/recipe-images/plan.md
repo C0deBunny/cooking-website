@@ -557,6 +557,10 @@ Three files, in any order — see the note under the third.
   case — a dashed placeholder would announce a gap to visitors six times over, and omitting the media
   entirely leaves the grid ragged for as long as the library is mixed. Decision 23.
 
+  **Amended 2026-12-17: the tile is gone.** A cover-less recipe is now a text-only card and
+  `tileColor` is deleted — [recipe-box-cards decision 15](../recipe-box-cards/decisions.md), which
+  supersedes decision 23.
+
 - **`next.config.ts`** — `images.remotePatterns` for the Supabase hostname, **derived from the env var**
   with `new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname` rather than hardcoded or wildcarded.
   One source with `storage.ts`, and it survives a project move — the same reason the columns store paths

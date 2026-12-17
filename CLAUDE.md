@@ -96,8 +96,9 @@ any new client.
 
 Four tables — `recipes` (`slug` unique, `published`, …), plus `recipe_steps`, `recipe_ingredients`
 and `recipe_images`, each keyed on `recipe_id`. **`recipe_images` has no `alt` column** — it was
-dropped deliberately, and both image placements pass `alt=""` because the accessible name is always
-adjacent; see [docs/image-storage.md](docs/image-storage.md). The schema is `supabase/migrations/`;
+dropped deliberately, and all three image placements (cover, step photo, grid card) pass `alt=""`
+because the accessible name is always adjacent; see [docs/image-storage.md](docs/image-storage.md).
+The schema is `supabase/migrations/`;
 `types/database.ts` is generated from the live database by `npm run db:types`. There is deliberately
 no hand-kept or derived schema document — it detaches from the real schema.
 

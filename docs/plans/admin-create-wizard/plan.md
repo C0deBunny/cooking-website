@@ -3,7 +3,7 @@
 > **Superseded in part — historical record, not current guidance.** Ingredient groups were removed
 > in `c2c231d` (2026-08-01), so the nine mentions of `group_label` / grouped ingredients below
 > describe UI and schema that **no longer exist** — the Ingredients step has no grouping. The rest
-> shipped as written (`ee36175`), but three later plans have since replaced parts of it — see below.
+> shipped as written (`ee36175`), but four later plans have since replaced parts of it — see below.
 > CLAUDE.md links here for wizard reasoning, so read it with those caveats; the four load-bearing
 > invariants are restated current in [CLAUDE.md](../../../CLAUDE.md).
 >
@@ -23,9 +23,13 @@
 >   while the public page renders the new `components/shared/RecipeArticle.tsx`
 >   ([recipe-detail-overhaul](../recipe-detail-overhaul/plan.md) decision 20, 2026-09-11). **Editing
 >   `RecipeArticle` no longer changes the rail.** The Review panel's preview does use the new article.
+> - **`RecipeCard` shows difficulty now**, as an index tab coloured from `DifficultyBadge`'s exported
+>   map — so Phase 2's "two call sites, and only two" is three readers of one map, and decision 4's
+>   "declined: `RecipeCard`" is reversed ([recipe-box-cards](../recipe-box-cards/plan.md) decision 12,
+>   2026-12-17).
 >
-> _Banner added 2026-08-02 during the docs audit, extended 2026-08-08 and 2026-12-15; prose left
-> untouched on purpose._
+> _Banner added 2026-08-02 during the docs audit, extended 2026-08-08, 2026-12-15 and 2026-12-17;
+> prose left untouched on purpose._
 
 ## Goal
 

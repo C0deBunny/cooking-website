@@ -1,0 +1,1951 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>/recipes — card propositions</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --chrome-bg: oklch(0.17 0.008 75);
+        --chrome-panel: oklch(0.215 0.01 75);
+        --chrome-panel-2: oklch(0.25 0.01 75);
+        --chrome-line: oklch(0.3 0.008 75);
+        --chrome-fg: oklch(0.96 0.01 75);
+        --chrome-dim: oklch(0.72 0.012 75);
+        --brand: oklch(0.75 0.183 55.934);
+        --good: oklch(0.78 0.15 150);
+        --warn: oklch(0.8 0.14 75);
+        --bad: oklch(0.7 0.17 25);
+        --sans: "Alan Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+        --hand: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+      }
+
+      /* The site's own tokens, copied from app/globals.css — dark and light. */
+      .surface[data-theme="dark"] {
+        --bg: oklch(0.18 0.012 75);
+        --fg: oklch(0.96 0.01 75);
+        --card: oklch(0.22 0.01 75);
+        --muted: oklch(0.28 0.008 75);
+        --muted-fg: oklch(0.78 0.01 75);
+        --border: oklch(0.3 0.008 75);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-fg: oklch(0.2046 0 0);
+        --easy: oklch(0.82 0.14 150);
+        --easy-bg: oklch(0.3 0.06 150);
+        --medium: oklch(0.85 0.13 70);
+        --medium-bg: oklch(0.31 0.06 65);
+        --hard: oklch(0.8 0.15 25);
+        --hard-bg: oklch(0.31 0.07 25);
+        --paper: oklch(0.265 0.016 75);
+        --rule: oklch(0.45 0.04 240 / 0.45);
+        --ink: oklch(0.93 0.03 85);
+        --lift: 0 22px 40px -22px rgb(0 0 0 / 0.85);
+      }
+      .surface[data-theme="light"] {
+        --bg: oklch(0.98 0.016 73.684);
+        --fg: oklch(0.147 0.004 49.25);
+        --card: oklch(1 0 0);
+        --muted: oklch(0.955 0.008 75);
+        --muted-fg: oklch(0.5555 0 0);
+        --border: oklch(0.9219 0 0);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-fg: oklch(0.9851 0 0);
+        --easy: oklch(0.45 0.13 150);
+        --easy-bg: oklch(0.93 0.06 150);
+        --medium: oklch(0.52 0.14 55);
+        --medium-bg: oklch(0.94 0.06 65);
+        --hard: oklch(0.51 0.19 25);
+        --hard-bg: oklch(0.94 0.05 25);
+        --paper: oklch(0.992 0.012 88);
+        --rule: oklch(0.82 0.05 240 / 0.6);
+        --ink: oklch(0.32 0.08 262);
+        --lift: 0 22px 36px -22px rgb(60 30 0 / 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--chrome-bg);
+        color: var(--chrome-fg);
+        font-family: var(--sans);
+        line-height: 1.55;
+        padding: 0 28px 120px;
+      }
+      .wrap {
+        max-width: 1320px;
+        margin: 0 auto;
+      }
+      code {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.88em;
+        background: oklch(0.13 0.006 75);
+        padding: 1px 6px;
+        border-radius: 4px;
+        color: oklch(0.86 0.08 60);
+      }
+      a {
+        color: oklch(0.82 0.12 60);
+      }
+
+      header.doc {
+        padding: 44px 0 10px;
+      }
+      .eyebrow-doc {
+        font-size: 11px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--brand);
+        font-weight: 700;
+        margin: 0 0 10px;
+      }
+      h1.doc-title {
+        font-size: clamp(28px, 3.4vw, 42px);
+        line-height: 1.08;
+        margin: 0 0 14px;
+        letter-spacing: -0.02em;
+      }
+      .doc-sub {
+        color: var(--chrome-dim);
+        max-width: 92ch;
+        margin: 0 0 22px;
+        font-size: 15px;
+      }
+      .doc-sub strong {
+        color: var(--chrome-fg);
+      }
+
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 12px;
+        margin: 8px 0 28px;
+      }
+      .fact {
+        background: var(--chrome-panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 13.5px;
+        color: var(--chrome-dim);
+      }
+      .fact b {
+        display: block;
+        color: var(--chrome-fg);
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+      .fact.alert {
+        border-color: oklch(0.5 0.12 55);
+        background: oklch(0.24 0.03 60);
+      }
+
+      /* ---------- sticky controls ---------- */
+      .controls {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: color-mix(in oklch, var(--chrome-bg) 88%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--chrome-line);
+        margin: 0 -28px 30px;
+        padding: 12px 28px;
+      }
+      .controls .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+        align-items: center;
+      }
+      .ctl {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--chrome-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--chrome-panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 999px;
+        padding: 3px;
+      }
+      .seg button {
+        font: inherit;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--chrome-dim);
+        background: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 6px 13px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--brand);
+        color: oklch(0.2 0 0);
+      }
+      .seg button:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+      }
+      .jump {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+      }
+      .jump a {
+        text-decoration: none;
+        color: var(--chrome-fg);
+        font-weight: 700;
+        font-size: 13px;
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        border: 1px solid var(--chrome-line);
+        background: var(--chrome-panel);
+      }
+      .jump a:hover {
+        border-color: var(--brand);
+        color: var(--brand);
+      }
+
+      /* ---------- option sections ---------- */
+      section.opt {
+        margin: 0 0 70px;
+        scroll-margin-top: 80px;
+      }
+      .opt-head {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 6px 18px;
+        align-items: start;
+        margin-bottom: 18px;
+      }
+      .letter {
+        grid-row: span 2;
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        font-size: 26px;
+        font-weight: 800;
+        background: var(--brand);
+        color: oklch(0.2 0 0);
+      }
+      .letter.base {
+        background: var(--chrome-panel-2);
+        color: var(--chrome-dim);
+      }
+      .opt-head h2 {
+        margin: 2px 0 0;
+        font-size: 26px;
+        letter-spacing: -0.01em;
+        line-height: 1.15;
+      }
+      .opt-head .pitch {
+        margin: 0;
+        color: var(--chrome-dim);
+        font-size: 15px;
+        max-width: 85ch;
+      }
+      .notes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 10px;
+        margin: 0 0 18px;
+      }
+      .note {
+        background: var(--chrome-panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 13.5px;
+        color: var(--chrome-dim);
+      }
+      .note h5 {
+        margin: 0 0 6px;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--chrome-fg);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .note h5::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 99px;
+        background: var(--c, var(--chrome-dim));
+      }
+      .note.src {
+        --c: oklch(0.75 0.12 250);
+      }
+      .note.pro {
+        --c: var(--good);
+      }
+      .note.con {
+        --c: var(--bad);
+      }
+      .note.build {
+        --c: var(--warn);
+      }
+      .note ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .note li + li {
+        margin-top: 4px;
+      }
+
+      /* ---------- the site surface ---------- */
+      .surface {
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid var(--chrome-line);
+        margin: 0 auto;
+        max-width: 100%;
+        font-family: var(--sans);
+        transition: max-width 0.35s ease;
+      }
+      body.mobile .surface {
+        max-width: 390px;
+      }
+      .band {
+        background: color-mix(in oklch, var(--fg) 5%, var(--bg));
+        padding: 22px 24px;
+        text-align: center;
+      }
+      .band h3 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .sbody {
+        padding: 32px 24px 44px;
+        container-type: inline-size;
+      }
+      .grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 1fr;
+      }
+      @container (min-width: 560px) {
+        .g3 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @container (min-width: 900px) {
+        .g3 {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @container (min-width: 760px) {
+        .g2 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* ---------- shared card plumbing ---------- */
+      .card {
+        position: relative;
+        isolation: isolate;
+        cursor: pointer;
+      }
+      .card h4 {
+        margin: 0;
+      }
+      .card a.go {
+        color: inherit;
+        text-decoration: none;
+      }
+      /* Stretched link: the title's <a> is the only link, its ::after covers the card. */
+      .card a.go::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+      }
+      .card a.go:focus-visible {
+        outline: none;
+      }
+      .card:has(a.go:focus-visible) {
+        outline: 3px solid var(--primary);
+        outline-offset: 4px;
+      }
+      .media {
+        position: relative;
+        aspect-ratio: 1;
+        overflow: hidden;
+      }
+      .pic {
+        position: absolute;
+        inset: 0;
+      }
+      .pic svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .tile {
+        display: grid;
+        place-items: center;
+        color: rgb(255 255 255 / 0.8);
+        font-weight: 700;
+        font-size: 64px;
+      }
+      .clamp2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .ic {
+        width: 15px;
+        height: 15px;
+        flex: none;
+      }
+      .diff {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 10px 3px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .diff svg {
+        width: 12px;
+        height: 12px;
+      }
+      .diff.easy {
+        color: var(--easy);
+        background: var(--easy-bg);
+      }
+      .diff.medium {
+        color: var(--medium);
+        background: var(--medium-bg);
+      }
+      .diff.hard {
+        color: var(--hard);
+        background: var(--hard-bg);
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        align-items: center;
+        font-size: 13px;
+        color: var(--muted-fg);
+      }
+      .i {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        white-space: nowrap;
+      }
+
+      /* ---------- TODAY (baseline) ---------- */
+      .o0 .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: calc(1rem + 4px);
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+        cursor: default;
+      }
+      .o0 .content {
+        padding: 20px 24px;
+      }
+      .o0 h4 {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1;
+        margin-bottom: 8px;
+      }
+      .o0 p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted-fg);
+      }
+
+      /* ---------- A · Classic, polished ---------- */
+      .oA .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition:
+          transform 0.28s cubic-bezier(0.2, 0.7, 0.3, 1),
+          box-shadow 0.28s,
+          border-color 0.28s;
+      }
+      .oA .card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--lift);
+        border-color: color-mix(in oklch, var(--primary) 50%, var(--border));
+      }
+      .oA .pic {
+        transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+      }
+      .oA .card:hover .pic {
+        transform: scale(1.06);
+      }
+      .oA .time-chip {
+        position: absolute;
+        left: 12px;
+        bottom: 12px;
+        z-index: 2;
+        background: rgb(20 14 8 / 0.62);
+        backdrop-filter: blur(8px);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 11px 5px 9px;
+        border-radius: 999px;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .oA .content {
+        padding: 16px 18px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+      }
+      .oA h4 {
+        font-size: 18px;
+        line-height: 1.25;
+        transition: color 0.2s;
+      }
+      .oA .card:hover h4 {
+        color: var(--primary);
+      }
+      .oA p {
+        margin: 0;
+        color: var(--muted-fg);
+        font-size: 14px;
+      }
+      .oA .meta {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        margin-block-start: 10px;
+      }
+      .oA .meta .diff {
+        margin-left: auto;
+      }
+
+      /* ---------- B · Immersive photo ---------- */
+      .oB .grid {
+        gap: 20px;
+      }
+      .oB .card {
+        border-radius: 22px;
+        overflow: hidden;
+        aspect-ratio: 1;
+        box-shadow: 0 14px 30px -20px rgb(0 0 0 / 0.75);
+        transition:
+          transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1),
+          box-shadow 0.3s;
+      }
+      .oB .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 26px 44px -22px rgb(0 0 0 / 0.85);
+      }
+      .oB .media {
+        position: absolute;
+        inset: 0;
+        aspect-ratio: auto;
+      }
+      .oB .pic {
+        transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.3, 1);
+      }
+      .oB .card:hover .pic {
+        transform: scale(1.08);
+      }
+      .oB .scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(to top, rgb(14 9 4 / 0.9) 0%, rgb(14 9 4 / 0.5) 34%, rgb(14 9 4 / 0) 62%);
+      }
+      .oB .scrim::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgb(14 9 4 / 0.55), rgb(14 9 4 / 0.15));
+        opacity: 0;
+        transition: opacity 0.35s;
+      }
+      .oB .card:hover .scrim::after,
+      .oB .card:focus-within .scrim::after {
+        opacity: 1;
+      }
+      .oB .top {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        right: 14px;
+        display: flex;
+        justify-content: space-between;
+        z-index: 2;
+      }
+      .oB .glass {
+        background: rgb(255 255 255 / 0.16);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgb(255 255 255 / 0.24);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 11px 5px 9px;
+        border-radius: 999px;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .oB .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 99px;
+        display: inline-block;
+      }
+      .oB .dot.easy {
+        background: oklch(0.82 0.16 150);
+      }
+      .oB .dot.medium {
+        background: oklch(0.85 0.15 75);
+      }
+      .oB .dot.hard {
+        background: oklch(0.75 0.18 25);
+      }
+      .oB .bottom {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 20px 20px 18px;
+        z-index: 2;
+        color: #fff;
+      }
+      .oB h4 {
+        font-size: 24px;
+        line-height: 1.12;
+        letter-spacing: -0.01em;
+        text-shadow: 0 1px 14px rgb(0 0 0 / 0.45);
+      }
+      .oB .sub {
+        font-size: 13px;
+        color: rgb(255 255 255 / 0.82);
+        margin-top: 6px;
+        display: flex;
+        gap: 14px;
+      }
+      .oB .reveal {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 0.38s ease,
+          opacity 0.3s;
+      }
+      .oB .reveal > div {
+        overflow: hidden;
+      }
+      .oB .card:hover .reveal,
+      .oB .card:focus-within .reveal {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+      .oB .reveal p {
+        margin: 10px 0 0;
+        font-size: 14px;
+        color: rgb(255 255 255 / 0.88);
+      }
+      .oB .cta {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--primary);
+      }
+      /* Touch has no hover: the reveal must be the default there, not a lost feature. */
+      @media (hover: none) {
+        .oB .reveal {
+          grid-template-rows: 1fr;
+          opacity: 1;
+        }
+      }
+      body.mobile .oB .reveal {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+      .oB .tile {
+        place-items: start center;
+        padding-top: 6%;
+        font-size: 170px;
+        color: rgb(255 255 255 / 0.3);
+        line-height: 1;
+      }
+
+      /* ---------- C · Editorial ---------- */
+      .oC .grid {
+        gap: 40px 28px;
+      }
+      .oC .card {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .oC .media {
+        border-radius: 14px;
+      }
+      .oC .pic {
+        transition:
+          transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1),
+          filter 0.4s;
+      }
+      .oC .card:hover .pic {
+        transform: scale(1.04);
+        filter: saturate(1.12) brightness(1.04);
+      }
+      .oC .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--primary);
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      .oC .sep {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.6;
+      }
+      .oC h4 {
+        font-family: var(--serif);
+        font-weight: 600;
+        font-size: 25px;
+        line-height: 1.14;
+        margin: 8px 0 8px;
+        letter-spacing: -0.005em;
+      }
+      .oC h4 span {
+        background: linear-gradient(var(--primary), var(--primary)) 0 100% / 0 2px no-repeat;
+        transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+        padding-bottom: 2px;
+      }
+      .oC .card:hover h4 span {
+        background-size: 100% 2px;
+      }
+      .oC p {
+        margin: 0;
+        color: var(--muted-fg);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      .oC .serves {
+        font-size: 13px;
+        color: var(--muted-fg);
+        margin-top: 10px;
+        display: flex;
+        gap: 14px;
+      }
+      .oC .badge-new {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 2;
+        background: var(--primary);
+        color: oklch(0.2 0 0);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 5px 11px;
+        border-radius: 999px;
+      }
+      .oC .tile {
+        font-family: var(--serif);
+        font-style: italic;
+        font-weight: 500;
+        font-size: 110px;
+        color: rgb(255 255 255 / 0.82);
+      }
+      @container (min-width: 900px) {
+        .oC .card.feat {
+          grid-column: span 2;
+          grid-row: span 2;
+        }
+        .oC .feat h4 {
+          font-size: 40px;
+        }
+        .oC .feat p {
+          font-size: 17px;
+        }
+        .oC .feat .tile {
+          font-size: 220px;
+        }
+      }
+
+      /* ---------- D · Recipe box ---------- */
+      .oD .grid {
+        gap: 40px 30px;
+        padding: 14px 6px 4px;
+      }
+      .oD .card {
+        --rot: -1.4deg;
+        background: var(--paper);
+        padding: 12px 12px 14px;
+        border-radius: 5px;
+        box-shadow:
+          0 1px 0 rgb(0 0 0 / 0.05),
+          0 14px 26px -16px rgb(0 0 0 / 0.65);
+        transform: rotate(var(--rot));
+        transition:
+          transform 0.4s cubic-bezier(0.2, 0.7, 0.3, 1.25),
+          box-shadow 0.35s;
+      }
+      .oD .card:nth-child(3n + 2) {
+        --rot: 1.2deg;
+      }
+      .oD .card:nth-child(3n) {
+        --rot: -0.5deg;
+      }
+      .oD .card:hover {
+        transform: rotate(0deg) translateY(-6px) scale(1.025);
+        box-shadow: var(--lift);
+        z-index: 3;
+      }
+      .oD .tape {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        width: 96px;
+        height: 26px;
+        transform: translateX(-50%) rotate(-3deg);
+        background: color-mix(in oklch, var(--primary) 60%, transparent);
+        z-index: 3;
+        clip-path: polygon(3% 0, 97% 4%, 100% 30%, 96% 55%, 100% 82%, 97% 100%, 2% 96%, 0 70%, 4% 45%, 0 18%);
+        opacity: 0.85;
+      }
+      .oD .media {
+        border-radius: 3px;
+      }
+      .oD .lined {
+        margin-top: 10px;
+        padding: 0 6px;
+        background: repeating-linear-gradient(to bottom, transparent 0 29px, var(--rule) 29px 30px);
+      }
+      .oD h4 {
+        font-family: var(--hand);
+        font-weight: 700;
+        font-size: 21px;
+        line-height: 30px;
+        color: var(--ink);
+      }
+      .oD p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 30px;
+        color: var(--muted-fg);
+      }
+      .oD .foot {
+        margin-top: 10px;
+        padding: 0 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        align-items: center;
+        font-size: 13px;
+        color: var(--muted-fg);
+      }
+      .oD .foot .diff {
+        margin-left: auto;
+      }
+      .oD .tile {
+        font-family: var(--hand);
+        font-size: 96px;
+      }
+
+      /* ---------- E · Horizontal list ---------- */
+      .oE .card {
+        display: grid;
+        grid-template-columns: 42% 1fr;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        overflow: hidden;
+        transition:
+          background 0.25s,
+          border-color 0.25s,
+          transform 0.25s;
+      }
+      .oE .card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--primary);
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+        z-index: 3;
+      }
+      .oE .card:hover::before {
+        transform: scaleY(1);
+      }
+      .oE .card:hover {
+        background: color-mix(in oklch, var(--primary) 6%, var(--card));
+        border-color: color-mix(in oklch, var(--primary) 40%, var(--border));
+      }
+      .oE .media {
+        aspect-ratio: auto;
+        min-height: 100%;
+      }
+      .oE .media::before {
+        content: "";
+        display: block;
+        padding-top: 100%;
+      }
+      .oE .pic {
+        transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
+      }
+      .oE .card:hover .pic {
+        transform: scale(1.05);
+      }
+      .oE .content {
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+        align-items: flex-start;
+      }
+      .oE h4 {
+        font-size: 19px;
+        line-height: 1.2;
+      }
+      .oE p {
+        margin: 0;
+        color: var(--muted-fg);
+        font-size: 14px;
+      }
+      .oE .stats {
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        margin-top: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .oE .stat {
+        padding: 6px 12px;
+        border-left: 1px solid var(--border);
+      }
+      .oE .stat:first-child {
+        border-left: 0;
+      }
+      .oE .stat b {
+        display: block;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      .oE .stat small {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted-fg);
+      }
+      .oE .view {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--primary);
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .oE .view svg {
+        transition: transform 0.25s;
+      }
+      .oE .card:hover .view svg {
+        transform: translateX(5px);
+      }
+      .oE .tile {
+        font-size: 56px;
+      }
+      @container (max-width: 480px) {
+        .oE .card {
+          grid-template-columns: 38% 1fr;
+        }
+        .oE .content {
+          padding: 12px 14px;
+        }
+        .oE h4 {
+          font-size: 16px;
+        }
+        .oE .content p {
+          display: none;
+        }
+        .oE .stat {
+          padding: 5px 8px;
+        }
+        .oE .stat b {
+          font-size: 12.5px;
+        }
+      }
+
+      /* ---------- F · Plate ---------- */
+      .oF .grid {
+        row-gap: 30px;
+        column-gap: 24px;
+        padding-top: 64px;
+      }
+      @container (min-width: 560px) {
+        .oF .grid {
+          row-gap: 92px;
+        }
+      }
+      body.mobile .oF .grid {
+        row-gap: 92px;
+      }
+      .oF .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 0 22px 20px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition:
+          transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1),
+          box-shadow 0.3s,
+          border-color 0.3s;
+      }
+      .oF .card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--lift);
+        border-color: color-mix(in oklch, var(--primary) 40%, var(--border));
+      }
+      .oF .plate {
+        width: 62%;
+        aspect-ratio: 1;
+        margin-top: -31%;
+        border-radius: 50%;
+        overflow: hidden;
+        position: relative;
+        border: 7px solid var(--card);
+        box-shadow: 0 20px 30px -16px rgb(0 0 0 / 0.7);
+        transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
+      }
+      .oF .card:hover .plate {
+        transform: translateY(-6px);
+      }
+      .oF .pic.photo {
+        transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.3, 1);
+      }
+      .oF .card:hover .pic.photo {
+        transform: rotate(16deg) scale(1.07);
+      }
+      .oF .dwrap {
+        margin-top: 14px;
+      }
+      .oF h4 {
+        font-size: 21px;
+        line-height: 1.2;
+        margin: 8px 0 6px;
+      }
+      .oF p {
+        margin: 0 0 14px;
+        color: var(--muted-fg);
+        font-size: 14px;
+      }
+      .oF .stats {
+        display: flex;
+        width: 100%;
+        justify-content: space-around;
+        border-top: 1px dashed var(--border);
+        padding-top: 14px;
+        margin-top: auto;
+      }
+      .oF .stat b {
+        display: block;
+        font-size: 15px;
+      }
+      .oF .stat small {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted-fg);
+      }
+      .oF .go-btn {
+        position: absolute;
+        right: 14px;
+        top: 14px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--muted);
+        color: var(--fg);
+        display: grid;
+        place-items: center;
+        transition:
+          background 0.25s,
+          color 0.25s,
+          transform 0.3s;
+      }
+      .oF .card:hover .go-btn {
+        background: var(--primary);
+        color: oklch(0.2 0 0);
+        transform: rotate(-45deg);
+      }
+      .oF .tile {
+        font-size: 64px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .surface *,
+        .surface *::before,
+        .surface *::after {
+          transition-duration: 1ms !important;
+        }
+      }
+
+      /* ---------- comparison + sources ---------- */
+      h2.section {
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--chrome-dim);
+        font-weight: 700;
+        border-top: 1px solid var(--chrome-line);
+        padding-top: 26px;
+        margin: 70px 0 18px;
+      }
+      table.cmp {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 14px;
+        background: var(--chrome-panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .cmp th,
+      .cmp td {
+        padding: 11px 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--chrome-line);
+        vertical-align: top;
+      }
+      .cmp tr:last-child td {
+        border-bottom: 0;
+      }
+      .cmp thead th {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--chrome-dim);
+        background: var(--chrome-panel-2);
+      }
+      .cmp td:first-child {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .cmp td small {
+        display: block;
+        color: var(--chrome-dim);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      .dots {
+        display: inline-flex;
+        gap: 4px;
+      }
+      .dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 99px;
+        background: var(--chrome-line);
+      }
+      .dots i.on {
+        background: var(--brand);
+      }
+      .yes {
+        color: var(--good);
+        font-weight: 700;
+      }
+      .no {
+        color: var(--bad);
+        font-weight: 700;
+      }
+      .all-rules {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+      }
+      .sources {
+        columns: 2 320px;
+        font-size: 14px;
+        color: var(--chrome-dim);
+      }
+      .sources li {
+        margin-bottom: 8px;
+        break-inside: avoid;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 26px;
+        transform: translate(-50%, 30px);
+        opacity: 0;
+        background: var(--chrome-panel-2);
+        border: 1px solid var(--chrome-line);
+        color: var(--chrome-fg);
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 14px;
+        box-shadow: 0 16px 40px -10px rgb(0 0 0 / 0.7);
+        transition:
+          transform 0.25s,
+          opacity 0.25s;
+        z-index: 100;
+        pointer-events: none;
+      }
+      .toast.show {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Shared paint for the illustrated "photos". Not display:none, or Chrome drops the gradients. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <filter id="blur8" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" /></filter>
+        <filter id="blur3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" /></filter>
+        <radialGradient id="ceramic" cx=".38" cy=".33" r=".78">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset=".72" stop-color="#ece6dc" />
+          <stop offset="1" stop-color="#c9bfb0" />
+        </radialGradient>
+        <radialGradient id="plateG" cx=".38" cy=".33" r=".8">
+          <stop offset="0" stop-color="#fdfbf7" />
+          <stop offset=".76" stop-color="#eee8de" />
+          <stop offset="1" stop-color="#d3c9ba" />
+        </radialGradient>
+        <radialGradient id="vign" cx=".5" cy=".48" r=".72">
+          <stop offset=".55" stop-color="#000" stop-opacity="0" />
+          <stop offset="1" stop-color="#000" stop-opacity=".5" />
+        </radialGradient>
+        <radialGradient id="sheen" cx=".2" cy=".15" r=".9">
+          <stop offset="0" stop-color="#fff" stop-opacity=".16" />
+          <stop offset=".6" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="pea" cx=".42" cy=".38" r=".7">
+          <stop offset="0" stop-color="#b8c25a" />
+          <stop offset=".6" stop-color="#8f9c38" />
+          <stop offset="1" stop-color="#66741f" />
+        </radialGradient>
+        <radialGradient id="mash" cx=".4" cy=".35" r=".72">
+          <stop offset="0" stop-color="#fbc874" />
+          <stop offset=".6" stop-color="#ec9638" />
+          <stop offset="1" stop-color="#c76d1a" />
+        </radialGradient>
+        <radialGradient id="apple" cx=".42" cy=".38" r=".7">
+          <stop offset="0" stop-color="#f8e9bd" />
+          <stop offset=".6" stop-color="#ecce8a" />
+          <stop offset="1" stop-color="#d2a35a" />
+        </radialGradient>
+        <radialGradient id="potage" cx=".42" cy=".38" r=".7">
+          <stop offset="0" stop-color="#f8efda" />
+          <stop offset=".6" stop-color="#e8d5aa" />
+          <stop offset="1" stop-color="#c9ad75" />
+        </radialGradient>
+        <radialGradient id="kale" cx=".42" cy=".38" r=".72">
+          <stop offset="0" stop-color="#f1eacf" />
+          <stop offset=".65" stop-color="#ded2ae" />
+          <stop offset="1" stop-color="#c3b38b" />
+        </radialGradient>
+        <radialGradient id="gravy" cx=".4" cy=".35" r=".75">
+          <stop offset="0" stop-color="#93522a" />
+          <stop offset=".6" stop-color="#5e2d13" />
+          <stop offset="1" stop-color="#3b1a09" />
+        </radialGradient>
+        <radialGradient id="sausage" cx=".4" cy=".35" r=".75">
+          <stop offset="0" stop-color="#cf6a49" />
+          <stop offset=".6" stop-color="#a5442b" />
+          <stop offset="1" stop-color="#7a2c1a" />
+        </radialGradient>
+        <radialGradient id="chick" cx=".38" cy=".32" r=".8">
+          <stop offset="0" stop-color="#eab468" />
+          <stop offset=".6" stop-color="#c97f36" />
+          <stop offset="1" stop-color="#8f4f1c" />
+        </radialGradient>
+        <radialGradient id="satay" cx=".4" cy=".35" r=".75">
+          <stop offset="0" stop-color="#b9783a" />
+          <stop offset="1" stop-color="#7a461b" />
+        </radialGradient>
+        <radialGradient id="redapple" cx=".35" cy=".3" r=".8">
+          <stop offset="0" stop-color="#e5584a" />
+          <stop offset=".7" stop-color="#b4271f" />
+          <stop offset="1" stop-color="#7d1611" />
+        </radialGradient>
+      </defs>
+    </svg>
+
+    <div class="wrap">
+      <header class="doc">
+        <p class="eyebrow-doc">/recipes · card propositions · 2026-12-17</p>
+        <h1 class="doc-title">Six ways the recipe grid could look, and feel clickable</h1>
+        <p class="doc-sub">
+          Every option below is rendered with the site's <strong>own tokens</strong> from <code>app/globals.css</code> (flip Dark/Light up top), the real fields <code>getRecipes()</code> already
+          returns (<code>select("*, …")</code>, so prep, cook, servings and difficulty need <strong>no query change</strong>), and the slug-tinted fallback tile ported from
+          <code>RecipeCard.tsx</code>. Recipe names and descriptions come from the live database, tidied up. The "photos" are drawn in SVG, because this file has to work offline. Picture your own
+          square crops in their place.
+        </p>
+        <div class="facts">
+          <div class="fact alert">
+            <b>Today's card isn't a link</b><code>RecipeCard</code> renders a bare <code>&lt;Card&gt;</code> and <code>page.tsx</code> doesn't wrap it. Clicking does nothing. Every option adds one.
+          </div>
+          <div class="fact alert">
+            <b>1 of 7 live recipes has a cover</b>So most visitors see the fallback tile, not a photo. Set <em>Covers → None</em> to see what each option looks like with today's data. That matters
+            more than the "All photos" view.
+          </div>
+          <div class="fact"><b>Photos are square, cropped by you</b>Decision 13 says the card crops nothing. Options A–E keep the full square. F crops it to a circle, and that's flagged there.</div>
+          <div class="fact">
+            <b>Try it</b>Hover the cards, press <code>Tab</code> to see focus, and click one (a toast shows where it would go). <em>Mobile</em> shows the 390 px layout with hover switched off.
+          </div>
+        </div>
+      </header>
+
+      <div class="controls">
+        <div class="wrap">
+          <div class="ctl">
+            Site theme
+            <div class="seg" data-ctl="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div>
+          </div>
+          <div class="ctl">
+            Covers
+            <div class="seg" data-ctl="covers">
+              <button data-v="none" aria-pressed="false">None (like today)</button><button data-v="mixed" aria-pressed="true">Mixed</button
+              ><button data-v="all" aria-pressed="false">All photos</button>
+            </div>
+          </div>
+          <div class="ctl">
+            Viewport
+            <div class="seg" data-ctl="vp"><button data-v="desktop" aria-pressed="true">Desktop</button><button data-v="mobile" aria-pressed="false">Mobile · touch</button></div>
+          </div>
+          <nav class="jump" aria-label="Jump to option">
+            <a href="#o0" title="Today">0</a><a href="#oA">A</a><a href="#oB">B</a><a href="#oC">C</a><a href="#oD">D</a><a href="#oE">E</a><a href="#oF">F</a><a href="#cmp" title="Compare">≡</a>
+          </nav>
+        </div>
+      </div>
+
+      <div id="options"></div>
+
+      <h2 class="section" id="cmp">Side by side</h2>
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Photo appeal</th>
+            <th>Info at a glance</th>
+            <th>With no covers (today)</th>
+            <th>Touch</th>
+            <th>Keeps your square</th>
+            <th>Effort</th>
+            <th>Personality</th>
+          </tr>
+        </thead>
+        <tbody id="cmp-body"></tbody>
+      </table>
+
+      <h2 class="section">Rules every option shares</h2>
+      <div class="all-rules">
+        <div class="note pro">
+          <h5>One link, stretched</h5>
+          The title's <code>&lt;a&gt;</code> is the only link, and its <code>::after</code> covers the whole card. If you wrap the whole card in one <code>&lt;a&gt;</code> instead, screen readers
+          announce the title, description, time and servings as one long link name. The WordPress hover-reveal article ends up on this pattern for that reason.
+        </div>
+        <div class="note pro">
+          <h5>Focus is visible</h5>
+          <code>.card:has(a:focus-visible)</code> draws the ring around the card, not around the title text, so keyboard users see the same target a mouse user does.
+        </div>
+        <div class="note con">
+          <h5>Hover is a bonus, never the only way</h5>
+          Phones have no hover. Anything revealed on hover (B's description) must be shown by default under <code>@media (hover: none)</code>. Tubik's experiments found hidden gesture actions "not the
+          most obvious" for users.
+        </div>
+        <div class="note build">
+          <h5>Motion respects the OS</h5>
+          Lifts, zooms and the plate spin all collapse under <code>prefers-reduced-motion</code>. The <code>/admin</code> ripple already does the same in <code>globals.css</code>.
+        </div>
+      </div>
+
+      <h2 class="section">Research this draws on</h2>
+      <ul class="sources">
+        <li>
+          <a href="https://tubikstudio.com/blog/ui-experiments-options-for-recipe-cards-in-a-food-app/">Tubik Studio: UI experiments, options for recipe cards</a>: list vs masonry vs large card. In
+          list view the photo looks too small, and hidden actions are hard to discover.
+        </li>
+        <li>
+          <a href="https://developer.wordpress.org/news/2024/07/building-a-card-layout-with-a-hover-reveal-effect/">WordPress Developer Blog: card layout with a hover-reveal effect</a>: image zoom +
+          darken, excerpt expands on hover/focus-within, stretched link, reduced motion.
+        </li>
+        <li>
+          <a href="https://www.techbloat.com/18-food-blog-designs-to-inspire-your-2026-website.html">TechBloat: 18 food blog designs for 2026</a>: lead with photography, consistent thumbnail ratio,
+          structured prep/cook/servings.
+        </li>
+        <li>
+          <a href="https://www.itechguides.com/18-food-blog-design-examples-compared-for-your-next-site/">ITechGuides: 18 food blog designs compared</a>: featured recipe or a tightly edited grid,
+          consistent titles so layout doesn't shift.
+        </li>
+        <li>
+          <a href="https://macmyths.com/food-blog-designs-18-layouts-to-shape-a-recipe-site/">MacMyths: 18 layouts to shape a recipe site</a>: boxed grids, generous margins, restrained palette,
+          consistent type hierarchy.
+        </li>
+        <li><a href="https://studio.swiperjs.com/templates/recipes">Swiper Studio: Recipes template</a>: name, cook time and servings on the card so readers can decide without opening it.</li>
+        <li><a href="https://kombai.com/gallery/inspirations/card-ios-37/">Kombai gallery: tall recipe cards</a>: two-column grid of tall cards with a warm palette and rounded thumbnails.</li>
+        <li><a href="https://gridlanes.webkit.org/recipes/styles.css">WebKit Gridlanes recipes demo</a>: auto-fill grid with a fixed square <code>object-fit: cover</code> crop.</li>
+        <li>
+          <a href="https://dribbble.com/chrisbarnes/collections/313497-Recipe-App">Dribbble: Recipe App collection</a> ·
+          <a href="https://dribbble.com/evelinpaulik/collections/420525-Food-website">Food website collection</a>: plate pop-outs, polaroids, overlays.
+        </li>
+        <li>
+          <a href="https://webflow.com/made-in-webflow/website/webdev-for-you-daily-interaction-105">Webflow Daily Interaction #105</a> ·
+          <a href="https://speckyboy.com/css-content-cards.md">Speckyboy CSS content cards</a>: corner timer on hover, content layered over the photo.
+        </li>
+      </ul>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      // ---------- data (live recipes, tidied; newest first like getRecipes) ----------
+      const RECIPES = [
+        { slug: "kipsate", title: "Kipsaté", desc: "Lekker kip op de barbecue.", prep: 15, cook: 5, servings: null, diff: "easy", art: "sate", mixed: true },
+        { slug: "potato-potage", title: "Potato potage", desc: "This is yummy.", prep: 15, cook: 30, servings: 4, diff: "hard", art: "potage", mixed: false },
+        { slug: "grandmas-stamppot", title: "Grandma's Stamppot", desc: "Mashed potatoes with kale and smoked sausage.", prep: 15, cook: 30, servings: 4, diff: "easy", art: "stamppot", mixed: true },
+        { slug: "appelmoes", title: "Appelmoes", desc: "Slow-cooked apple sauce with cinnamon and a strip of lemon peel.", prep: 10, cook: 25, servings: 6, diff: "easy", art: "appel", mixed: false },
+        {
+          slug: "hutspot-met-klapstuk",
+          title: "Hutspot met Klapstuk",
+          desc: "Carrot, onion and potato mash with slow-braised beef.",
+          prep: 20,
+          cook: 150,
+          servings: 4,
+          diff: "medium",
+          art: "hutspot",
+          mixed: true,
+        },
+        {
+          slug: "erwtensoep",
+          title: "Erwtensoep",
+          desc: "Split pea soup thick enough to stand a spoon in. Better on the second day.",
+          prep: 30,
+          cook: 180,
+          servings: 8,
+          diff: "hard",
+          art: "erwten",
+          mixed: true,
+        },
+      ];
+
+      const state = { theme: "dark", covers: "mixed", vp: "desktop" };
+
+      // ---------- helpers ----------
+      const fmt = (m) => (m == null ? null : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) + " min" : ""}`);
+      const total = (r) => fmt((r.prep ?? 0) + (r.cook ?? 0) || null);
+      const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+      const hasCover = (r) => (state.covers === "all" ? true : state.covers === "none" ? false : r.mixed);
+
+      // Ported verbatim from components/shared/RecipeCard.tsx — so the fallback tiles here are the real ones.
+      function tileColor(slug) {
+        let hash = 0x811c9dc5;
+        for (const ch of slug) {
+          hash ^= ch.charCodeAt(0);
+          hash = Math.imul(hash, 0x01000193) >>> 0;
+        }
+        const hue = hash % 360;
+        const l = 0.48 + ((hash >>> 9) % 4) * 0.06;
+        const c = 0.05 + ((hash >>> 17) % 4) * 0.04;
+        return `oklch(${l.toFixed(2)} ${c.toFixed(2)} ${hue})`;
+      }
+
+      const I = {
+        clock: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+        users: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="8" r="3.5"/><path d="M21 20v-1a4 4 0 0 0-3-3.87M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/></svg>`,
+        arrow: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+      };
+      const bars = (d) => {
+        const n = { easy: 1, medium: 2, hard: 3 }[d];
+        return `<svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="9" width="3.6" height="6" rx="1" opacity="${n >= 1 ? 1 : 0.3}"/><rect x="6.2" y="5" width="3.6" height="10" rx="1" opacity="${n >= 2 ? 1 : 0.3}"/><rect x="11.4" y="1" width="3.6" height="14" rx="1" opacity="${n >= 3 ? 1 : 0.3}"/></svg>`;
+      };
+      const diff = (d) => (d ? `<span class="diff ${d}">${bars(d)}${cap(d)}</span>` : "");
+      const link = (r, inner) => `<a class="go" href="/recipes/${r.slug}">${inner ?? r.title}</a>`;
+      const stat = (label, val) => `<div class="stat"><b>${val ?? "—"}</b><small>${label}</small></div>`;
+
+      // ---------- illustrated "photos" ----------
+      function R(seed) {
+        let s = seed >>> 0;
+        return () => {
+          s = (s + 0x6d2b79f5) | 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rnd = (r, a, b) => a + (b - a) * r();
+      const f = (n) => n.toFixed(1);
+      function inDisk(r, cx, cy, rad) {
+        const a = r() * Math.PI * 2,
+          d = Math.sqrt(r()) * rad;
+        return [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
+      }
+      const bg = (c) => `<rect width="400" height="400" fill="${c}"/><rect width="400" height="400" fill="url(#sheen)"/>`;
+      function grain(r, n, color, op) {
+        let s = "";
+        for (let i = 0; i < n; i++) {
+          const y = rnd(r, -10, 410);
+          s += `<path d="M-10 ${f(y)} Q200 ${f(y + rnd(r, -16, 16))} 410 ${f(y + rnd(r, -10, 10))}" stroke="${color}" stroke-opacity="${rnd(r, op * 0.3, op).toFixed(2)}" stroke-width="${f(rnd(r, 0.6, 2.6))}" fill="none"/>`;
+        }
+        return s;
+      }
+      const drop = (cx, cy, rad) => `<circle cx="${cx + 8}" cy="${cy + 16}" r="${rad}" fill="#000" opacity=".42" filter="url(#blur8)"/>`;
+      const bowl = (cx, cy, rad, fill) =>
+        drop(cx, cy, rad) +
+        `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="url(#ceramic)"/><circle cx="${cx}" cy="${cy}" r="${rad * 0.86}" fill="#000" opacity=".14"/><circle cx="${cx}" cy="${cy + 2}" r="${rad * 0.84}" fill="url(#${fill})"/>`;
+      const plate = (cx, cy, rad) =>
+        drop(cx, cy, rad) +
+        `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="url(#plateG)"/><circle cx="${cx}" cy="${cy}" r="${rad * 0.75}" fill="none" stroke="#000" stroke-opacity=".07" stroke-width="3"/>`;
+      const vign = `<rect width="400" height="400" fill="url(#vign)"/>`;
+
+      const ART = {
+        erwten() {
+          const r = R(11);
+          let s = bg("#2b353a") + grain(r, 34, "#9fb3bd", 0.14) + bowl(195, 195, 160, "pea");
+          for (let i = 0; i < 110; i++) {
+            const [x, y] = inDisk(r, 195, 197, 126);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 1.5, 5.5))}" fill="${r() < 0.5 ? "#d2da78" : "#55621a"}" opacity="${rnd(r, 0.15, 0.4).toFixed(2)}"/>`;
+          }
+          for (const [x, y] of [
+            [150, 148],
+            [232, 138],
+            [258, 214],
+            [172, 236],
+            [215, 272],
+            [128, 206],
+            [205, 192],
+          ]) {
+            let g = `<ellipse cx="3" cy="5" rx="23" ry="21" fill="#000" opacity=".28" filter="url(#blur3)"/><ellipse rx="23" ry="21" fill="url(#sausage)"/><ellipse rx="17" ry="15.5" fill="#b9553a"/>`;
+            for (let k = 0; k < 6; k++) {
+              const [dx, dy] = inDisk(r, 0, 0, 12);
+              g += `<circle cx="${f(dx)}" cy="${f(dy)}" r="${f(rnd(r, 1, 2))}" fill="#efb6a0"/>`;
+            }
+            s += `<g transform="translate(${x} ${y}) rotate(${f(rnd(r, 0, 360))})">${g}</g>`;
+          }
+          for (let i = 0; i < 7; i++) {
+            const [x, y] = inDisk(r, 195, 195, 110);
+            let g = "";
+            for (let k = 0; k < 3; k++) g += `<ellipse cx="${k * 6 - 6}" cy="${k % 2 ? 4 : -2}" rx="7" ry="4" fill="${k % 2 ? "#4b7a29" : "#6c9e3b"}" transform="rotate(${k * 40 - 40})"/>`;
+            s += `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rnd(r, 0, 360))})">${g}</g>`;
+          }
+          s += `<ellipse cx="282" cy="284" rx="34" ry="22" transform="rotate(45 282 284)" fill="#c6cbd0" opacity=".9"/><ellipse cx="280" cy="282" rx="26" ry="15" transform="rotate(45 280 282)" fill="#86952f" opacity=".9"/>`;
+          s += `<path d="M304 306 L420 422" stroke="#8f959b" stroke-width="15" stroke-linecap="round"/><path d="M304 304 L420 420" stroke="#eef1f4" stroke-width="5" stroke-linecap="round" opacity=".75"/>`;
+          return s + vign;
+        },
+        hutspot() {
+          const r = R(23);
+          let s = bg("#7a4e2c") + grain(r, 50, "#2a1206", 0.38) + plate(200, 205, 172);
+          s += `<ellipse cx="258" cy="246" rx="86" ry="64" fill="url(#gravy)"/><ellipse cx="240" cy="222" rx="34" ry="9" fill="#fff" opacity=".14"/>`;
+          s += `<circle cx="180" cy="196" r="106" fill="#000" opacity=".25" filter="url(#blur8)"/><circle cx="172" cy="184" r="106" fill="url(#mash)"/>`;
+          for (let i = 0; i < 16; i++) {
+            const [x, y] = inDisk(r, 172, 184, 80);
+            const a = rnd(r, 0, Math.PI);
+            s += `<path d="M${f(x)} ${f(y)} q${f(Math.cos(a) * 22)} ${f(Math.sin(a) * 22 - 10)} ${f(Math.cos(a) * 40)} ${f(Math.sin(a) * 40)}" stroke="#b3601a" stroke-opacity=".45" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+            s += `<path d="M${f(x)} ${f(y - 4)} q${f(Math.cos(a) * 20)} ${f(Math.sin(a) * 20 - 10)} ${f(Math.cos(a) * 36)} ${f(Math.sin(a) * 36 - 3)}" stroke="#ffe2ad" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+          }
+          for (let i = 0; i < 40; i++) {
+            const [x, y] = inDisk(r, 172, 184, 98);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 1.5, 4))}" fill="#e7650d" opacity=".55"/>`;
+          }
+          for (const [x, y] of [
+            [230, 236],
+            [270, 222],
+            [292, 262],
+            [250, 280],
+            [214, 270],
+          ]) {
+            s += `<g transform="translate(${x} ${y}) rotate(${f(rnd(r, -40, 40))})"><rect x="-17" y="-10" width="38" height="30" rx="9" fill="#000" opacity=".3" filter="url(#blur3)"/><rect x="-19" y="-15" width="38" height="30" rx="9" fill="#5a2913"/><rect x="-13" y="-11" width="24" height="8" rx="4" fill="#8a4524" opacity=".85"/><path d="M-14 2 h26 M-12 8 h20" stroke="#3a1608" stroke-width="2"/></g>`;
+          }
+          for (let i = 0; i < 12; i++) {
+            const [x, y] = inDisk(r, 150, 160, 50);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 2.5, 4.5))}" fill="${r() < 0.5 ? "#3f7a2a" : "#62a03c"}"/>`;
+          }
+          return s + vign;
+        },
+        appel() {
+          const r = R(37);
+          let s = bg("#d6cab6");
+          for (let i = 0; i < 400; i += 5) s += `<path d="M${i} 0 V400" stroke="#fff" stroke-opacity=".09"/><path d="M0 ${i} H400" stroke="#7c6a4e" stroke-opacity=".08"/>`;
+          s += `<circle cx="60" cy="355" r="52" fill="#000" opacity=".3" filter="url(#blur8)"/><circle cx="52" cy="345" r="50" fill="url(#redapple)"/><ellipse cx="38" cy="328" rx="14" ry="8" fill="#fff" opacity=".3"/>`;
+          s += bowl(178, 180, 142, "apple");
+          for (let i = 0; i < 160; i++) {
+            const [x, y] = inDisk(r, 178, 182, 112);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 0.8, 2.8))}" fill="#c48a39" opacity="${rnd(r, 0.15, 0.38).toFixed(2)}"/>`;
+          }
+          for (let i = 0; i < 90; i++) {
+            const [x, y] = inDisk(r, 185, 165, 55);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 0.6, 1.9))}" fill="#7a3e18" opacity="${rnd(r, 0.5, 0.9).toFixed(2)}"/>`;
+          }
+          s += `<g transform="translate(200 150) rotate(-28)"><rect x="-72" y="-6" width="144" height="22" rx="11" fill="#000" opacity=".25" filter="url(#blur3)"/><rect x="-72" y="-11" width="144" height="22" rx="11" fill="#7d3f1c"/><rect x="-70" y="-9" width="140" height="7" rx="3.5" fill="#a65e2e" opacity=".75"/><ellipse cx="72" cy="0" rx="5" ry="11" fill="#5c2c12"/><path d="M70 -6 q-6 6 0 12" stroke="#b06a36" fill="none" stroke-width="1.5"/></g>`;
+          s += `<path d="M110 232 q32 -26 72 -8 q26 12 48 -6" stroke="#e5b72a" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M112 230 q32 -26 72 -8 q26 12 46 -6" stroke="#fbe58e" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+          s += `<circle cx="345" cy="345" r="64" fill="#000" opacity=".3" filter="url(#blur8)"/><circle cx="337" cy="337" r="63" fill="#b5281f"/><circle cx="337" cy="337" r="56" fill="#f6e7bf"/><circle cx="337" cy="337" r="44" fill="none" stroke="#e8d29c" stroke-width="2"/><ellipse cx="337" cy="337" rx="13" ry="20" fill="#ecd7a1" stroke="#d6bb80"/><ellipse cx="333" cy="332" rx="3" ry="6" fill="#4a2a12"/><ellipse cx="341" cy="342" rx="3" ry="6" fill="#4a2a12"/>`;
+          return s + `<rect width="400" height="400" fill="url(#vign)" opacity=".6"/>`;
+        },
+        sate() {
+          const r = R(53);
+          let s = bg("#3a2a1f") + grain(r, 44, "#000", 0.45);
+          s += `<ellipse cx="208" cy="222" rx="186" ry="142" transform="rotate(-12 208 222)" fill="#000" opacity=".42" filter="url(#blur8)"/><ellipse cx="200" cy="206" rx="186" ry="142" transform="rotate(-12 200 206)" fill="url(#plateG)"/>`;
+          const d = [Math.cos(-0.5), Math.sin(-0.5)],
+            n = [-d[1], d[0]];
+          for (const off of [-58, 0, 58]) {
+            const c = [200 + n[0] * off, 206 + n[1] * off];
+            s += `<path d="M${f(c[0] - d[0] * 175)} ${f(c[1] - d[1] * 175)} L${f(c[0] + d[0] * 160)} ${f(c[1] + d[1] * 160)}" stroke="#d6b47e" stroke-width="5" stroke-linecap="round"/>`;
+            for (let j = -2; j <= 2; j++) {
+              const p = [c[0] + d[0] * j * 44, c[1] + d[1] * j * 44];
+              s += `<g transform="translate(${f(p[0])} ${f(p[1])}) rotate(${f((-0.5 * 180) / Math.PI + rnd(r, -10, 10))})"><rect x="-17" y="-11" width="38" height="30" rx="10" fill="#000" opacity=".3" filter="url(#blur3)"/><rect x="-19" y="-15" width="38" height="30" rx="10" fill="url(#chick)"/><path d="M-9 -10 l6 20 M4 -12 l6 22" stroke="#3a1a08" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g>`;
+            }
+            let path = "";
+            for (let t = -110; t <= 110; t += 10) {
+              const w = Math.sin(t / 9) * 6;
+              const x = c[0] + d[0] * t + n[0] * w,
+                y = c[1] + d[1] * t + n[1] * w;
+              path += (t === -110 ? "M" : "L") + f(x) + " " + f(y) + " ";
+            }
+            s += `<path d="${path}" stroke="#7b4a1e" stroke-width="13" stroke-opacity=".93" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${path}" stroke="#c08848" stroke-width="3" stroke-opacity=".6" fill="none" transform="translate(-2 -3)"/>`;
+          }
+          for (let i = 0; i < 40; i++) {
+            const [x, y] = inDisk(r, 200, 206, 120);
+            s += `<rect x="${f(x)}" y="${f(y)}" width="${f(rnd(r, 3, 7))}" height="2.5" rx="1" transform="rotate(${f(rnd(r, 0, 180))} ${f(x)} ${f(y)})" fill="#c98f3e"/>`;
+          }
+          s += bowl(340, 335, 54, "satay");
+          for (const [x, y] of [
+            [76, 118],
+            [104, 90],
+            [62, 160],
+          ])
+            s += `<circle cx="${x}" cy="${y}" r="19" fill="#4b7a2b"/><circle cx="${x}" cy="${y}" r="15.5" fill="#dcebb8"/><circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#b7d08a" stroke-width="2" stroke-dasharray="2 3"/>`;
+          return s + vign;
+        },
+        potage() {
+          const r = R(71);
+          let s = bg("#233042") + grain(r, 26, "#9ab", 0.1);
+          s += `<path d="M0 0 H170 L0 130 Z" fill="#dcd0b8"/>`;
+          for (let i = 0; i < 6; i++) s += `<path d="M${20 + i * 24} 0 L0 ${18 + i * 19}" stroke="#b5483a" stroke-width="3" opacity=".7"/>`;
+          s += bowl(205, 205, 158, "potage");
+          for (let i = 0; i < 130; i++) {
+            const [x, y] = inDisk(r, 205, 207, 124);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 1, 3))}" fill="#c09a5c" opacity="${rnd(r, 0.12, 0.3).toFixed(2)}"/>`;
+          }
+          let sp = "";
+          for (let t = 0; t < Math.PI * 4.2; t += 0.15) {
+            const rad = 6 + t * 7.2;
+            sp += (t === 0 ? "M" : "L") + f(208 + Math.cos(t) * rad) + " " + f(200 + Math.sin(t) * rad) + " ";
+          }
+          s += `<path d="${sp}" stroke="#c7ad78" stroke-width="7" fill="none" stroke-linecap="round" opacity=".5" transform="translate(2 3)"/><path d="${sp}" stroke="#fffdf5" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>`;
+          for (let i = 0; i < 34; i++) {
+            const [x, y] = inDisk(r, 205, 205, 112);
+            const a = rnd(r, 0, Math.PI),
+              l = rnd(r, 6, 10);
+            s += `<path d="M${f(x - Math.cos(a) * l)} ${f(y - Math.sin(a) * l)} L${f(x + Math.cos(a) * l)} ${f(y + Math.sin(a) * l)}" stroke="${r() < 0.5 ? "#3b8a2a" : "#5fae42"}" stroke-width="3.6" stroke-linecap="round"/>`;
+          }
+          for (const [x, y] of [
+            [150, 160],
+            [262, 178],
+            [236, 262],
+            [160, 250],
+            [282, 236],
+            [190, 130],
+            [130, 214],
+          ])
+            s += `<rect x="${x - 8}" y="${y - 8}" width="16" height="16" rx="3.5" transform="rotate(${f(rnd(r, 0, 90))} ${x} ${y})" fill="#d89c46" stroke="#a6651f" stroke-width="1.5"/>`;
+          for (let i = 0; i < 50; i++) {
+            const [x, y] = inDisk(r, 205, 205, 118);
+            s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rnd(r, 0.7, 1.6))}" fill="#2a2622"/>`;
+          }
+          return s + vign;
+        },
+        stamppot() {
+          const r = R(97);
+          let s = bg("#6c4427") + grain(r, 50, "#1f0d04", 0.4) + plate(200, 205, 172);
+          s += `<circle cx="198" cy="216" r="118" fill="#000" opacity=".25" filter="url(#blur8)"/>`;
+          for (let i = 0; i < 26; i++) {
+            const a = (i / 26) * Math.PI * 2;
+            s += `<circle cx="${f(190 + Math.cos(a) * 108)}" cy="${f(205 + Math.sin(a) * 108)}" r="${f(rnd(r, 14, 21))}" fill="#e2d7b5"/>`;
+          }
+          s += `<circle cx="190" cy="205" r="112" fill="url(#kale)"/>`;
+          const greens = ["#2f5a22", "#3f6e2a", "#4d7f31", "#24481a"];
+          for (let i = 0; i < 300; i++) {
+            const [x, y] = inDisk(r, 190, 205, 122);
+            s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rnd(r, 1.2, 3.6))}" ry="${f(rnd(r, 0.8, 2))}" transform="rotate(${f(rnd(r, 0, 180))} ${f(x)} ${f(y)})" fill="${greens[Math.floor(r() * 4)]}" opacity="${rnd(r, 0.7, 1).toFixed(2)}"/>`;
+          }
+          s += `<ellipse cx="178" cy="196" rx="44" ry="35" fill="#c9b78a" opacity=".6"/><ellipse cx="178" cy="196" rx="40" ry="31" fill="url(#gravy)"/><ellipse cx="166" cy="186" rx="14" ry="5" fill="#fff" opacity=".2"/>`;
+          const arc = "M 262 96 A 150 150 0 0 1 334 282";
+          s += `<path d="${arc}" stroke="#000" stroke-opacity=".35" stroke-width="40" stroke-linecap="round" fill="none" filter="url(#blur3)" transform="translate(5 9)"/><path d="${arc}" stroke="#8c331e" stroke-width="38" stroke-linecap="round" fill="none"/><path d="${arc}" stroke="#b5513a" stroke-width="22" stroke-linecap="round" fill="none" opacity=".75"/><path d="M 268 104 A 140 140 0 0 1 326 268" stroke="#f3b9a2" stroke-width="5" stroke-linecap="round" fill="none" opacity=".5"/>`;
+          s += `<ellipse cx="96" cy="312" rx="20" ry="15" fill="#d6a01a"/><ellipse cx="91" cy="307" rx="7" ry="4" fill="#fff" opacity=".35"/>`;
+          return s + vign;
+        },
+      };
+      const artCache = {};
+      const art = (k) => (artCache[k] ??= `<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[k]()}</svg>`);
+
+      // The photo when the recipe has one; otherwise the slug-tinted tile — alt="" / aria-hidden in both
+      // cases, because the title right beside it is the accessible name.
+      const pic = (r) =>
+        hasCover(r) ? `<div class="pic photo">${art(r.art)}</div>` : `<div class="pic tile" aria-hidden="true" style="background:${tileColor(r.slug)}">${r.title.trim().charAt(0).toUpperCase()}</div>`;
+
+      // ---------- card renderers ----------
+      const CARD = {
+        o0: (r) => `<article class="card"><div class="media">${pic(r)}</div><div class="content"><h4>${r.title}</h4>${r.desc ? `<p>${r.desc}</p>` : ""}</div></article>`,
+
+        oA: (r) => {
+          const t = total(r);
+          return `<article class="card"><div class="media">${pic(r)}${t ? `<span class="time-chip">${I.clock}${t}</span>` : ""}</div><div class="content"><h4>${link(r)}</h4>${r.desc ? `<p class="clamp2">${r.desc}</p>` : ""}<div class="meta">${r.servings ? `<span class="i">${I.users}${r.servings} servings</span>` : ""}${diff(r.diff)}</div></div></article>`;
+        },
+
+        oB: (r) => {
+          const t = total(r);
+          return `<article class="card"><div class="media">${pic(r)}</div><div class="scrim"></div><div class="top">${r.diff ? `<span class="glass"><i class="dot ${r.diff}"></i>${cap(r.diff)}</span>` : "<span></span>"}${t ? `<span class="glass">${I.clock}${t}</span>` : ""}</div><div class="bottom"><h4>${link(r)}</h4><div class="sub">${r.servings ? `<span class="i">${I.users}${r.servings} servings</span>` : ""}</div><div class="reveal"><div>${r.desc ? `<p class="clamp2">${r.desc}</p>` : ""}<span class="cta">View recipe ${I.arrow}</span></div></div></div></article>`;
+        },
+
+        oC: (r, i) => {
+          const t = total(r);
+          const eyebrow = [r.diff ? cap(r.diff) : null, t].filter(Boolean).join('<i class="sep"></i>');
+          return `<article class="card${i === 0 ? " feat" : ""}"><div class="media">${pic(r)}${i === 0 ? '<span class="badge-new">Newest</span>' : ""}</div><div><div class="eyebrow">${eyebrow}</div><h4>${link(r, `<span>${r.title}</span>`)}</h4>${r.desc ? `<p>${r.desc}</p>` : ""}${r.servings ? `<div class="serves"><span class="i">${I.users}Serves ${r.servings}</span></div>` : ""}</div></article>`;
+        },
+
+        oD: (r) => {
+          const t = total(r);
+          return `<article class="card"><span class="tape"></span><div class="media">${pic(r)}</div><div class="lined"><h4>${link(r)}</h4>${r.desc ? `<p class="clamp2">${r.desc}</p>` : ""}</div><div class="foot">${t ? `<span class="i">${I.clock}${t}</span>` : ""}${r.servings ? `<span class="i">${I.users}${r.servings}</span>` : ""}${diff(r.diff)}</div></article>`;
+        },
+
+        oE: (r) =>
+          `<article class="card"><div class="media">${pic(r)}</div><div class="content">${diff(r.diff)}<h4>${link(r)}</h4>${r.desc ? `<p class="clamp2">${r.desc}</p>` : ""}<div class="stats">${stat("Prep", fmt(r.prep))}${stat("Cook", fmt(r.cook))}${stat("Serves", r.servings)}</div><span class="view">View recipe ${I.arrow}</span></div></article>`,
+
+        oF: (r) =>
+          `<article class="card"><span class="go-btn" aria-hidden="true">${I.arrow}</span><div class="plate">${pic(r)}</div><div class="dwrap">${diff(r.diff)}</div><h4>${link(r)}</h4>${r.desc ? `<p class="clamp2">${r.desc}</p>` : ""}<div class="stats">${stat("Total", total(r))}${stat("Prep", fmt(r.prep))}${stat("Serves", r.servings)}</div></article>`,
+      };
+
+      // ---------- option copy ----------
+      const OPTS = [
+        {
+          id: "o0",
+          letter: "0",
+          base: true,
+          name: "Today (for reference)",
+          pitch: "The current RecipeCard: square media, title, description. It has no link, no hover state, and none of the four metadata fields the query already fetches.",
+          grid: "g3",
+          notes: null,
+        },
+        {
+          id: "oA",
+          letter: "A",
+          name: "Classic, polished",
+          pitch: "Today's card, finished. Same box, same square. Adds a frosted time chip on the photo, a meta row with servings and difficulty, and a lift + zoom + orange title on hover.",
+          grid: "g3",
+          notes: {
+            src: ["Swiper's recipes template: name, time and servings on the card so readers can decide without opening.", "WebKit gridlanes demo: fixed square crop in an auto-fill grid."],
+            pro: ["Smallest step from what exists. The same shadcn <code>Card</code> gets four extra props.", "Works the same with or without a cover. The tile doesn't feel like a gap."],
+            con: ["The least distinctive option. It reads as a well-made template.", "Orange title-on-hover is low contrast on the light theme. An underline would be safer there."],
+            build: ["<code>RecipeCard.tsx</code> + <code>page.tsx</code> pass-through. Low effort."],
+          },
+        },
+        {
+          id: "oB",
+          letter: "B",
+          name: "Immersive photo",
+          pitch: "The photo is the card. Title in white over a dark gradient, frosted chips on top. On hover the photo zooms and darkens, and the description and a 'View recipe' cue slide up.",
+          grid: "g3",
+          notes: {
+            src: ["WordPress hover-reveal: zoom + darken, excerpt expands on hover and focus-within.", "Speckyboy content cards: text layered above the photo."],
+            pro: [
+              "The most appetising option when the photos are good. Nothing competes with the food.",
+              "Coverless recipes turn into coloured posters with a giant letter, which looks deliberate rather than broken.",
+            ],
+            con: [
+              "Everything depends on photo quality, and with 1 of 7 covers today the grid will be mostly posters for a while (try Covers → None).",
+              "White text needs the scrim on every image. A pale dish under it still loses some contrast.",
+              "Touch has no hover, so the description must show by default there (done in Mobile).",
+            ],
+            build: ["Medium. Overlay layout, scrim and <code>@media (hover:none)</code> fallback."],
+          },
+        },
+        {
+          id: "oC",
+          letter: "C",
+          name: "Editorial magazine",
+          pitch: "No boxes. Rounded photo, orange eyebrow line, big serif title with an underline that draws in on hover. The newest recipe is featured at double size.",
+          grid: "g3",
+          notes: {
+            src: ["2026 food-blog roundups: lead with a featured recipe or a tightly edited grid.", "MacMyths/Colorlib: restrained palette, generous margins, consistent type hierarchy."],
+            pro: [
+              "Feels like a cookbook, not an app. The most 'designed' option without being cute.",
+              "'Newest' needs no new data. <code>getRecipes()</code> already orders by <code>created_at desc</code>.",
+            ],
+            con: [
+              "The 2 × 2 feature only tiles neatly at certain counts, and it gets awkward once search/filter lands (the page has a TODO for it).",
+              "The serif is the system <code>--font-serif</code> (Georgia), so it looks different on each OS unless a webfont is loaded via <code>next/font</code>.",
+            ],
+            build: ["Medium. A <code>featured</code> prop and the grid span rules."],
+          },
+        },
+        {
+          id: "oD",
+          letter: "D",
+          name: "Recipe box",
+          pitch: "Grandma's index cards: paper, washi tape, ruled lines, a handwritten title. Each card sits slightly crooked and straightens and lifts when you point at it.",
+          grid: "g3",
+          notes: {
+            src: ["Dribbble recipe-app and food-site collections: polaroid and index-card treatments.", "Tubik: brand personality matters as much as density for a food product."],
+            pro: ["Suits a personal family-recipe site with Dutch home cooking. The most memorable option.", "Works well with no covers. The tile reads like a coloured index card."],
+            con: [
+              "Easiest to tip into kitsch. The tape and handwriting are doing a lot.",
+              "The handwriting is Segoe Print (Windows only). It needs a real webfont everywhere else.",
+              "Tilts can look messy at 30+ recipes. They could be limited to hover only.",
+            ],
+            build: ["Medium, plus a font decision."],
+          },
+        },
+        {
+          id: "oE",
+          letter: "E",
+          name: "Horizontal list",
+          pitch: "Photo left, facts right: difficulty, title, description, then prep / cook / serves broken out. An orange edge bar grows on hover (the same marker as the admin sidebar).",
+          grid: "g2",
+          notes: {
+            src: ["Tubik's list-view experiment: more info per card, but the photo 'looks too small'.", "TechBloat: expose prep, cook and servings as structured fields."],
+            pro: ["The most information, and the easiest to scan and compare once the library grows.", "Echoes the admin's orange active bar, so the site feels like one system."],
+            con: ["The least appetising option. The photo is the smallest here.", "On phones the description is dropped to fit (see Mobile)."],
+            build: ["Low. Mostly layout."],
+          },
+        },
+        {
+          id: "oF",
+          letter: "F",
+          name: "Plate pop-out",
+          pitch: "The dish sits on a round plate that breaks out of the top of the card. On hover the plate lifts and spins a little, and the corner arrow turns orange and tips up.",
+          grid: "g3",
+          notes: {
+            src: ["Dribbble food-app collections: circular dishes overlapping their card.", "Webflow interaction #105: a corner cue that animates on hover."],
+            pro: ["The most food-app feel and playful motion. Centred stats are easy to read.", "Top-down shots, which is what plated food usually is, look great in a circle."],
+            con: [
+              "<strong>Crops your square to a circle</strong>, which breaks decision 13 ('the card crops nothing'). The corners of every crop are lost.",
+              "The overhang needs a big row gap, so fewer recipes fit above the fold.",
+            ],
+            build: ["Medium. The overhang maths and spacing."],
+          },
+        },
+      ];
+
+      const CMP = [
+        ["A · Classic", 2, 3, [3, "tile sits naturally"], 3, true, "Low", 1],
+        ["B · Immersive", 3, 2, [2, "becomes a poster wall"], [2, "needs hover fallback"], true, "Medium", 2],
+        ["C · Editorial", 3, 2, [2, "big feature tile is loud"], 3, true, "Medium", 3],
+        ["D · Recipe box", 2, 2, [3, "reads as index cards"], 3, true, "Medium + font", 3],
+        ["E · Horizontal", 1, 3, [3, "small tile, barely noticed"], [2, "drops description"], true, "Low", 1],
+        ["F · Plate", 2, 3, [2, "coloured discs"], 3, false, "Medium", 3],
+      ];
+      const dots = (v) => {
+        const [n, note] = Array.isArray(v) ? v : [v, ""];
+        return `<span class="dots">${[1, 2, 3].map((k) => `<i class="${k <= n ? "on" : ""}"></i>`).join("")}</span>${note ? `<small>${note}</small>` : ""}`;
+      };
+      document.getElementById("cmp-body").innerHTML = CMP.map(
+        ([name, photo, info, none, touch, sq, eff, pers]) =>
+          `<tr><td>${name}</td><td>${dots(photo)}</td><td>${dots(info)}</td><td>${dots(none)}</td><td>${dots(touch)}</td><td>${sq ? '<span class="yes">Yes</span>' : '<span class="no">No, circle</span>'}</td><td>${eff}</td><td>${dots(pers)}</td></tr>`
+      ).join("");
+
+      // ---------- render ----------
+      const notesHtml = (n) => {
+        if (!n) return "";
+        const block = (cls, title, items) => `<div class="note ${cls}"><h5>${title}</h5><ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul></div>`;
+        return `<div class="notes">${block("src", "Inspired by", n.src)}${block("pro", "Why it works", n.pro)}${block("con", "Watch out", n.con)}${block("build", "Build", n.build)}</div>`;
+      };
+
+      function render() {
+        document.getElementById("options").innerHTML = OPTS.map(
+          (o) => `<section class="opt" id="${o.id}">
+            <div class="opt-head"><div class="letter${o.base ? " base" : ""}">${o.letter}</div><h2>${o.name}</h2><p class="pitch">${o.pitch}</p></div>
+            ${notesHtml(o.notes)}
+            <div class="surface ${o.id}" data-theme="${state.theme}"><div class="band"><h3>Recipes</h3></div><div class="sbody"><div class="grid ${o.grid}">${RECIPES.map((r, i) => CARD[o.id](r, i)).join("")}</div></div></div>
+          </section>`
+        ).join("");
+      }
+
+      document.querySelectorAll(".seg").forEach((seg) =>
+        seg.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          const key = seg.dataset.ctl;
+          state[key] = b.dataset.v;
+          seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          document.body.classList.toggle("mobile", state.vp === "mobile");
+          render();
+        })
+      );
+
+      const toast = document.getElementById("toast");
+      let tt;
+      function say(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(tt);
+        tt = setTimeout(() => toast.classList.remove("show"), 1800);
+      }
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest("a.go");
+        if (a) {
+          e.preventDefault();
+          say(`→ would open ${a.getAttribute("href")}`);
+          return;
+        }
+        if (e.target.closest(".o0 .card")) say("Nothing happens: today's card has no link");
+      });
+
+      render();
+    </script>
+  </body>
+</html>
