@@ -20,7 +20,8 @@
   no page errors. typecheck, lint, format clean.
 - **Not updated:** `assets/card-size-explorer.html` still draws the header and the old rules. It
   was the tool for picking the size, which is done; it stays as that record.
-- **Next:** owner's look, then commit.
+- **Done:** committed as ecda5d7 and merged to `develop` and `main` on 2026-12-18 for
+  production.
 
 ## 2026-12-17 — size picked, blur fixed (uncommitted)
 
