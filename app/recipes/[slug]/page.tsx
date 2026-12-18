@@ -6,6 +6,7 @@ import { getRecipeBySlug } from "@/lib/recipes/queries";
 
 // import components
 import RecipeArticle, { toRecipeView, RECIPE_BAND_TINT } from "@/components/shared/RecipeArticle";
+import RecipeViewBeacon from "./_components/RecipeViewBeacon";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // import types
@@ -45,7 +46,15 @@ async function RecipeContent({ params }: Props) {
 
   if (!recipe) notFound();
 
-  return <RecipeArticle recipe={toRecipeView(recipe)} />;
+  // The view beacon lives here and not in RecipeArticle, which the admin preview and the wizard also
+  // render — an owner checking a draft must never count as a visit. It is also inside the Suspense
+  // boundary for free, and only after the 404 check, so a missing slug counts nothing.
+  return (
+    <>
+      <RecipeArticle recipe={toRecipeView(recipe)} />
+      <RecipeViewBeacon recipeId={recipe.id} />
+    </>
+  );
 }
 
 /**

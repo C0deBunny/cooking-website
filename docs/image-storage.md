@@ -168,6 +168,15 @@ affects **zero rows**. So without the grant the ✕ removes neither the row nor 
 `.remove()` still returns `{ data: [], error: null }` — and since a storage failure is deliberately
 silent, nothing would ever say so. The orphan sweep's `.list()` needs the same grant.
 
+> ⚠ **This regressed in production, exactly as described.** On 2026-12-15 the live
+> `storage.objects` carried only three of the four policies — this one was missing, though
+> `20260808140816_recipe_images_storage.sql` was recorded as applied. Every remove since had been
+> silently doing nothing. `20261215214044_tighten_grants_restore_storage_select.sql` restores it
+> under the same name. The lesson: _applied_ in `schema_migrations` does not mean _present_. The
+> check that would have caught it is `npm run db:diff:storage`; the quickest one is
+> `select policyname from pg_policies where schemaname = 'storage'`, which should list four.
+> [known issue 9](known-issues.md).
+
 **How to check it end to end:** signed in on `/admin`, upload a small webp through the wizard, then
 delete the recipe and confirm the object is gone from the bucket. A remove that reports success while
 the file survives is this policy having regressed.
