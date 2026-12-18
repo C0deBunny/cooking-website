@@ -8,7 +8,7 @@ Rules and traps live here. The reasoning behind them lives in `docs/`, linked pe
 ## Commands
 
 `npm run` scripts: `dev` · `build` · `lint` · `typecheck` · `format` · `format:check` · `db:pull` ·
-`db:push` · `db:diff` · `db:diff:storage` · `db:types`.
+`db:push` · `db:diff` · `db:diff:storage` · `db:types` · `seed`.
 
 - **Run `lint` + `typecheck` before declaring work done.** All four checks pass on a clean tree; keep
   it that way.
@@ -35,6 +35,12 @@ Rules and traps live here. The reasoning behind them lives in `docs/`, linked pe
 - `npx supabase db query --remote --read-only "select …"` remains the way to inspect _rows_ — see
   [docs/database-workflow.md](docs/database-workflow.md). **Keep `--read-only`**: since CLI v3 a
   hosted query without it needs confirmation, and an agent run refuses it outright.
+- **`seed` deletes every recipe in production** and inserts the test recipes in
+  `scripts/seed-data.json`, photos included. It exists only while the site has no real content —
+  never run it once it does. `npm run seed -- --dry-run` writes nothing. **Its `validate()` and
+  `toPayload()` restate `lib/recipes/schema.ts` and the wizard's payload by hand** — change either
+  and change the script. Why it is a script, its failure ordering and its traps (cache lag,
+  Wikimedia rate limits, photo licensing): [docs/database-workflow.md](docs/database-workflow.md).
 
 ## Environment
 

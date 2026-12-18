@@ -70,6 +70,13 @@ so the upload carries the signed-in JWT and meets the `authenticated` policies.
 Direct upload also sidesteps Vercel's 4.5MB cap on a server action's request body, which a single
 phone photo clears.
 
+**The browser is not the only uploader.** `scripts/seed.mjs` (`npm run seed`) uploads test-recipe
+photos from Node, through the same crop, size, quality and path convention. It does use a plain
+`createClient` — which the note above warns about — and it works because there is no browser
+session to miss: the script calls `signInWithPassword` on that same in-memory client, so every
+request carries the owner's JWT. See
+[database-workflow.md](database-workflow.md#replacing-the-test-data--npm-run-seed).
+
 **4. Path convention.** Flat: `recipes/<uuid>.webp`. No per-recipe folder — there is no `recipe_id`
 while the wizard is running, since a recipe is not saved until Review. The folder would have existed
 so a delete could wipe a prefix, and that was never going to work anyway: the rows are the only

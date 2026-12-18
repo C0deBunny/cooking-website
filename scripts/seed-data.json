@@ -1,0 +1,275 @@
+{
+  "$comment": "Test recipes for `npm run seed`, which deletes every recipe in the live database and inserts these instead. Each object is the payload save_recipe() reads, except that there is no slug — the script derives it from the title, as the wizard does — and images are given as a `cover` (and optionally a step `image`) pointing at a source photo: the script downloads it, crops it square, converts it to webp and uploads it, then writes the resulting bucket path. Photos are from Wikimedia Commons. Use the URL its imageinfo API returns for iiurlwidth=1920 — a 1920px thumbnail, or the original when that is smaller: automated requests for large originals, or for non-standard thumbnail widths, are rate-limited or refused.  `credit` is kept here because the site has nowhere to show it.",
+  "recipes": [
+    {
+      "title": "Erwtensoep",
+      "description": "Thick Dutch split pea soup with pork and smoked sausage — done when a spoon stands up in it.",
+      "difficulty": "easy",
+      "prep_minutes": 20,
+      "cook_minutes": 150,
+      "servings": 6,
+      "published": true,
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Erwtensoep_roggebrood_katenspek.jpg",
+        "credit": "Takeaway, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Erwtensoep_roggebrood_katenspek.jpg"
+      },
+      "ingredients": [
+        { "name": "green split peas, rinsed", "amount": 500, "unit": "g" },
+        { "name": "water", "amount": 2, "unit": "L" },
+        { "name": "pork ribs or pork belly", "amount": 500, "unit": "g" },
+        { "name": "smoked sausage (rookworst)", "amount": 1, "unit": null },
+        { "name": "celeriac, diced", "amount": 300, "unit": "g" },
+        { "name": "leeks, sliced", "amount": 2, "unit": null },
+        { "name": "carrots, diced", "amount": 2, "unit": null },
+        { "name": "onion, chopped", "amount": 1, "unit": null },
+        { "name": "celery leaves, chopped", "amount": null, "unit": "a handful" },
+        { "name": "salt and pepper", "amount": null, "unit": null }
+      ],
+      "steps": [
+        { "instruction": "Put the peas, water and pork in a large pan. Bring to the boil and skim off the foam.", "note": null },
+        { "instruction": "Lower the heat and simmer with the lid ajar for 1 hour, stirring now and then so the peas don't catch on the bottom.", "note": null },
+        {
+          "instruction": "Add the celeriac, leeks, carrots and onion. Simmer for another hour, until the peas have fallen apart and the soup is thick.",
+          "note": "Add a splash of water if it thickens too fast — it keeps thickening as it cools."
+        },
+        { "instruction": "Take out the pork, pull the meat off the bones, chop it and stir it back in. Add the whole sausage and heat it through for 20 minutes.", "note": null },
+        {
+          "instruction": "Slice the sausage, return it to the pan, stir in the celery leaves and season with salt and pepper.",
+          "note": "Better on day two. Serve with rye bread and thin slices of katenspek."
+        }
+      ]
+    },
+    {
+      "title": "Boerenkoolstamppot met rookworst",
+      "description": "Mashed potatoes and curly kale with crispy bacon and smoked sausage. Winter on a plate.",
+      "difficulty": "easy",
+      "prep_minutes": 20,
+      "cook_minutes": 30,
+      "servings": 4,
+      "published": true,
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Boerenkool_met_worst.jpg/1920px-Boerenkool_met_worst.jpg",
+        "credit": "Amin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Boerenkool_met_worst.jpg"
+      },
+      "ingredients": [
+        { "name": "floury potatoes, peeled and quartered", "amount": 1.5, "unit": "kg" },
+        { "name": "curly kale, chopped", "amount": 600, "unit": "g" },
+        { "name": "smoked sausage (rookworst)", "amount": 1, "unit": null },
+        { "name": "bacon lardons", "amount": 150, "unit": "g" },
+        { "name": "milk, warmed", "amount": 150, "unit": "ml" },
+        { "name": "butter", "amount": 50, "unit": "g" },
+        { "name": "nutmeg", "amount": null, "unit": "a pinch" },
+        { "name": "mustard, to serve", "amount": null, "unit": null },
+        { "name": "salt and pepper", "amount": null, "unit": null }
+      ],
+      "steps": [
+        {
+          "instruction": "Put the potatoes in a large pan with a little salted water — just enough to cover the bottom few centimetres. Pile the kale on top, cover and cook for 20–25 minutes until the potatoes are soft.",
+          "note": "The kale steams on top of the potatoes, so it doesn't need water of its own."
+        },
+        { "instruction": "Meanwhile, heat the sausage in a pan of hot water for 20 minutes. Keep it just below the boil, or the skin splits.", "note": null },
+        { "instruction": "Fry the bacon lardons in a dry frying pan until crisp.", "note": null },
+        { "instruction": "Drain the potatoes and kale well. Mash with the butter and warm milk, then stir in the bacon and its fat. Season with nutmeg, salt and pepper.", "note": null },
+        { "instruction": "Serve with the sliced sausage and mustard on the side.", "note": "Press a well into the stamppot with the back of a spoon and fill it with gravy." }
+      ]
+    },
+    {
+      "title": "Surinaamse roti met kip",
+      "description": "Thin flatbreads filled with spiced split peas, served with masala chicken, potatoes, boiled eggs and yardlong beans.",
+      "difficulty": "hard",
+      "prep_minutes": 60,
+      "cook_minutes": 90,
+      "servings": 6,
+      "published": true,
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Roti_Masala_Trafasie.JPG",
+        "credit": "Laig, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Roti_Masala_Trafasie.JPG"
+      },
+      "ingredients": [
+        { "name": "chicken drumsticks and thighs", "amount": 1.2, "unit": "kg" },
+        { "name": "Surinamese masala", "amount": 4, "unit": "tbsp" },
+        { "name": "garlic cloves, crushed", "amount": 6, "unit": null },
+        { "name": "onions, chopped", "amount": 2, "unit": null },
+        { "name": "Madame Jeanette pepper, whole", "amount": 1, "unit": null },
+        { "name": "tomato paste", "amount": 1, "unit": "tbsp" },
+        { "name": "waxy potatoes, peeled and boiled", "amount": 6, "unit": null },
+        { "name": "eggs, hard-boiled and peeled", "amount": 6, "unit": null },
+        { "name": "yardlong beans (kousenband), in 5 cm pieces", "amount": 400, "unit": "g" },
+        { "name": "yellow split peas", "amount": 250, "unit": "g" },
+        { "name": "ground cumin (djira)", "amount": 2, "unit": "tsp" },
+        { "name": "plain flour", "amount": 500, "unit": "g" },
+        { "name": "baking powder", "amount": 2, "unit": "tsp" },
+        { "name": "lukewarm water, for the dough", "amount": 300, "unit": "ml" },
+        { "name": "sunflower oil", "amount": null, "unit": null },
+        { "name": "salt", "amount": null, "unit": null }
+      ],
+      "steps": [
+        {
+          "instruction": "Rub the chicken with 2 tbsp masala, half the garlic and a good pinch of salt. Leave to marinate for at least 30 minutes.",
+          "note": "Overnight in the fridge is even better."
+        },
+        {
+          "instruction": "Cook the split peas in salted water for 15–20 minutes, until just tender but not falling apart. Drain thoroughly and spread out on a tray to steam dry.",
+          "note": "The peas must be completely dry, or the filling turns to paste and tears the roti."
+        },
+        { "instruction": "Grind the cooled peas finely with the cumin and a crushed garlic clove. Season with salt.", "note": null },
+        { "instruction": "Mix the flour, baking powder and 1 tsp salt. Add the water gradually and knead into a soft, smooth dough. Rub with oil, cover and rest for 30 minutes.", "note": null },
+        { "instruction": "Fry the onions in oil until soft. Add the remaining masala, garlic and the tomato paste and fry for 2 minutes. Add the chicken and brown it on all sides.", "note": null },
+        {
+          "instruction": "Add 500 ml water and the whole pepper. Cover and simmer for 45 minutes. Add the potatoes and eggs for the last 15 minutes.",
+          "note": "Leave the pepper whole for flavour without the full heat; prick it once for more."
+        },
+        { "instruction": "Boil the yardlong beans for 5 minutes, drain, then stir-fry briefly with a little garlic and salt.", "note": null },
+        { "instruction": "Divide the dough into 6 balls. Flatten each, put 2 tbsp pea filling in the middle, pinch closed and roll out gently into a thin round.", "note": null },
+        {
+          "instruction": "Cook each roti on a hot, dry frying pan or tawa for 1–2 minutes per side, brushing with oil, until it puffs and gets light brown spots. Keep warm under a tea towel.",
+          "note": null
+        },
+        { "instruction": "Serve the roti with the chicken, potatoes, eggs and beans.", "note": null }
+      ]
+    },
+    {
+      "title": "Nasi goreng",
+      "description": "Fried rice with chicken, ketjap and sambal, topped with a fried egg. The best use of yesterday's rice.",
+      "difficulty": "easy",
+      "prep_minutes": 15,
+      "cook_minutes": 20,
+      "servings": 4,
+      "published": true,
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nasi_goreng_indonesia.jpg/1920px-Nasi_goreng_indonesia.jpg",
+        "credit": "Helito, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nasi_goreng_indonesia.jpg"
+      },
+      "ingredients": [
+        { "name": "cooked jasmine rice, a day old", "amount": 750, "unit": "g" },
+        { "name": "chicken breast, diced", "amount": 300, "unit": "g" },
+        { "name": "onion, finely chopped", "amount": 1, "unit": null },
+        { "name": "garlic cloves, crushed", "amount": 3, "unit": null },
+        { "name": "sambal oelek", "amount": 1, "unit": "tsp" },
+        { "name": "leek, thinly sliced", "amount": 1, "unit": null },
+        { "name": "carrot, in thin strips", "amount": 1, "unit": null },
+        { "name": "ketjap manis", "amount": 3, "unit": "tbsp" },
+        { "name": "eggs", "amount": 4, "unit": null },
+        { "name": "sunflower oil", "amount": 3, "unit": "tbsp" },
+        { "name": "prawn crackers and cucumber, to serve", "amount": null, "unit": null }
+      ],
+      "steps": [
+        { "instruction": "Cook the rice the day before and keep it in the fridge, uncovered for the first hour.", "note": "Fresh rice is too wet: it steams and clumps instead of frying." },
+        { "instruction": "Heat the oil in a wok over high heat. Fry the onion, garlic and sambal for 1 minute.", "note": null },
+        { "instruction": "Add the chicken and stir-fry until cooked through, about 5 minutes. Add the leek and carrot and fry for another 3 minutes.", "note": null },
+        { "instruction": "Add the rice, breaking up any clumps, and fry for 5 minutes until hot. Stir in the ketjap and season with salt.", "note": null },
+        { "instruction": "Fry the eggs in a separate pan, keeping the yolks runny. Serve the rice topped with an egg, with prawn crackers and cucumber on the side.", "note": null }
+      ]
+    },
+    {
+      "title": "Poffertjes",
+      "description": "Small, fluffy buckwheat pancakes with butter and a snowfall of powdered sugar.",
+      "difficulty": "easy",
+      "prep_minutes": 15,
+      "cook_minutes": 20,
+      "servings": 4,
+      "published": true,
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Poffertjes-Melkhuis_%28cropped%29.jpg/1920px-Poffertjes-Melkhuis_%28cropped%29.jpg",
+        "credit": "Illustratedjc, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Poffertjes-Melkhuis_(cropped).jpg"
+      },
+      "ingredients": [
+        { "name": "plain flour", "amount": 125, "unit": "g" },
+        { "name": "buckwheat flour", "amount": 125, "unit": "g" },
+        { "name": "dried yeast", "amount": 7, "unit": "g" },
+        { "name": "sugar", "amount": 1, "unit": "tbsp" },
+        { "name": "salt", "amount": null, "unit": "a pinch" },
+        { "name": "milk, lukewarm", "amount": 400, "unit": "ml" },
+        { "name": "egg", "amount": 1, "unit": null },
+        { "name": "melted butter, for the pan", "amount": null, "unit": null },
+        { "name": "butter and powdered sugar, to serve", "amount": null, "unit": null }
+      ],
+      "steps": [
+        { "instruction": "Stir the yeast into the lukewarm milk.", "note": null },
+        { "instruction": "Mix both flours with the sugar and salt. Whisk in the milk and the egg until you have a smooth, fairly thin batter.", "note": null },
+        { "instruction": "Cover and leave somewhere warm for 1 hour, until bubbly.", "note": null },
+        {
+          "instruction": "Heat a poffertjes pan over medium heat and brush every hollow with melted butter. Fill each one about two-thirds full.",
+          "note": "A squeeze bottle or a freezer bag with the corner cut off is far less messy than a spoon."
+        },
+        { "instruction": "When the tops look dry around the edges, flip each one with a fork and cook until golden on the other side, about 1 minute.", "note": null },
+        { "instruction": "Serve straight away with a knob of butter and plenty of powdered sugar.", "note": null }
+      ]
+    },
+    {
+      "title": "Pom",
+      "description": "Surinamese oven dish of grated pomtajer root and stewed chicken, baked until golden at the edges.",
+      "difficulty": "medium",
+      "prep_minutes": 45,
+      "cook_minutes": 90,
+      "servings": 8,
+      "published": true,
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Pom_gerecht.JPG",
+        "credit": "Alfredo1980, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Pom_gerecht.JPG"
+      },
+      "ingredients": [
+        { "name": "grated pomtajer, frozen", "amount": 1, "unit": "kg" },
+        { "name": "boneless chicken thighs, in small pieces", "amount": 1, "unit": "kg" },
+        { "name": "onions, chopped", "amount": 3, "unit": null },
+        { "name": "tomatoes, chopped", "amount": 3, "unit": null },
+        { "name": "Madame Jeanette pepper, finely chopped", "amount": 1, "unit": null },
+        { "name": "Surinamese celery leaves, chopped", "amount": null, "unit": "a handful" },
+        { "name": "sour orange juice (or orange and lime)", "amount": 100, "unit": "ml" },
+        { "name": "butter", "amount": 100, "unit": "g" },
+        { "name": "sugar", "amount": 1, "unit": "tbsp" },
+        { "name": "nutmeg", "amount": null, "unit": "a pinch" },
+        { "name": "salt and pepper", "amount": null, "unit": null }
+      ],
+      "steps": [
+        { "instruction": "Thaw the pomtajer in the fridge overnight.", "note": null },
+        { "instruction": "Season the chicken with salt and pepper. Melt half the butter in a large pan and fry the onions until soft.", "note": null },
+        {
+          "instruction": "Add the tomatoes, pepper and celery leaves and cook for 5 minutes. Add the chicken and stew over low heat for 20 minutes, until tender and the liquid has mostly cooked away.",
+          "note": null
+        },
+        { "instruction": "Mix the pomtajer with the orange juice, sugar, nutmeg, a pinch of salt and the liquid from the chicken pan.", "note": null },
+        {
+          "instruction": "Heat the oven to 180°C and grease a large oven dish. Spread in half the pomtajer, then the chicken, then the rest of the pomtajer. Dot the top with the remaining butter.",
+          "note": null
+        },
+        {
+          "instruction": "Bake for 75–90 minutes, until the top is golden brown and the edges are crisp.",
+          "note": "Let it rest for 15 minutes before cutting. Leftovers go in a soft white roll — a broodje pom."
+        }
+      ]
+    },
+    {
+      "title": "Spekpannenkoeken",
+      "description": "Large, thin Dutch pancakes with crispy bacon baked right into the batter. Serve with stroop.",
+      "difficulty": "easy",
+      "prep_minutes": 10,
+      "cook_minutes": 30,
+      "servings": 4,
+      "published": true,
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/2015_01_Spekpannenkoek.jpg/1920px-2015_01_Spekpannenkoek.jpg",
+        "credit": "Takeaway, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2015_01_Spekpannenkoek.jpg"
+      },
+      "ingredients": [
+        { "name": "plain flour", "amount": 250, "unit": "g" },
+        { "name": "milk", "amount": 500, "unit": "ml" },
+        { "name": "eggs", "amount": 2, "unit": null },
+        { "name": "salt", "amount": null, "unit": "a pinch" },
+        { "name": "thin bacon strips", "amount": 16, "unit": null },
+        { "name": "butter, for frying", "amount": null, "unit": null },
+        { "name": "stroop (pancake syrup), to serve", "amount": null, "unit": null }
+      ],
+      "steps": [
+        {
+          "instruction": "Whisk the flour and salt with half the milk into a smooth, thick batter. Whisk in the rest of the milk and the eggs.",
+          "note": "Adding the milk in two goes is what keeps lumps out."
+        },
+        { "instruction": "Let the batter rest for 15 minutes.", "note": null },
+        { "instruction": "Melt a little butter in a large frying pan over medium heat. Lay in 2 strips of bacon and fry until the fat runs.", "note": null },
+        { "instruction": "Pour a ladle of batter over the bacon and swirl it to the edges. Cook until the top is dry, flip, and cook until golden.", "note": null },
+        { "instruction": "Repeat with the rest of the bacon and batter, keeping the finished pancakes warm in a low oven.", "note": null }
+      ]
+    }
+  ]
+}
