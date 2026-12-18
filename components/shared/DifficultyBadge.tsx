@@ -19,8 +19,11 @@ import type { RecipeDifficulty } from "@/types/recipes";
  * `Record<RecipeDifficulty, string>` is what makes that a compile error rather than an
  * unstyled badge: add a value to the enum, regenerate the types, and this map stops satisfying
  * its own type.
+ *
+ * Exported for `RecipeCard`'s index tab, which is a different shape but must not be a different
+ * colour decision. Read it rather than restating the classes.
  */
-const STYLES: Record<RecipeDifficulty, string> = {
+export const DIFFICULTY_STYLES: Record<RecipeDifficulty, string> = {
   easy: "bg-difficulty-easy-bg text-difficulty-easy border-difficulty-easy/30",
   medium: "bg-difficulty-medium-bg text-difficulty-medium border-difficulty-medium/30",
   hard: "bg-difficulty-hard-bg text-difficulty-hard border-difficulty-hard/30",
@@ -31,7 +34,7 @@ export default function DifficultyBadge({ difficulty, className }: { difficulty:
 
   // No colour dot inside the pill — it was built in the mockup and read as noise.
   return (
-    <Badge variant="outline" className={cn("capitalize", STYLES[difficulty], className)}>
+    <Badge variant="outline" className={cn("capitalize", DIFFICULTY_STYLES[difficulty], className)}>
       {difficulty}
     </Badge>
   );

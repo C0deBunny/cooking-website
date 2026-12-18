@@ -80,8 +80,13 @@ export function toRecipeView(recipe: RecipeWithChildren): RecipeView {
   };
 }
 
-/** "1 h 30" reads better than "90 min" past an hour. */
-function formatMinutes(minutes: number) {
+/**
+ * "1 h 30" reads better than "90 min" past an hour.
+ *
+ * Exported for `RecipeCard`, so the grid and the article cannot disagree about how a time reads.
+ * `RecipeArticleCompact` keeps its own copy on purpose — it is the pre-overhaul article, frozen.
+ */
+export function formatMinutes(minutes: number) {
   if (minutes < 60) return `${minutes} min`;
 
   const hours = Math.floor(minutes / 60);

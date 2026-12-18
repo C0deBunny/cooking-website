@@ -210,18 +210,22 @@ Making the wizard responsive would mean a narrow layout for `DetailsPanel`'s two
 ## 7. An existing recipe cannot gain a cover photo
 
 - **Found:** 2026-08-08, re-checking decision 23's assumption that pre-image recipes shrink over time
-- **Status:** accepted. Amendment to decision 23 of `docs/plans/recipe-images/decisions.md`
+- **Status:** accepted. Amendment to decision 23 of `docs/plans/recipe-images/decisions.md`; the
+  look it describes changed 2026-12-17 with decision 15 of `docs/plans/recipe-box-cards/decisions.md`
 - **Where:** `app/admin/` — there is no edit route
 
 The wizard is create-only. `app/admin/` holds create, manage, preview and tags, and the only write
 actions are `saveRecipe`, `togglePublished` and `deleteRecipe` — so the recipes that existed before
 photos did cannot receive one without being deleted and retyped, which would change live URLs.
 
-The consequence is that `RecipeCard`'s generated tile — a square tinted from the slug carrying the
-title's first letter — is the **permanent** look for those recipes rather than a transitional state,
-and the grid stays mixed indefinitely. That was accepted knowingly: a cover-only edit affordance
-would reverse the plan's create-only non-goal, and the tile was chosen to look intentional rather
-than like a gap.
+The consequence is that those recipes are **permanently cover-less** on `/recipes`, and the grid
+stays mixed indefinitely. Since 2026-12-17 a cover-less recipe renders as a **text-only card**: no
+image block at all, a larger handwritten title and the description on ruled lines. Grid rows
+stretch, so a text-only card beside a photo card takes the same height and the ruled lines fill it.
+That replaced the slug-tinted letter tile (`tileColor`, now deleted) that was the look here from
+2026-08-08. Either way it was accepted knowingly: a cover-only edit affordance would reverse the
+recipe-images plan's create-only non-goal, and the cover-less card is designed to look like a
+finished card rather than like a gap.
 
 The draft shape the wizard uses is the shape an edit would hydrate into, so a real edit path is
 wiring rather than a rewrite — including for images, where a saved `recipe_steps.id` drops into the

@@ -48,13 +48,100 @@ for, no container to build.
 project asks for confirmation first — and when an AI agent runs it there is no one to ask, so it
 refuses outright with `HostedMutationConsentRequiredError`. `--read-only` wraps the statement in a
 read-only transaction, which needs no confirmation and also guarantees an inspection cannot write.
-Omitting it is for deliberate writes only, and those belong in a migration anyway.
+Omitting it is for deliberate writes only, and those have better homes: schema goes in a migration,
+test rows go through `npm run seed` (below).
 
 - That is the fastest way to inspect **data**.
 - `npm run db:types` is the fastest way to inspect **schema**.
 
 Reach for it before writing a migration that assumes a table is empty, and before asking someone to
 go and click around the dashboard.
+
+## Replacing the test data — `npm run seed`
+
+`scripts/seed.mjs` deletes **every** recipe in the live database and inserts the ones in
+`scripts/seed-data.json`, cover photos included. `npm run seed -- --dry-run` validates the data,
+signs in, prepares the photos and reports what it would delete — and writes nothing.
+
+**There is one database and it is production.** The script exists only because the site has no
+real content yet. Once it does, stop running it — and delete it rather than guard it.
+
+### Why a script, and not SQL or a migration
+
+- **SQL through `db query`** needs `--read-only` dropped, which needs a human to confirm and which an
+  agent cannot run at all (see above). Every reset would also mean hand-writing inserts against the
+  current schema again.
+- **A migration** would put content into schema history: replayed into every shadow database
+  `db:diff` builds, and out of step with the live row the first time a recipe is edited in the wizard.
+- **The script writes the way the wizard does**, so test data is shaped exactly like real data and a
+  mistake in it fails the way the site would. It signs in as the owner with the publishable key — no
+  service-role key, RLS judges it like the browser. Every recipe goes through `save_recipe()`. Every
+  photo goes through the wizard's pipeline: square crop, at most 1200px, webp at quality 0.82,
+  stored at `recipes/<uuid>.webp`.
+
+### Adding or changing a recipe
+
+Edit `seed-data.json`. Each recipe is the `save_recipe()` payload with two differences:
+
+- **No `slug`.** The script derives it from the title with the site's own `slugify()`, because the
+  slug follows the title everywhere else. A hand-typed one that disagreed would change the recipe's
+  address the first time it was saved in the wizard. Two titles that slugify alike stop the run.
+- **Photos are sources, not paths.** A recipe's `cover`, and optionally a step's `image`, is
+  `{ "url": …, "credit": … }`. The script downloads, converts and uploads it, then writes the
+  resulting path. `credit` is never sent anywhere; it records the attribution the license asks for.
+
+`notes` is not read: it is always sent as `null`, as the wizard sends it, because editing the recipe
+in the wizard would erase it anyway.
+
+### What keeps it in step with the app — and what doesn't
+
+- `buildImagePath()` and `IMAGE_PATH_PATTERN` come straight from `lib/supabase/storage.ts`, and
+  `slugify()` from `lib/utils.ts`. Node strips the types itself, and neither file imports anything
+  local, so there is no copy to drift.
+- **The zod schema cannot be imported** — its own imports go through the `@/` alias, which Node does
+  not resolve. So `validate()` in the script restates its rules. **Change a rule in
+  `lib/recipes/schema.ts` and change it in `validate()` too.** Nothing links them. `save_recipe()`
+  and the table checks still reject what the restatement misses — but mid-run, after the delete.
+- `toPayload()` in the script mirrors the wizard's. When `save_recipe()` learns to read a new key,
+  add it here too, or the seeded recipes will silently lack it.
+
+### Phase order is the failure design
+
+validate → sign in → download and convert every photo → upload → delete all recipes → save each →
+remove the old photos.
+
+Everything that can fail cheaply runs before the delete, so a bad URL, a wrong password or a failed
+upload leaves the old data exactly as it was (and removes whatever was already uploaded). After the
+delete, a recipe that fails to save takes its own new photos with it and the rest carry on. Old photos
+are removed only after their rows are gone, and that step never fails the run — the same direction
+`deleteRecipe` falls: wasted bytes at worst, never a recipe pointing at a missing file. **A failed run
+is fixed by running it again.**
+
+### Traps
+
+- **The public pages lag.** Only the running app can call `updateTag("recipes")`, so after a seed
+  the cached list keeps serving the old recipes for up to the 15-minute revalidate window
+  ([rendering-and-caching.md](rendering-and-caching.md)). Toggling any recipe's publish state in
+  `/admin/manage` clears it at once.
+- **Wikimedia refuses large originals.** A direct request for a multi-megapixel original answers 429
+  with `retry-after: 600` once a client has fetched a few, and points at its
+  [standard thumbnail sizes](https://www.mediawiki.org/wiki/Common_thumbnail_sizes). Use the URL the
+  Commons `imageinfo` API returns for `iiurlwidth=1920` — a 1920px thumbnail, or the original when
+  the original is narrower. Don't hand-build other widths: a 1280px thumbnail URL was refused in the
+  same run that served the 1920px ones. The script honours `Retry-After` for up to five tries.
+- **The current photos are CC BY-SA**, which requires attribution wherever they are shown, and the
+  site has nowhere to show it. That is tolerable for test data on an unlaunched site. Before launch,
+  these photos go — along with the script.
+- **`sharp` is not in `package.json`, on purpose.** The script borrows the copy Next installs as
+  its own optional dependency. Declaring it as a devDependency rewrites the lockfile to flag sharp's
+  platform binaries `dev`, so an `npm ci --omit=dev` install would ship Next without them. If a Next
+  upgrade drops it, the script's import fails loudly — revisit then.
+- **The orphan sweep does not run.** `sweepOrphans` is scheduled by `after()` inside the app, which a
+  script cannot reach. The script removes the photos it replaces itself; any older strays wait for
+  the next save in the wizard.
+- **Credentials** come from `.credentials.local` (`LOGIN_EMAIL`, `LOGIN_PASSWORD`), the file
+  `scripts/dev-login.mjs` reads; the session lives in memory only. The Supabase URL and key come from
+  `.env.local` through `node --env-file`. Never print any of them.
 
 ## Destructive migrations carry their own gate
 

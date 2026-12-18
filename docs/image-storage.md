@@ -70,6 +70,13 @@ so the upload carries the signed-in JWT and meets the `authenticated` policies.
 Direct upload also sidesteps Vercel's 4.5MB cap on a server action's request body, which a single
 phone photo clears.
 
+**The browser is not the only uploader.** `scripts/seed.mjs` (`npm run seed`) uploads test-recipe
+photos from Node, through the same crop, size, quality and path convention. It does use a plain
+`createClient` — which the note above warns about — and it works because there is no browser
+session to miss: the script calls `signInWithPassword` on that same in-memory client, so every
+request carries the owner's JWT. See
+[database-workflow.md](database-workflow.md#replacing-the-test-data--npm-run-seed).
+
 **4. Path convention.** Flat: `recipes/<uuid>.webp`. No per-recipe folder — there is no `recipe_id`
 while the wizard is running, since a recipe is not saved until Review. The folder would have existed
 so a delete could wipe a prefix, and that was never going to work anyway: the rows are the only
@@ -194,11 +201,14 @@ requested one rather than just announcing what it asked for.
 
 ## Alt text: `alt=""`, and the column is gone
 
-Both placements pass an empty alt, and that is the correct value rather than a placeholder for
-future work. The cover photo sits directly below the tinted band that carries the recipe's title
-(until the 2026-09-11 detail-page overhaul the title was overlaid on the photo itself — same
-conclusion, different geometry); a step photo sits directly beneath the instruction that describes
-it. In both cases the accessible name is already adjacent and a duplicate would be noise.
+All three placements pass an empty alt, and that is the correct value rather than a placeholder
+for future work. On the detail page the cover photo sits directly below the tinted band that
+carries the recipe's title (until the 2026-09-11 detail-page overhaul the title was overlaid on the
+photo itself — same conclusion, different geometry); a step photo sits directly beneath the
+instruction that describes it. In the `/recipes` grid the cover sits directly above the card's
+title, which is also the card's one link
+([recipe-box-cards](plans/recipe-box-cards/decisions.md) decisions 1 and 7). In every case the
+accessible name is already adjacent and a duplicate would be noise.
 `next/image` still requires the prop, so this is a decision about where the string comes from, not
 whether one exists.
 
