@@ -416,6 +416,9 @@ except where a supersession note says so.
 
 ## 23. A generated tile for a recipe with no cover
 
+> **Superseded 2026-12-17.** The tile and `tileColor` are gone; a cover-less recipe is a text-only
+> card — [recipe-box-cards decision 15](../recipe-box-cards/decisions.md).
+
 - **Date:** 2026-08-06
 - **Considered:** a neutral dashed placeholder tile · no media at all, so the card is simply shorter ·
   a tile tinted from the slug carrying the title's first letter
@@ -432,6 +435,12 @@ except where a supersession note says so.
   being deleted and retyped. The tile is the permanent look for pre-image recipes until an edit path
   exists, which no non-goal in this plan provides. Accepted as-is: a cover-only edit affordance would
   reverse a non-goal, and retyping six recipes risks changing live URLs.
+- **Amended 2026-12-17: superseded by text-only cards.** The recipe-box redesign of the grid removes
+  the image block from a cover-less card altogether — no tile, no placeholder — and `tileColor` is
+  deleted with it. The "ragged grid" objection above is answered by letting grid rows stretch, with
+  ruled lines filling the extra height, rather than by inventing an image. The 2026-08-08 amendment
+  still holds in substance: without an edit path the pre-image recipes stay cover-less, which now
+  means permanently text-only. [recipe-box-cards decision 15](../recipe-box-cards/decisions.md).
 
 ## 24. Replace uploads the new file before it removes the old one
 

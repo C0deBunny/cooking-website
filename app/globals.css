@@ -3,6 +3,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* RecipeCard's hover, as one number from 0 (at rest) to 1 (lifted) that the card derives its
+   rotate, translate and scale from. Registered so it can transition — and transitioning it,
+   rather than those properties, is the point: the browser hands a transform transition to the
+   compositor, which animates a snapshot of the tilted card and smears its text for the whole
+   400ms. A custom property animates on the main thread and repaints crisply every frame. */
+@property --card-lift {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -42,8 +53,13 @@
   --color-difficulty-medium-bg: var(--difficulty-medium-bg);
   --color-difficulty-hard: var(--difficulty-hard);
   --color-difficulty-hard-bg: var(--difficulty-hard-bg);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-muted: var(--paper-muted);
+  --color-paper-accent: var(--paper-accent);
 
   --font-sans: var(--font-sans);
+  --font-hand: var(--font-hand);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
 
@@ -109,6 +125,21 @@
   --difficulty-medium-bg: oklch(0.94 0.06 65);
   --difficulty-hard: oklch(0.51 0.19 25);
   --difficulty-hard-bg: oklch(0.94 0.05 25);
+  /* The recipe cards' paper (RecipeCard). Its own surface rather than --card: a cream form
+     written on in blue ballpoint, not a UI panel. --paper-ink is the pen, --paper-accent the
+     printed frame and "Recipe" label — deliberately darker than --primary, which is too pale
+     to read as small text on cream. 0.52 is what clears 4.5:1 for that 10px label; 0.62 was
+     3.66:1.
+     --paper-rules is the ruled lines: a 4×30 tile with one 1px line at y=23, the 30px rhythm
+     the card's text sits on (23 puts the baseline on the line). An image, not a
+     repeating-linear-gradient: on a tilted card a gradient's hard stops are not antialiased and
+     each line breaks into staggered steps, where an image is resampled into a clean slanted line.
+     Its colour has to live inside the URL, so it is written out per theme. */
+  --paper: oklch(0.985 0.02 85);
+  --paper-ink: oklch(0.38 0.15 262);
+  --paper-muted: oklch(0.48 0.02 70);
+  --paper-rules: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='30'%3E%3Crect y='23' width='4' height='1' fill='oklch(0.82 0.035 70 / 0.8)'/%3E%3C/svg%3E");
+  --paper-accent: oklch(0.52 0.15 56);
   --font-sans: Alan Sans, ui-sans-serif, sans-serif, system-ui;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -174,6 +205,13 @@
   --difficulty-medium-bg: oklch(0.31 0.06 65);
   --difficulty-hard: oklch(0.8 0.15 25);
   --difficulty-hard-bg: oklch(0.31 0.07 25);
+  /* Dark card stock rather than cream: a light card would be the brightest thing on the page.
+     The ink flips to a pale blue so the "ballpoint" still reads. */
+  --paper: oklch(0.285 0.022 70);
+  --paper-ink: oklch(0.86 0.09 262);
+  --paper-muted: oklch(0.76 0.02 70);
+  --paper-rules: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='30'%3E%3Crect y='23' width='4' height='1' fill='oklch(0.5 0.03 70 / 0.55)'/%3E%3C/svg%3E");
+  --paper-accent: oklch(0.75 0.15 56);
   --font-sans: Alan Sans, ui-sans-serif, sans-serif, system-ui;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;

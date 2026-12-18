@@ -67,6 +67,10 @@ the page-shell pattern all live there and are not repeated here. What is specifi
   longer a loose end to pick up: a draft reserves the hero as a dashed shape rather than a coloured
   one, because the screen's job is to show what is missing, and a saved recipe with no cover gets no
   hero at all. It stays the grid's answer, not this page's.
+- **Amended 2026-12-17: it is no longer the grid's answer either.** `tileColor` is deleted; a
+  cover-less recipe in the grid is a text-only card —
+  [recipe-box-cards decision 15](../recipe-box-cards/decisions.md). This page's own answer is
+  unchanged: no hero.
 - `types/recipes.ts` `RecipeView` gains no field. It **loses** one: `notes`, whose only reader was the
   section decision 13 removes.
 - **`prep_minutes`, `cook_minutes`, `servings` and `difficulty` are all optional** in `detailsSchema`.

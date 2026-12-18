@@ -92,6 +92,12 @@
   Review checklist, where the full article directly below already shows it.
 - **Trade-off:** a fourth difficulty would need a token pair as well as an enum value. Also
   rejected: a colour dot inside the pill, which was built and looked noisy.
+- **Amended 2026-12-17: the `RecipeCard` half of "declined" is reversed.** The recipe-box redesign
+  puts difficulty on the grid card as an index tab — new information on the public list, chosen as
+  such. It reads its colours from `DifficultyBadge`'s map, now exported as `DIFFICULTY_STYLES`, so
+  this decision's tokens are still the only difficulty colours and `DifficultyBadge.tsx` is still
+  where they are decided. The Review checklist half stands.
+  [recipe-box-cards decision 12](../recipe-box-cards/decisions.md).
 
 ## 5. Amounts accept fractions and commas, and render back as glyphs
 

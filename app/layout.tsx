@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 
 // import fonts
-import { Alan_Sans } from "next/font/google";
+import { Alan_Sans, Kalam } from "next/font/google";
 
 // import styles
 import "./globals.css";
@@ -19,6 +19,14 @@ const fontSans = Alan_Sans({
   variable: "--font-sans",
 });
 
+// The recipe cards' handwritten titles. A webfont rather than a system hand like Segoe Print,
+// which only Windows has — every other platform would fall back to something unrelated.
+const fontHand = Kalam({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-hand",
+});
+
 export const metadata: Metadata = {
   title: "Chique's Swiet Mofo",
   description: "Author: C0deBunny",
@@ -31,7 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${fontSans.variable} antialiased min-h-dvh flex flex-col`}>
+      <body className={`${fontSans.variable} ${fontHand.variable} antialiased min-h-dvh flex flex-col`}>
         <ThemeProvider>
           <Navbar />
           {/* A single 1fr row, so the page's root element is stretched to the region's height without
