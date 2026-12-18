@@ -165,6 +165,11 @@
   mitigation is already written and proven: `tileColor(slug)` in `RecipeCard.tsx` generates a stable
   oklch tile for exactly this case in the grid. Lifting it here would also make the grid and the
   detail page agree, which they do not today.
+- **Amended 2026-12-17: that mitigation no longer exists.** `tileColor` was deleted when the grid
+  became recipe-box cards; a cover-less recipe there is a text-only card —
+  [recipe-box-cards decision 15](../recipe-box-cards/decisions.md). Nothing here depended on it:
+  decisions 16 and 17 had already settled that a published recipe with no cover gets no hero. The
+  grid and this page now agree in spirit — neither invents an image for a recipe that has none.
 
 ## 13. Remove the Notes section
 
@@ -309,7 +314,7 @@
   instinct as the `security invoker` warning living in the migration that creates it.
 - **Trade-off:** two renderers, permanently, which is the thing this repo has argued against once
   already. What it buys beyond the rail: the dashed-cover reservation stays in the moved file, so
-  `admin-create-wizard` decision 21's coupling between that reservation and the rail's scroll effect
+  `recipe-images` decision 21's coupling between that reservation and the rail's scroll effect
   never becomes a constraint on the new design, and `recipe.cover` never has to join that effect's
   dependency array.
 - **Checked, not assumed:** both components will carry `#ingredients-heading` and `#steps-heading`.

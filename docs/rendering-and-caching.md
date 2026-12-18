@@ -34,13 +34,14 @@ Picking the wrong one of these is silent: the page just serves stale data.
   second argument is **required** in Next 16, and it does not guarantee freshness on the next read.
   For webhooks and external syncs, not form submissions.
 - **`revalidatePath("/admin/manage")` — refreshes one route's entry in the client router cache.**
-  Needed for pages that are _uncached_, so no tag covers them. `togglePublished` calls it **alongside**
+  Needed for pages that are _uncached_, so no tag covers them. `togglePublished` and `deleteRecipe`
+  call it **alongside**
   `updateTag` and both are load-bearing: `updateTag` kills the cached public reads, without which a
   freshly published recipe stays missing from `/recipes` for the revalidate window, while
   `revalidatePath` is what stops the manage-page row re-rendering its pre-click state.
 
 A tag and a path are not alternatives — a mutation that changes both a cached read and an uncached
-admin view needs both calls. See the comment above `togglePublished` in `lib/recipes/actions.ts:136`.
+admin view needs both calls. See the comment above `togglePublished` in `lib/recipes/actions.ts`.
 
 ## Request data fails the build, it doesn't merely degrade
 
@@ -95,8 +96,10 @@ deliberately:
 
 `/admin` stays partially prerendered, so its shell is flushed before the gate resolves, and the
 redirect arrives as a client-side `replace` to `/`. **An anonymous visitor sees admin chrome for a
-moment.** Nothing in that shell is private — it is the sidebar rail and a placeholder card — but it
-means you should not describe `/admin` as hard-gated.
+moment.** Nothing in that shell is private — it is the sidebar rail plus each page's static band and
+loading skeleton — but it means you should not describe `/admin` as hard-gated.
 
-To harden it: opt the route out of prerendering so the gate blocks and nothing ships until the user
-is known. The only real loss is the static shell.
+Hardening it is not a config switch: per the section above there is no route-level opt-out, and
+moving the gate out of its `Suspense` fails the build. The candidate is a redirect for anonymous
+`/admin/*` requests in `proxy.ts`, which runs before anything renders and already reads the session
+cookie. Untried here, and it would make the proxy a second gate to keep in step with `AdminGate`.

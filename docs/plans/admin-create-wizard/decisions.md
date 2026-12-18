@@ -8,7 +8,12 @@
 > **Docker has since been installed (2026-08-08)**, so "Docker is unavailable, so `db diff` and
 > `db dump` do not run" below no longer holds — `npm run db:diff` works. The decision it supports
 > stands on its other reasoning. See [toolchain.md](../../toolchain.md).
-> _Banner added 2026-08-02 during the docs audit, extended 2026-08-08; prose left untouched on purpose._
+>
+> **Three decisions were reversed by later plans**, each marked under its heading: 7 and 15 (the rail
+> now renders a moved copy of the old article, not the public one), and 16 (images shipped). The
+> per-decision notes say where.
+> _Banner added 2026-08-02 during the docs audit, extended 2026-08-08 and 2026-12-15; prose left
+> untouched on purpose._
 
 ## 1. Four steps, held in client state on one route
 
@@ -87,6 +92,12 @@
   Review checklist, where the full article directly below already shows it.
 - **Trade-off:** a fourth difficulty would need a token pair as well as an enum value. Also
   rejected: a colour dot inside the pill, which was built and looked noisy.
+- **Amended 2026-12-17: the `RecipeCard` half of "declined" is reversed.** The recipe-box redesign
+  puts difficulty on the grid card as an index tab — new information on the public list, chosen as
+  such. It reads its colours from `DifficultyBadge`'s map, now exported as `DIFFICULTY_STYLES`, so
+  this decision's tokens are still the only difficulty colours and `DifficultyBadge.tsx` is still
+  where they are decided. The Review checklist half stands.
+  [recipe-box-cards decision 12](../recipe-box-cards/decisions.md).
 
 ## 5. Amounts accept fractions and commas, and render back as glyphs
 
@@ -120,6 +131,10 @@
   scrolling form this work exists to replace.
 
 ## 7. `RecipeArticle` takes a view type, not database rows
+
+> **Partly reversed 2026-09-11.** The view type stands, but "why not a second renderer" lost: the
+> public page and the wizard rail now render different components —
+> [recipe-detail-overhaul decision 20](../recipe-detail-overhaul/decisions.md).
 
 - **Date:** 2026-08-01
 - **Considered:** a `draftToRecipe()` adapter fabricating objects that satisfy
@@ -245,6 +260,10 @@
 
 ## 15. The preview is the real article, and disappears below 1024px
 
+> **Reversed 2026-09-11.** The rail renders `RecipeArticleCompact.tsx`, the pre-overhaul article
+> moved under the wizard; the public page renders the new `RecipeArticle`. The below-1024px rule
+> stands. [recipe-detail-overhaul decision 20](../recipe-detail-overhaul/decisions.md).
+
 - **Date:** 2026-08-01
 - **Considered:** a compact bespoke preview card matching the reference layout · the real
   `RecipeArticle` narrowed into the rail · a scaled iframe of the live page
@@ -261,6 +280,9 @@
   was flagged as adjustable if it reads as broken rather than focused.
 
 ## 16. Category, cuisine, images, notes and tags all stay out
+
+> **Images reversed 2026-08-08** — the bucket exists and the wizard uploads a cover and per-step
+> photos ([recipe-images](../recipe-images/plan.md)). The rest of this decision stands.
 
 - **Date:** 2026-08-01
 - **Considered:** matching the reference layout field-for-field · shipping only what the current

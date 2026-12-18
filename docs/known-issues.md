@@ -3,12 +3,12 @@
 Things found and deliberately not fixed yet. Each entry records what is wrong, why it was deferred,
 and what fixing it would take — so a later session doesn't have to rediscover it.
 
-Companion to [schema-current.html](schema-current.html), which is generated from the live schema —
-see [database-workflow.md](database-workflow.md).
+Companion to [database-workflow.md](database-workflow.md).
 
-Two larger open topics have their own docs rather than an entry here:
-[image-storage.md](image-storage.md) (the bucket, its policies and the path convention) and
-[permission-model.md](permission-model.md) (the two-role model, and what a rebuild would take).
+Two larger topics have their own docs rather than an entry here:
+[image-storage.md](image-storage.md) (the bucket, its policies, the path convention and the orphan
+sweep — built, with its residual risks) and [permission-model.md](permission-model.md) (the two-role
+model, and what a rebuild would take).
 
 ## 1. Reordering collides on the unique constraint — now a gallery editor problem only
 
@@ -209,18 +209,22 @@ Making the wizard responsive would mean a narrow layout for `DetailsPanel`'s two
 ## 7. An existing recipe cannot gain a cover photo
 
 - **Found:** 2026-08-08, re-checking decision 23's assumption that pre-image recipes shrink over time
-- **Status:** accepted. Amendment to decision 23 of `docs/plans/recipe-images/decisions.md`
+- **Status:** accepted. Amendment to decision 23 of `docs/plans/recipe-images/decisions.md`; the
+  look it describes changed 2026-12-17 with decision 15 of `docs/plans/recipe-box-cards/decisions.md`
 - **Where:** `app/admin/` — there is no edit route
 
 The wizard is create-only. `app/admin/` holds create, manage, preview and tags, and the only write
 actions are `saveRecipe`, `togglePublished` and `deleteRecipe` — so the recipes that existed before
 photos did cannot receive one without being deleted and retyped, which would change live URLs.
 
-The consequence is that `RecipeCard`'s generated tile — a square tinted from the slug carrying the
-title's first letter — is the **permanent** look for those recipes rather than a transitional state,
-and the grid stays mixed indefinitely. That was accepted knowingly: a cover-only edit affordance
-would reverse the plan's create-only non-goal, and the tile was chosen to look intentional rather
-than like a gap.
+The consequence is that those recipes are **permanently cover-less** on `/recipes`, and the grid
+stays mixed indefinitely. Since 2026-12-17 a cover-less recipe renders as a **text-only card**: no
+image block at all, a larger handwritten title and the description on ruled lines. Grid rows
+stretch, so a text-only card beside a photo card takes the same height and the ruled lines fill it.
+That replaced the slug-tinted letter tile (`tileColor`, now deleted) that was the look here from
+2026-08-08. Either way it was accepted knowingly: a cover-only edit affordance would reverse the
+recipe-images plan's create-only non-goal, and the cover-less card is designed to look like a
+finished card rather than like a gap.
 
 The draft shape the wizard uses is the shape an edit would hydrate into, so a real edit path is
 wiring rather than a rewrite — including for images, where a saved `recipe_steps.id` drops into the
@@ -230,19 +234,25 @@ same `StepDraft.id` field the uploads already write back through.
 
 - **Found:** 2026-08-10, measuring the publish bar's divider during the review-and-publish revamp
 - **Status:** open, unfixed. One-line fix in a generated file, so it needs a decision first
-- **Where:** `components/ui/separator.tsx`; visible consequence in `components/shared/RecipeArticle.tsx`
+- **Where:** `components/ui/separator.tsx`; visible consequence in
+  `app/admin/_components/recipe-wizard/RecipeArticleCompact.tsx` (the wizard's preview rail) and
+  `/dev`
 
 The component's classes are `data-horizontal:h-px data-horizontal:w-full data-vertical:w-px
 data-vertical:self-stretch`, and **radix sets `data-orientation`, never `data-horizontal`.** Tailwind
 reads `data-horizontal:` as the bare attribute selector `[data-horizontal]`, so none of those four
 utilities ever match: every `<Separator>` gets `height: 0` (horizontal) or `width: 0` (vertical) and
-paints nothing. Measured in the browser — `RecipeArticle`'s two `<Separator className="my-12" />`
-rules are 720px × **0px**, so the Ingredients/Method/Notes dividers are invisible on the public
-recipe page, the draft preview and the wizard's preview alike. The navbar's dividers look fine only
-because they add `border-l border-border` themselves, which is the workaround the publish bar copies.
+paints nothing. Measured in the browser at the time — the article's `<Separator className="my-12" />`
+rules were 720px × **0px**. The navbar's dividers and the publish bar's look fine only because they
+add `border-l border-border` themselves, which is the workaround.
+
+**Since 2026-09-11 the public page is out of it.** The detail-page overhaul rebuilt
+`components/shared/RecipeArticle.tsx` without any `Separator`; the old article moved to
+`RecipeArticleCompact.tsx`, which renders only in the wizard's preview rail and keeps one invisible
+`my-12` rule. So the fix no longer changes anything a visitor sees.
 
 The fix is `data-[orientation=horizontal]:` / `data-[orientation=vertical]:`, which is what current
-shadcn ships. It is held back for two reasons: `components/ui/` is regenerated rather than
-hand-edited (see `CLAUDE.md`), so the durable fix is a `shadcn` re-add rather than a patch; and it
-changes the **public** recipe page's appearance — three horizontal rules appear where there are none
-today — which is a design call, not a bug fix to be slipped into an unrelated diff.
+shadcn ships. What still holds it back: `components/ui/` is regenerated rather than hand-edited (see
+`CLAUDE.md`), so the durable fix is a `shadcn` re-add rather than a patch, and a re-add can drift
+other classes in the file. The design-call reason that used to apply — it would add three rules to
+the public page — went away with the overhaul; what remains is one rule appearing in the admin rail.

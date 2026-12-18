@@ -1,7 +1,7 @@
 ---
 name: review-branch
 description: Reviews the current branch against its merge-base as a pre-merge PR review. Fans out read-only band agents — invariants, correctness, structure, caching, hygiene, plus data and ux when the diff touches them — then dedups their findings into one severity-grouped list ending in a merge verdict. Use before merging a feature branch. Do not use to apply fixes; it never modifies the tree.
-argument-hint: "[base ref — defaults to main]"
+argument-hint: "[base ref — defaults to develop]"
 ---
 
 A pre-merge review of the current branch, fanned out across band agents that each own one concern.
@@ -12,10 +12,13 @@ finding deserves a fix, report it and stop — the user decides whether to apply
 
 ## Step 1: Resolve the base
 
-1. `git rev-parse --abbrev-ref HEAD` — if it is `main`, stop and say there is nothing to review.
-2. `git merge-base <base> HEAD`, where `<base>` is the argument or `main`. Call the result `BASE`.
+1. `git rev-parse --abbrev-ref HEAD` — if it is `main` or `develop`, stop and say there is nothing
+   to review (or ask for an explicit base if the user wants `develop` reviewed against `main`).
+2. `git merge-base <base> HEAD`, where `<base>` is the argument or `develop`. Call the result `BASE`.
+   Feature branches are cut from and merged into `develop`, and `main` can trail it by weeks — a
+   `main` default would fold every unreleased `develop` commit into this branch's review.
 3. If `BASE` equals `HEAD`, stop — the branch has no commits of its own.
-4. Do not `git fetch`. Reviewing against the local `main` is the intended behaviour; if it is stale,
+4. Do not `git fetch`. Reviewing against the local base is the intended behaviour; if it is stale,
    say so in the verdict rather than touching the network.
 
 ## Step 2: Build the change set
@@ -42,8 +45,7 @@ Always dispatch: `review-invariants`, `review-correctness`, `review-structure`, 
 
 From the changed-file list, additionally dispatch:
 
-- `review-data` — if any of `supabase/`, `types/database.ts`, `types/recipes.ts`, `*.sql`, or
-  `docs/schema-current.html` moved.
+- `review-data` — if any of `supabase/`, `types/database.ts`, `types/recipes.ts`, or `*.sql` moved.
 - `review-ux` — if any `*.tsx` or `app/globals.css` moved.
 
 A band that has nothing to look at is not free: it pads its findings to justify the run. Leave it out.

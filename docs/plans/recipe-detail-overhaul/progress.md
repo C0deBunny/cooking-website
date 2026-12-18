@@ -7,7 +7,7 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
-## 2026-09-11 — implemented, on `feat/recipe-detail-overhaul`
+## 2026-09-11 — implemented, on `feat/recipe-detail-overhaul` (merged into `develop` as `7275aa3`)
 
 - **Did:** the whole plan, in three commits.
   **Prose (`574098f`):** the four stale spots `168fb89` listed in its own message and left — the

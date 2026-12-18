@@ -159,7 +159,7 @@ The bucket being public serves object _bytes_ over `/object/public/…`. It gran
 Probed on a throwaway table: with a permissive delete policy and **no** select policy, the delete
 affects **zero rows**. So without the grant the ✕ removes neither the row nor the file, and
 `.remove()` still returns `{ data: [], error: null }` — and since a storage failure is deliberately
-silent, nothing would ever say so. The future sweep's `.list()` needs the same grant.
+silent, nothing would ever say so. The orphan sweep's `.list()` needs the same grant.
 
 **How to check it end to end:** signed in on `/admin`, upload a small webp through the wizard, then
 delete the recipe and confirm the object is gone from the bucket. A remove that reports success while
@@ -185,11 +185,16 @@ requested one rather than just announcing what it asked for.
 
 ## Alt text: `alt=""`, and the column is gone
 
-Both placements pass an empty alt, and that is the correct value rather than a placeholder for
-future work. Under the hero the title is overlaid **on** the photo; a step photo sits directly
-beneath the instruction that describes it. In both cases the accessible name is already adjacent and
-a duplicate would be noise. `next/image` still requires the prop, so this is a decision about where
-the string comes from, not whether one exists.
+All three placements pass an empty alt, and that is the correct value rather than a placeholder
+for future work. On the detail page the cover photo sits directly below the tinted band that
+carries the recipe's title (until the 2026-09-11 detail-page overhaul the title was overlaid on the
+photo itself — same conclusion, different geometry); a step photo sits directly beneath the
+instruction that describes it. In the `/recipes` grid the cover sits directly above the card's
+title, which is also the card's one link
+([recipe-box-cards](plans/recipe-box-cards/decisions.md) decisions 1 and 7). In every case the
+accessible name is already adjacent and a duplicate would be noise.
+`next/image` still requires the prop, so this is a decision about where the string comes from, not
+whether one exists.
 
 The column was dropped rather than left carrying `null` forever — a reader comparing the schema to
 the code would otherwise assume the app had simply forgotten to write it.

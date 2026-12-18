@@ -2,16 +2,34 @@
 
 > **Superseded in part — historical record, not current guidance.** Ingredient groups were removed
 > in `c2c231d` (2026-08-01), so the nine mentions of `group_label` / grouped ingredients below
-> describe UI and schema that **no longer exist** — the Ingredients step has no grouping. Everything
-> else shipped as written (`ee36175`). CLAUDE.md links here for wizard reasoning, so read it with
-> that caveat; the four load-bearing invariants are restated current in
-> [CLAUDE.md](../../../CLAUDE.md).
+> describe UI and schema that **no longer exist** — the Ingredients step has no grouping. The rest
+> shipped as written (`ee36175`), but four later plans have since replaced parts of it — see below.
+> CLAUDE.md links here for wizard reasoning, so read it with those caveats; the four load-bearing
+> invariants are restated current in [CLAUDE.md](../../../CLAUDE.md).
 >
 > **Docker has since been installed (2026-08-08).** "There is no drift detection… `db pull`, `db diff`
 > and `db dump` all fail" below was true when written and no longer is — `npm run db:diff` works. The
 > `select count(*)` gate it justifies is still worth having, for the reason given.
 > See [toolchain.md](../../toolchain.md).
-> _Banner added 2026-08-02 during the docs audit, extended 2026-08-08; prose left untouched on purpose._
+>
+> **Later plans that replaced parts of this one:**
+>
+> - **Images are in** — [recipe-images](../recipe-images/plan.md) (2026-08-08) added a cover photo on
+>   Details and one per step. "No images anywhere" below no longer holds.
+> - **Review & Publish is a sticky publish bar**, not a completeness checklist and a `Switch` —
+>   [review-publish-revamp](../review-publish-revamp/plan.md) (2026-08-10).
+> - **The preview rail no longer renders the real article.** It renders
+>   `app/admin/_components/recipe-wizard/RecipeArticleCompact.tsx` — the pre-overhaul article, moved —
+>   while the public page renders the new `components/shared/RecipeArticle.tsx`
+>   ([recipe-detail-overhaul](../recipe-detail-overhaul/plan.md) decision 20, 2026-09-11). **Editing
+>   `RecipeArticle` no longer changes the rail.** The Review panel's preview does use the new article.
+> - **`RecipeCard` shows difficulty now**, as an index tab coloured from `DifficultyBadge`'s exported
+>   map — so Phase 2's "two call sites, and only two" is three readers of one map, and decision 4's
+>   "declined: `RecipeCard`" is reversed ([recipe-box-cards](../recipe-box-cards/plan.md) decision 12,
+>   2026-12-17).
+>
+> _Banner added 2026-08-02 during the docs audit, extended 2026-08-08, 2026-12-15 and 2026-12-17;
+> prose left untouched on purpose._
 
 ## Goal
 
