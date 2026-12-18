@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
  * Reordering is free here: array position *is* the stored order, so moving a row renumbers
  * nothing. `save_recipe()` deletes and re-inserts each child set on every save and takes the
  * position from array order, which is also why the non-deferrable unique constraint on
- * `(recipe_id, sort_order)` never fires — see docs/known-issues.md.
+ * `(recipe_id, sort_order)` never fires — see docs/database-workflow.md.
  *
  * Remove is disabled at one row rather than allowing zero, because both schemas require at least
  * one and an empty list would un-tick the step with no way back except "Add".

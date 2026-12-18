@@ -222,5 +222,16 @@ scope — and the _policies_ are visible only under `npm run db:diff:storage`, w
 because the default pg-delta engine prints `No schema changes found` over storage drift it cannot
 see.
 
-Full detail and the by-hand bucket query: [known issue 5](known-issues.md). `CLAUDE.md`'s "never
-change structure in the dashboard" rule carries extra weight here for exactly that reason.
+Check the bucket by hand instead:
+
+```
+npx supabase db query --remote --read-only "select id, public, file_size_limit, allowed_mime_types from storage.buckets where id = 'recipe-images'"
+```
+
+Expected: `public = true`, `file_size_limit = 2097152`, `allowed_mime_types = {image/webp}`.
+
+Switching the whole project to migra (`[experimental.pgdelta] enabled = false`) would let one diff
+command cover both schemas, but it would downgrade every future diff to fix one schema's blind
+spot, and pg-delta is where the CLI is heading. If storage ever grows a second bucket, the thing to
+build is a `scripts/check-storage.mjs` that checks both layers. `CLAUDE.md`'s "never change
+structure in the dashboard" rule carries extra weight here for exactly that reason.

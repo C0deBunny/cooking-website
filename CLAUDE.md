@@ -31,7 +31,7 @@ Rules and traps live here. The reasoning behind them lives in `docs/`, linked pe
   It is `--schema storage --use-migra`, because the default pg-delta engine prints
   `No schema changes found` over storage policy drift rather than reporting it. Storage is the only
   schema that needs it; don't "unify" the two commands. The bucket row itself is data, so no engine
-  covers it — see [docs/known-issues.md](docs/known-issues.md).
+  covers it — see [docs/image-storage.md](docs/image-storage.md).
 - `npx supabase db query --remote --read-only "select …"` remains the way to inspect _rows_ — see
   [docs/database-workflow.md](docs/database-workflow.md). **Keep `--read-only`**: since CLI v3 a
   hosted query without it needs confirmation, and an agent run refuses it outright.
