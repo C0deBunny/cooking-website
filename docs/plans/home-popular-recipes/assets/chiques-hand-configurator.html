@@ -574,8 +574,7 @@
         min-width: 0;
       }
       .handzone[data-backdrop="felt"] {
-        background:
-          radial-gradient(ellipse at 50% 35%, #2f7d4e, #1e5534 65%, #133a23);
+        background: radial-gradient(ellipse at 50% 35%, #2f7d4e, #1e5534 65%, #133a23);
         border: 14px solid #5a361b;
         box-shadow:
           inset 0 0 70px rgb(0 0 0 / 0.55),
@@ -585,8 +584,7 @@
       }
       .handzone[data-backdrop="wood"] {
         background:
-          repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 2px, transparent 2px 62px),
-          repeating-linear-gradient(92deg, rgb(255 255 255 / 0.035) 0 3px, transparent 3px 19px),
+          repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 2px, transparent 2px 62px), repeating-linear-gradient(92deg, rgb(255 255 255 / 0.035) 0 3px, transparent 3px 19px),
           linear-gradient(180deg, #8f5d33, #6e4422);
         box-shadow: inset 0 0 50px rgb(0 0 0 / 0.45);
       }
@@ -615,9 +613,7 @@
       }
       .box-front {
         z-index: 300;
-        background:
-          repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 3px, transparent 3px 23px),
-          linear-gradient(180deg, #a26a39, #7a4b22);
+        background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 3px, transparent 3px 23px), linear-gradient(180deg, #a26a39, #7a4b22);
         box-shadow:
           inset 0 3px 0 rgb(255 255 255 / 0.18),
           inset 0 -8px 16px rgb(0 0 0 / 0.3),
@@ -788,9 +784,7 @@
         position: relative;
         aspect-ratio: 1;
         border-radius: 2px;
-        background:
-          repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 22px),
-          radial-gradient(circle at 30% 20%, #6f8a6a, #3e5640);
+        background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 22px), radial-gradient(circle at 30% 20%, #6f8a6a, #3e5640);
         display: grid;
         place-items: center;
       }
@@ -811,9 +805,7 @@
         aspect-ratio: 1;
         display: grid;
         place-items: center;
-        background:
-          repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 22px),
-          radial-gradient(circle at 30% 20%, #6f8a6a, #3e5640);
+        background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 22px), radial-gradient(circle at 30% 20%, #6f8a6a, #3e5640);
       }
       .photo.bleed {
         margin: -22px -14px 0;
@@ -1086,7 +1078,32 @@
         color: #f7d9c8;
         text-shadow: 0 -1px 0 rgb(0 0 0 / 0.35);
         background: radial-gradient(circle at 38% 34%, #d4453a, #9d1e17 62%, #6d120d);
-        clip-path: polygon(50% 0, 61% 6%, 74% 3%, 80% 15%, 94% 20%, 93% 34%, 100% 47%, 94% 60%, 97% 74%, 84% 81%, 78% 95%, 63% 93%, 50% 100%, 37% 94%, 23% 97%, 17% 84%, 4% 78%, 6% 63%, 0 50%, 6% 37%, 3% 23%, 17% 17%, 22% 4%, 37% 6%);
+        clip-path: polygon(
+          50% 0,
+          61% 6%,
+          74% 3%,
+          80% 15%,
+          94% 20%,
+          93% 34%,
+          100% 47%,
+          94% 60%,
+          97% 74%,
+          84% 81%,
+          78% 95%,
+          63% 93%,
+          50% 100%,
+          37% 94%,
+          23% 97%,
+          17% 84%,
+          4% 78%,
+          6% 63%,
+          0 50%,
+          6% 37%,
+          3% 23%,
+          17% 17%,
+          22% 4%,
+          37% 6%
+        );
         rotate: 12deg;
       }
       .rk-seal span {
@@ -1506,7 +1523,8 @@
         <p class="eyebrow-doc">Home · popular recipes · option 6, explored</p>
         <h1>Deal Chique's hand</h1>
         <p class="lede-doc">
-          Starts exactly as you asked: no washi tape, #1 to #5 left to right, #1 on top of the stack. Every decision below changes the live preview and explains what it costs. Start from a preset, or press <em>Surprise me</em> and work back from something you like. Your choices are saved in the page address, so a reload keeps them.
+          Starts exactly as you asked: no washi tape, #1 to #5 left to right, #1 on top of the stack. Every decision below changes the live preview and explains what it costs. Start from a preset, or
+          press <em>Surprise me</em> and work back from something you like. Your choices are saved in the page address, so a reload keeps them.
         </p>
         <div class="presets" id="presets"></div>
         <div class="acts"><button class="act surprise" id="surprise">✦ Surprise me</button><button class="act" id="reset">Reset</button></div>
@@ -1515,9 +1533,15 @@
 
       <main>
         <div class="toolbar">
-          <div class="ctl">Theme <span class="seg" data-ctl="theme"><button data-v="dark">Dark</button><button data-v="light">Light</button></span></div>
-          <div class="ctl">Viewport <span class="seg" data-ctl="vp"><button data-v="desk">Desktop</button><button data-v="phone">Phone · touch</button></span></div>
-          <div class="ctl">Covers <span class="seg" data-ctl="covers"><button data-v="all">All</button><button data-v="mixed">Mixed</button><button data-v="none">None</button></span></div>
+          <div class="ctl">
+            Theme <span class="seg" data-ctl="theme"><button data-v="dark">Dark</button><button data-v="light">Light</button></span>
+          </div>
+          <div class="ctl">
+            Viewport <span class="seg" data-ctl="vp"><button data-v="desk">Desktop</button><button data-v="phone">Phone · touch</button></span>
+          </div>
+          <div class="ctl">
+            Covers <span class="seg" data-ctl="covers"><button data-v="all">All</button><button data-v="mixed">Mixed</button><button data-v="none">None</button></span>
+          </div>
           <button class="act replay" id="replay">↻ Replay arrival</button>
         </div>
 
@@ -1531,7 +1555,10 @@
                 <p class="lede">The five recipes people cook most, dealt straight from the recipe box.</p>
                 <div class="aside" id="aside">
                   these go first when the family visits!
-                  <svg viewBox="0 0 110 60" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12 C 40 2, 70 10, 100 44" /><path d="M86 42 l14 3 -1 -14" /></svg>
+                  <svg viewBox="0 0 110 60" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M4 12 C 40 2, 70 10, 100 44" />
+                    <path d="M86 42 l14 3 -1 -14" />
+                  </svg>
                 </div>
                 <div><a class="btn" href="#">Open the recipe box →</a></div>
               </div>
@@ -1549,7 +1576,10 @@
             <dl class="picks" id="picks"></dl>
             <div class="copyrow">
               <textarea id="spec" readonly aria-label="Your choices as text"></textarea>
-              <div><button class="act" id="copy">Copy</button><div class="copied" id="copied">Copied</div></div>
+              <div>
+                <button class="act" id="copy">Copy</button>
+                <div class="copied" id="copied">Copied</div>
+              </div>
             </div>
           </div>
           <div class="box">
@@ -1563,13 +1593,58 @@
     <script>
       // ------------------------------------------------------------------ data
       const R = [
-        { id: "roti", t: "Surinaamse roti met kip", s: "Roti met kip", d: "hard", time: "2 h 30", serves: 6, n: 214, desc: "Thin flatbreads filled with spiced split peas, served with masala chicken, potatoes, boiled eggs and yardlong beans." },
+        {
+          id: "roti",
+          t: "Surinaamse roti met kip",
+          s: "Roti met kip",
+          d: "hard",
+          time: "2 h 30",
+          serves: 6,
+          n: 214,
+          desc: "Thin flatbreads filled with spiced split peas, served with masala chicken, potatoes, boiled eggs and yardlong beans.",
+        },
         { id: "pom", t: "Pom", s: "Pom", d: "medium", time: "2 h 15", serves: 8, n: 187, desc: "Surinamese oven dish of grated pomtajer root and stewed chicken, baked until golden at the edges." },
-        { id: "nasi", t: "Nasi goreng", s: "Nasi goreng", d: "easy", time: "35 min", serves: 4, n: 161, desc: "Fried rice with chicken, ketjap and sambal, topped with a fried egg. The best use of yesterday's rice." },
-        { id: "boeren", t: "Boerenkoolstamppot met rookworst", s: "Boerenkoolstamppot", d: "easy", time: "50 min", serves: 4, n: 122, desc: "Mashed potatoes and curly kale with crispy bacon and smoked sausage. Winter on a plate." },
+        {
+          id: "nasi",
+          t: "Nasi goreng",
+          s: "Nasi goreng",
+          d: "easy",
+          time: "35 min",
+          serves: 4,
+          n: 161,
+          desc: "Fried rice with chicken, ketjap and sambal, topped with a fried egg. The best use of yesterday's rice.",
+        },
+        {
+          id: "boeren",
+          t: "Boerenkoolstamppot met rookworst",
+          s: "Boerenkoolstamppot",
+          d: "easy",
+          time: "50 min",
+          serves: 4,
+          n: 122,
+          desc: "Mashed potatoes and curly kale with crispy bacon and smoked sausage. Winter on a plate.",
+        },
         { id: "poff", t: "Poffertjes", s: "Poffertjes", d: "easy", time: "35 min", serves: 4, n: 98, desc: "Small, fluffy buckwheat pancakes with butter and a snowfall of powdered sugar." },
-        { id: "erwten", t: "Erwtensoep", s: "Erwtensoep", d: "easy", time: "2 h 50", serves: 6, n: 76, desc: "Thick Dutch split pea soup with pork and smoked sausage. Done when a spoon stands up in it." },
-        { id: "spek", t: "Spekpannenkoeken", s: "Spekpannenkoeken", d: "easy", time: "40 min", serves: 4, n: 64, desc: "Large, thin Dutch pancakes with crispy bacon baked right into the batter. Serve with stroop." },
+        {
+          id: "erwten",
+          t: "Erwtensoep",
+          s: "Erwtensoep",
+          d: "easy",
+          time: "2 h 50",
+          serves: 6,
+          n: 76,
+          desc: "Thick Dutch split pea soup with pork and smoked sausage. Done when a spoon stands up in it.",
+        },
+        {
+          id: "spek",
+          t: "Spekpannenkoeken",
+          s: "Spekpannenkoeken",
+          d: "easy",
+          time: "40 min",
+          serves: 4,
+          n: 64,
+          desc: "Large, thin Dutch pancakes with crispy bacon baked right into the batter. Serve with stroop.",
+        },
       ];
       // Fixed per-slot "randomness", so a tossed hand never reshuffles.
       const SEED = [
@@ -1585,142 +1660,257 @@
       // ------------------------------------------------------------- decisions
       const GROUPS = ["Arrangement", "Interaction", "Card", "Rank & badges", "Scene"];
       const DECISIONS = [
-        { key: "arrange", g: "Arrangement", label: "Arrangement", opts: [
-          ["fan", "Fan", "A hand of cards: every card turns around one point far below the hand. Raise Curve for a tight, held-in-the-hand fan; lower it for a flatter one."],
-          ["arc", "Arc", "Cards stand apart on a wide curve, like a rainbow. Little is hidden, but it needs the width; with 6–7 cards it scales down."],
-          ["row", "Row", "A straight, overlapping line, like cards laid out on the counter. The calmest option and the easiest to read."],
-          ["cascade", "Staircase", "Each card a step lower than the one before, so #1 is also literally the highest card."],
-          ["spread", "Ribbon spread", "A casino spread: tight overlap, so only a strip of each card shows until you point at it. Very compact, and it hides a lot."],
-          ["tossed", "Tossed on the table", "Dropped by hand. Offsets are fixed per position, so the hand never reshuffles on reload."],
-        ]},
-        { key: "order", g: "Arrangement", label: "Order", opts: [
-          ["ltr", "1 → 5, left to right", "What you asked for. It reads like a ranking: left is best."],
-          ["middle", "#1 in the middle", "The option-6 original: #1 at the centre, 2 and 3 beside it, 4 and 5 on the outside. Reads as a 'hand', less as a list."],
-        ]},
-        { key: "stack", g: "Arrangement", label: "Which card is on top", opts: [
-          ["first", "#1 on top", "What you asked for: #1 covers #2, #2 covers #3, and so on. Lower cards show their right side, so markers move there."],
-          ["last", "#5 on top", "How players actually hold a hand: each card covers the one to its left, so every card's left edge, where the title starts, stays readable."],
-          ["middle", "Middle on top", "The centre card covers both neighbours, like the option-6 original."],
-        ]},
-        { key: "hover", g: "Interaction", label: "Pointing at a card", opts: [
-          ["rise", "Rise", "Slides up out of the hand along its own tilt. The option-6 behaviour."],
-          ["straighten", "Rise & straighten", "Comes up and turns upright, so the text is level while you read it."],
-          ["pull", "Pull forward", "Rises and grows about 10%, as if you'd taken it out of the hand to look at it."],
-          ["flip", "Flip over", "Turns over to show the back: the full description and a link. Playful, but on phones there is no hover."],
-          ["open", "Whole hand opens", "Pointing anywhere fans the whole hand wider, and the card under the pointer rises."],
-          ["none", "Nothing", "Static. The cursor change is the only sign it's clickable."],
-        ]},
-        { key: "neigh", g: "Interaction", label: "The other cards", opts: [
-          ["lean", "Lean away", "Neighbours tip away from the raised card, giving it room. The option-6 behaviour."],
-          ["fade", "Fade back", "Everything else dims, so the raised card is unmistakable. It flickers as you sweep across the hand."],
-          ["still", "Stay put", "Only the pointed card moves."],
-        ]},
-        { key: "entrance", g: "Interaction", label: "Arrival", opts: [
-          ["none", "Already there", "No entrance. Nothing to replay."],
-          ["dealt", "Dealt one by one", "Cards fly in from the left, one after another, as if dealt from a deck."],
-          ["fanopen", "Fan opens", "Starts as one closed stack and fans out."],
-          ["drop", "Drop in", "Each card falls into place with a small bounce."],
-        ]},
-        { key: "idle", g: "Interaction", label: "At rest", opts: [
-          ["still", "Still", "No motion until you point at something."],
-          ["breathe", "Breathing", "A barely-there sway, out of phase per card. Alive, but motion that never stops."],
-          ["peek", "#1 peeks up", "The #1 card sits a little higher than the rest, all the time."],
-        ]},
-        { key: "mobile", g: "Interaction", label: "On a phone", opts: [
-          ["shrink", "Shrink the fan", "Same hand, scaled to fit. Text gets small, and tapping opens the recipe straight away."],
-          ["swipe", "Swipe row", "The fan becomes a row of cards you swipe through. Honest about touch, but it's no longer a hand."],
-          ["pile", "Tap-through pile", "One card on top of a neat pile; tap it to send it to the back. Needs a separate open link on the real site."],
-        ]},
-        { key: "paper", g: "Card", label: "Card stock", opts: [
-          ["form", "Recipe form", "The /recipes card's own paper: cream in light mode, dark card stock in dark mode."],
-          ["index", "Index card", "White stock with blue rules and a red header line. Stays light in dark mode."],
-          ["kraft", "Kraft", "Brown recycled card. Warm, and good on the felt and wood backdrops."],
-          ["grid", "Graph paper", "Squared paper from a notebook. Feels more like a kitchen notebook than a card box."],
-        ]},
-        { key: "frame", g: "Card", label: "Printed frame", opts: [
-          ["double", "Double rule", "The /recipes frame."],
-          ["single", "Single rule", "Quieter, more modern."],
-          ["stitched", "Stitched", "A dashed line, like a sewn edge or a cut-out coupon."],
-          ["none", "None", "Plain paper."],
-        ]},
-        { key: "photo", g: "Card", label: "Photo", opts: [
-          ["inset", "Inset square", "Your uploaded square, whole, inside the frame. Same as /recipes."],
-          ["polaroid", "Polaroid", "The square in a white instant-photo border, slightly askew. The photo is still whole."],
-          ["bleed", "Full bleed", "Runs to the card's top edges. The biggest photo; the frame starts below it."],
-          ["thumb", "Corner thumbnail", "A small square tucked beside the title. The card becomes about the words."],
-          ["off", "No photo", "Text-only cards, like a recipe without a cover today."],
-        ]},
-        { key: "font", g: "Card", label: "Handwriting", opts: [
-          ["print", "Ballpoint print", "Segoe Print, standing in for Kalam, the font the site already loads for /recipes."],
-          ["inkfree", "Quick scrawl", "Ink Free: looser, faster handwriting."],
-          ["script", "Joined script", "Segoe Script: cursive, harder to read for long Dutch names."],
-          ["lucida", "Fountain pen", "Lucida Handwriting: formal and slanted."],
-          ["sans", "No handwriting", "The site's sans. Loses the 'written by Chique' feeling."],
-        ]},
-        { key: "ink", g: "Card", label: "Ink", opts: [
-          ["blue", "Blue ballpoint", "The /recipes ink."],
-          ["black", "Black felt-tip", "Bolder, more graphic."],
-          ["pencil", "Pencil", "Soft grey, like a recipe still being worked on. Weaker contrast."],
-          ["green", "Green", "An unusual pen. Reads as a personal touch."],
-        ]},
-        { key: "align", g: "Card", label: "Text alignment", opts: [
-          ["left", "Always left", "Like /recipes. When a card's left side is covered, its title starts underneath its neighbour."],
-          ["visible", "Toward the visible edge", "Titles and facts hug whichever side of each card isn't covered, so the beginning of every title stays readable."],
-          ["center", "Centered", "Symmetric. Covered edges cut both ends a little."],
-        ]},
-        { key: "desc", g: "Card", label: "Description", opts: [
-          ["off", "Off", "Title and facts only. Shorter cards."],
-          ["on", "Two lines", "Two ruled lines of description. Taller cards, and the fan gets taller with them."],
-        ]},
-        { key: "facts", g: "Card", label: "Facts row", opts: [
-          ["icons", "Time + serves", "The /recipes facts."],
-          ["count", "+ times cooked", "Adds ♥ 214, the popularity signal itself. Needs a real counter behind it."],
-          ["none", "None", "Cleaner. Time and serves move to the recipe page only."],
-        ]},
-        { key: "rank", g: "Rank & badges", label: "Rank marker", opts: [
-          ["pen", "Red pen circle", "#1 circled in red ballpoint, from option 6."],
-          ["corners", "Playing-card corners", "A big numeral and ♥ in two corners, like a real playing card. Made for a fanned hand: it sits on the visible edge."],
-          ["stamp", "Rubber stamp", "'Nº 1' stamped in red ink at an angle, slightly worn."],
-          ["ribbon", "Ribbon bookmark", "A red ribbon hangs from the top edge with the number on it."],
-          ["seal", "Wax seal", "A red wax seal pressed over the corner of the photo."],
-          ["water", "Big watermark", "A huge, faint numeral printed behind the text. Quiet, but it doesn't shout 'ranked'."],
-          ["none", "None", "No number on the cards; the order alone says it."],
-        ]},
-        { key: "crown", g: "Rank & badges", label: "Something extra for #1", opts: [
-          ["none", "Nothing", "#1 is just first."],
-          ["banner", "'Most cooked' banner", "A brand-orange label hangs off #1's bottom edge."],
-          ["star", "Gold star", "A gold star sticker on #1's corner, like a school-book reward."],
-          ["glow", "Warm glow", "#1 glows brand orange. Draws the eye most, and is the least 'paper' of the three."],
-        ]},
-        { key: "diff", g: "Rank & badges", label: "Difficulty", opts: [
-          ["tab", "Index tab", "The /recipes tab, tucked behind the top edge on the visible side."],
-          ["pill", "Pill", "A small pill in the facts row, like the detail page."],
-          ["spoons", "Spoons", "One to three wooden spoons. Cute; needs an aria-label to be read out."],
-          ["hidden", "Hidden", "Not shown on the home page."],
-        ]},
-        { key: "fastener", g: "Rank & badges", label: "Fastener", opts: [
-          ["none", "None", "You took the washi tape off. Nothing holds the cards; they're in a hand, after all."],
-          ["clip", "Paper clip", "A clip over the top edge."],
-          ["pin", "Push pin", "A red pin at the top. Suits the tossed and wood options, odd in a held hand."],
-          ["corners", "Photo corners", "Black corners holding the photo. Only shows on cards with a cover."],
-        ]},
-        { key: "backdrop", g: "Scene", label: "Backdrop", opts: [
-          ["page", "The page", "No texture, like /recipes. The cards are the only object."],
-          ["felt", "Card-table felt", "Green felt in a wooden rim: the hand is being played."],
-          ["box", "Out of the recipe box", "Cards rise out of a wooden recipe box. The box front hides each card's bottom, and pointing at a card pulls it out."],
-          ["wood", "Kitchen table", "Wooden planks, as if laid out on the table."],
-        ]},
-        { key: "layout", g: "Scene", label: "Section layout", opts: [
-          ["left", "Text left", "Heading and button left, hand right. The option-6 layout."],
-          ["center", "Text above", "Centred heading over a wide hand. More room for the fan."],
-          ["right", "Text right", "Hand first, words second."],
-        ]},
-        { key: "shadow", g: "Scene", label: "Shadow", opts: [
-          ["soft", "Soft", "The /recipes shadow."],
-          ["crisp", "Crisp offset", "A hard, flat shadow, more graphic and modern."],
-          ["float", "Floating", "Deep and blurred; the cards hover over the page."],
-          ["none", "None", "Flat. Just a hairline edge."],
-        ]},
+        {
+          key: "arrange",
+          g: "Arrangement",
+          label: "Arrangement",
+          opts: [
+            ["fan", "Fan", "A hand of cards: every card turns around one point far below the hand. Raise Curve for a tight, held-in-the-hand fan; lower it for a flatter one."],
+            ["arc", "Arc", "Cards stand apart on a wide curve, like a rainbow. Little is hidden, but it needs the width; with 6–7 cards it scales down."],
+            ["row", "Row", "A straight, overlapping line, like cards laid out on the counter. The calmest option and the easiest to read."],
+            ["cascade", "Staircase", "Each card a step lower than the one before, so #1 is also literally the highest card."],
+            ["spread", "Ribbon spread", "A casino spread: tight overlap, so only a strip of each card shows until you point at it. Very compact, and it hides a lot."],
+            ["tossed", "Tossed on the table", "Dropped by hand. Offsets are fixed per position, so the hand never reshuffles on reload."],
+          ],
+        },
+        {
+          key: "order",
+          g: "Arrangement",
+          label: "Order",
+          opts: [
+            ["ltr", "1 → 5, left to right", "What you asked for. It reads like a ranking: left is best."],
+            ["middle", "#1 in the middle", "The option-6 original: #1 at the centre, 2 and 3 beside it, 4 and 5 on the outside. Reads as a 'hand', less as a list."],
+          ],
+        },
+        {
+          key: "stack",
+          g: "Arrangement",
+          label: "Which card is on top",
+          opts: [
+            ["first", "#1 on top", "What you asked for: #1 covers #2, #2 covers #3, and so on. Lower cards show their right side, so markers move there."],
+            ["last", "#5 on top", "How players actually hold a hand: each card covers the one to its left, so every card's left edge, where the title starts, stays readable."],
+            ["middle", "Middle on top", "The centre card covers both neighbours, like the option-6 original."],
+          ],
+        },
+        {
+          key: "hover",
+          g: "Interaction",
+          label: "Pointing at a card",
+          opts: [
+            ["rise", "Rise", "Slides up out of the hand along its own tilt. The option-6 behaviour."],
+            ["straighten", "Rise & straighten", "Comes up and turns upright, so the text is level while you read it."],
+            ["pull", "Pull forward", "Rises and grows about 10%, as if you'd taken it out of the hand to look at it."],
+            ["flip", "Flip over", "Turns over to show the back: the full description and a link. Playful, but on phones there is no hover."],
+            ["open", "Whole hand opens", "Pointing anywhere fans the whole hand wider, and the card under the pointer rises."],
+            ["none", "Nothing", "Static. The cursor change is the only sign it's clickable."],
+          ],
+        },
+        {
+          key: "neigh",
+          g: "Interaction",
+          label: "The other cards",
+          opts: [
+            ["lean", "Lean away", "Neighbours tip away from the raised card, giving it room. The option-6 behaviour."],
+            ["fade", "Fade back", "Everything else dims, so the raised card is unmistakable. It flickers as you sweep across the hand."],
+            ["still", "Stay put", "Only the pointed card moves."],
+          ],
+        },
+        {
+          key: "entrance",
+          g: "Interaction",
+          label: "Arrival",
+          opts: [
+            ["none", "Already there", "No entrance. Nothing to replay."],
+            ["dealt", "Dealt one by one", "Cards fly in from the left, one after another, as if dealt from a deck."],
+            ["fanopen", "Fan opens", "Starts as one closed stack and fans out."],
+            ["drop", "Drop in", "Each card falls into place with a small bounce."],
+          ],
+        },
+        {
+          key: "idle",
+          g: "Interaction",
+          label: "At rest",
+          opts: [
+            ["still", "Still", "No motion until you point at something."],
+            ["breathe", "Breathing", "A barely-there sway, out of phase per card. Alive, but motion that never stops."],
+            ["peek", "#1 peeks up", "The #1 card sits a little higher than the rest, all the time."],
+          ],
+        },
+        {
+          key: "mobile",
+          g: "Interaction",
+          label: "On a phone",
+          opts: [
+            ["shrink", "Shrink the fan", "Same hand, scaled to fit. Text gets small, and tapping opens the recipe straight away."],
+            ["swipe", "Swipe row", "The fan becomes a row of cards you swipe through. Honest about touch, but it's no longer a hand."],
+            ["pile", "Tap-through pile", "One card on top of a neat pile; tap it to send it to the back. Needs a separate open link on the real site."],
+          ],
+        },
+        {
+          key: "paper",
+          g: "Card",
+          label: "Card stock",
+          opts: [
+            ["form", "Recipe form", "The /recipes card's own paper: cream in light mode, dark card stock in dark mode."],
+            ["index", "Index card", "White stock with blue rules and a red header line. Stays light in dark mode."],
+            ["kraft", "Kraft", "Brown recycled card. Warm, and good on the felt and wood backdrops."],
+            ["grid", "Graph paper", "Squared paper from a notebook. Feels more like a kitchen notebook than a card box."],
+          ],
+        },
+        {
+          key: "frame",
+          g: "Card",
+          label: "Printed frame",
+          opts: [
+            ["double", "Double rule", "The /recipes frame."],
+            ["single", "Single rule", "Quieter, more modern."],
+            ["stitched", "Stitched", "A dashed line, like a sewn edge or a cut-out coupon."],
+            ["none", "None", "Plain paper."],
+          ],
+        },
+        {
+          key: "photo",
+          g: "Card",
+          label: "Photo",
+          opts: [
+            ["inset", "Inset square", "Your uploaded square, whole, inside the frame. Same as /recipes."],
+            ["polaroid", "Polaroid", "The square in a white instant-photo border, slightly askew. The photo is still whole."],
+            ["bleed", "Full bleed", "Runs to the card's top edges. The biggest photo; the frame starts below it."],
+            ["thumb", "Corner thumbnail", "A small square tucked beside the title. The card becomes about the words."],
+            ["off", "No photo", "Text-only cards, like a recipe without a cover today."],
+          ],
+        },
+        {
+          key: "font",
+          g: "Card",
+          label: "Handwriting",
+          opts: [
+            ["print", "Ballpoint print", "Segoe Print, standing in for Kalam, the font the site already loads for /recipes."],
+            ["inkfree", "Quick scrawl", "Ink Free: looser, faster handwriting."],
+            ["script", "Joined script", "Segoe Script: cursive, harder to read for long Dutch names."],
+            ["lucida", "Fountain pen", "Lucida Handwriting: formal and slanted."],
+            ["sans", "No handwriting", "The site's sans. Loses the 'written by Chique' feeling."],
+          ],
+        },
+        {
+          key: "ink",
+          g: "Card",
+          label: "Ink",
+          opts: [
+            ["blue", "Blue ballpoint", "The /recipes ink."],
+            ["black", "Black felt-tip", "Bolder, more graphic."],
+            ["pencil", "Pencil", "Soft grey, like a recipe still being worked on. Weaker contrast."],
+            ["green", "Green", "An unusual pen. Reads as a personal touch."],
+          ],
+        },
+        {
+          key: "align",
+          g: "Card",
+          label: "Text alignment",
+          opts: [
+            ["left", "Always left", "Like /recipes. When a card's left side is covered, its title starts underneath its neighbour."],
+            ["visible", "Toward the visible edge", "Titles and facts hug whichever side of each card isn't covered, so the beginning of every title stays readable."],
+            ["center", "Centered", "Symmetric. Covered edges cut both ends a little."],
+          ],
+        },
+        {
+          key: "desc",
+          g: "Card",
+          label: "Description",
+          opts: [
+            ["off", "Off", "Title and facts only. Shorter cards."],
+            ["on", "Two lines", "Two ruled lines of description. Taller cards, and the fan gets taller with them."],
+          ],
+        },
+        {
+          key: "facts",
+          g: "Card",
+          label: "Facts row",
+          opts: [
+            ["icons", "Time + serves", "The /recipes facts."],
+            ["count", "+ times cooked", "Adds ♥ 214, the popularity signal itself. Needs a real counter behind it."],
+            ["none", "None", "Cleaner. Time and serves move to the recipe page only."],
+          ],
+        },
+        {
+          key: "rank",
+          g: "Rank & badges",
+          label: "Rank marker",
+          opts: [
+            ["pen", "Red pen circle", "#1 circled in red ballpoint, from option 6."],
+            ["corners", "Playing-card corners", "A big numeral and ♥ in two corners, like a real playing card. Made for a fanned hand: it sits on the visible edge."],
+            ["stamp", "Rubber stamp", "'Nº 1' stamped in red ink at an angle, slightly worn."],
+            ["ribbon", "Ribbon bookmark", "A red ribbon hangs from the top edge with the number on it."],
+            ["seal", "Wax seal", "A red wax seal pressed over the corner of the photo."],
+            ["water", "Big watermark", "A huge, faint numeral printed behind the text. Quiet, but it doesn't shout 'ranked'."],
+            ["none", "None", "No number on the cards; the order alone says it."],
+          ],
+        },
+        {
+          key: "crown",
+          g: "Rank & badges",
+          label: "Something extra for #1",
+          opts: [
+            ["none", "Nothing", "#1 is just first."],
+            ["banner", "'Most cooked' banner", "A brand-orange label hangs off #1's bottom edge."],
+            ["star", "Gold star", "A gold star sticker on #1's corner, like a school-book reward."],
+            ["glow", "Warm glow", "#1 glows brand orange. Draws the eye most, and is the least 'paper' of the three."],
+          ],
+        },
+        {
+          key: "diff",
+          g: "Rank & badges",
+          label: "Difficulty",
+          opts: [
+            ["tab", "Index tab", "The /recipes tab, tucked behind the top edge on the visible side."],
+            ["pill", "Pill", "A small pill in the facts row, like the detail page."],
+            ["spoons", "Spoons", "One to three wooden spoons. Cute; needs an aria-label to be read out."],
+            ["hidden", "Hidden", "Not shown on the home page."],
+          ],
+        },
+        {
+          key: "fastener",
+          g: "Rank & badges",
+          label: "Fastener",
+          opts: [
+            ["none", "None", "You took the washi tape off. Nothing holds the cards; they're in a hand, after all."],
+            ["clip", "Paper clip", "A clip over the top edge."],
+            ["pin", "Push pin", "A red pin at the top. Suits the tossed and wood options, odd in a held hand."],
+            ["corners", "Photo corners", "Black corners holding the photo. Only shows on cards with a cover."],
+          ],
+        },
+        {
+          key: "backdrop",
+          g: "Scene",
+          label: "Backdrop",
+          opts: [
+            ["page", "The page", "No texture, like /recipes. The cards are the only object."],
+            ["felt", "Card-table felt", "Green felt in a wooden rim: the hand is being played."],
+            ["box", "Out of the recipe box", "Cards rise out of a wooden recipe box. The box front hides each card's bottom, and pointing at a card pulls it out."],
+            ["wood", "Kitchen table", "Wooden planks, as if laid out on the table."],
+          ],
+        },
+        {
+          key: "layout",
+          g: "Scene",
+          label: "Section layout",
+          opts: [
+            ["left", "Text left", "Heading and button left, hand right. The option-6 layout."],
+            ["center", "Text above", "Centred heading over a wide hand. More room for the fan."],
+            ["right", "Text right", "Hand first, words second."],
+          ],
+        },
+        {
+          key: "shadow",
+          g: "Scene",
+          label: "Shadow",
+          opts: [
+            ["soft", "Soft", "The /recipes shadow."],
+            ["crisp", "Crisp offset", "A hard, flat shadow, more graphic and modern."],
+            ["float", "Floating", "Deep and blurred; the cards hover over the page."],
+            ["none", "None", "Flat. Just a hairline edge."],
+          ],
+        },
       ];
       const SLIDERS = [
         { key: "count", g: "Arrangement", label: "Cards", min: 3, max: 7, step: 1, fmt: (v) => v },
@@ -1735,19 +1925,107 @@
       ];
 
       const BASE = {
-        arrange: "fan", order: "ltr", stack: "first", hover: "rise", neigh: "lean", entrance: "none", idle: "still", mobile: "shrink",
-        paper: "form", frame: "double", photo: "inset", font: "print", ink: "blue", align: "left", desc: "off", facts: "icons",
-        rank: "pen", crown: "none", diff: "tab", fastener: "none", backdrop: "page", layout: "left", shadow: "soft",
-        count: 5, spread: 44, curve: 72, overlap: 35, width: 224, jitter: 0, lift: 64, lean: 7, radius: 5,
+        arrange: "fan",
+        order: "ltr",
+        stack: "first",
+        hover: "rise",
+        neigh: "lean",
+        entrance: "none",
+        idle: "still",
+        mobile: "shrink",
+        paper: "form",
+        frame: "double",
+        photo: "inset",
+        font: "print",
+        ink: "blue",
+        align: "left",
+        desc: "off",
+        facts: "icons",
+        rank: "pen",
+        crown: "none",
+        diff: "tab",
+        fastener: "none",
+        backdrop: "page",
+        layout: "left",
+        shadow: "soft",
+        count: 5,
+        spread: 44,
+        curve: 72,
+        overlap: 35,
+        width: 224,
+        jitter: 0,
+        lift: 64,
+        lean: 7,
+        radius: 5,
       };
       const PRESETS = [
         { name: "Option 6, as asked", s: {} },
-        { name: "Poker night", s: { spread: 52, curve: 82, paper: "index", frame: "none", rank: "corners", crown: "star", backdrop: "felt", hover: "straighten", entrance: "dealt", shadow: "crisp", font: "inkfree", ink: "black", diff: "pill", align: "visible", layout: "center" } },
-        { name: "Out of the recipe box", s: { spread: 34, curve: 58, backdrop: "box", hover: "pull", lift: 110, entrance: "fanopen", rank: "ribbon", idle: "peek", align: "visible", layout: "center" } },
-        { name: "Kitchen table", s: { arrange: "tossed", overlap: 12, backdrop: "wood", paper: "kraft", photo: "polaroid", rank: "stamp", fastener: "pin", jitter: 2, hover: "straighten", neigh: "still", entrance: "drop", ink: "black", frame: "none", layout: "center", lift: 30 } },
+        {
+          name: "Poker night",
+          s: {
+            spread: 52,
+            curve: 82,
+            paper: "index",
+            frame: "none",
+            rank: "corners",
+            crown: "star",
+            backdrop: "felt",
+            hover: "straighten",
+            entrance: "dealt",
+            shadow: "crisp",
+            font: "inkfree",
+            ink: "black",
+            diff: "pill",
+            align: "visible",
+            layout: "center",
+          },
+        },
+        {
+          name: "Out of the recipe box",
+          s: { spread: 34, curve: 58, backdrop: "box", hover: "pull", lift: 110, entrance: "fanopen", rank: "ribbon", idle: "peek", align: "visible", layout: "center" },
+        },
+        {
+          name: "Kitchen table",
+          s: {
+            arrange: "tossed",
+            overlap: 12,
+            backdrop: "wood",
+            paper: "kraft",
+            photo: "polaroid",
+            rank: "stamp",
+            fastener: "pin",
+            jitter: 2,
+            hover: "straighten",
+            neigh: "still",
+            entrance: "drop",
+            ink: "black",
+            frame: "none",
+            layout: "center",
+            lift: 30,
+          },
+        },
         { name: "Quiet row", s: { arrange: "row", overlap: -6, rank: "water", frame: "single", layout: "center", neigh: "fade", lift: 20, shadow: "float", desc: "on", facts: "count", diff: "pill" } },
-        { name: "Staircase", s: { arrange: "cascade", overlap: 42, rank: "ribbon", paper: "grid", hover: "pull", crown: "banner", entrance: "dealt", font: "lucida", ink: "green", frame: "none", align: "visible", lift: 40 } },
-        { name: "Rainbow arc", s: { arrange: "arc", overlap: 6, curve: 40, rank: "seal", crown: "glow", photo: "bleed", frame: "stitched", idle: "breathe", entrance: "fanopen", layout: "center", hover: "flip", lift: 30 } },
+        {
+          name: "Staircase",
+          s: {
+            arrange: "cascade",
+            overlap: 42,
+            rank: "ribbon",
+            paper: "grid",
+            hover: "pull",
+            crown: "banner",
+            entrance: "dealt",
+            font: "lucida",
+            ink: "green",
+            frame: "none",
+            align: "visible",
+            lift: 40,
+          },
+        },
+        {
+          name: "Rainbow arc",
+          s: { arrange: "arc", overlap: 6, curve: 40, rank: "seal", crown: "glow", photo: "bleed", frame: "stitched", idle: "breathe", entrance: "fanopen", layout: "center", hover: "flip", lift: 30 },
+        },
       ];
       const S = { ...BASE };
       const V = { theme: "dark", vp: "desk", covers: "all" };
@@ -1755,10 +2033,19 @@
 
       // ------------------------------------------------------------- helpers
       const $ = (id) => document.getElementById(id);
-      const hz = $("hz"), stage = $("stage"), wrap = $("wrap"), surface = $("surface");
+      const hz = $("hz"),
+        stage = $("stage"),
+        wrap = $("wrap"),
+        surface = $("surface");
       const dish = (id) => `<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#d-${id}"/></svg>`;
       const ico = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
-      const FONTS = { print: '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive', inkfree: '"Ink Free", "Segoe Print", cursive', script: '"Segoe Script", "Brush Script MT", cursive', lucida: '"Lucida Handwriting", "Segoe Script", cursive', sans: 'var(--sans)' };
+      const FONTS = {
+        print: '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive',
+        inkfree: '"Ink Free", "Segoe Print", cursive',
+        script: '"Segoe Script", "Brush Script MT", cursive',
+        lucida: '"Lucida Handwriting", "Segoe Script", cursive',
+        sans: "var(--sans)",
+      };
       const INK = { blue: ["#2b3f9e", "oklch(0.86 0.09 262)"], black: ["#1f1d1b", "#f1ece2"], pencil: ["#66625d", "#b9b4ad"], green: ["#1f6b3a", "#9fd8b0"] };
       const isPhone = () => V.vp === "phone";
       const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1778,13 +2065,20 @@
       function rankMarker(rank) {
         const n = rank + 1;
         switch (S.rank) {
-          case "pen": return `<span class="rk rk-pen" aria-hidden="true">#${n}</span>`;
-          case "corners": return `<span class="rk rk-corner a" aria-hidden="true">${n}<i>♥</i></span><span class="rk rk-corner b" aria-hidden="true">${n}<i>♥</i></span>`;
-          case "stamp": return `<span class="rk rk-stamp" aria-hidden="true">Nº ${n}</span>`;
-          case "ribbon": return `<span class="rk rk-ribbon" aria-hidden="true">${n}</span>`;
-          case "seal": return `<span class="rk rk-seal" aria-hidden="true"><span>${n}</span></span>`;
-          case "water": return `<span class="rk rk-water" aria-hidden="true">${n}</span>`;
-          default: return "";
+          case "pen":
+            return `<span class="rk rk-pen" aria-hidden="true">#${n}</span>`;
+          case "corners":
+            return `<span class="rk rk-corner a" aria-hidden="true">${n}<i>♥</i></span><span class="rk rk-corner b" aria-hidden="true">${n}<i>♥</i></span>`;
+          case "stamp":
+            return `<span class="rk rk-stamp" aria-hidden="true">Nº ${n}</span>`;
+          case "ribbon":
+            return `<span class="rk rk-ribbon" aria-hidden="true">${n}</span>`;
+          case "seal":
+            return `<span class="rk rk-seal" aria-hidden="true"><span>${n}</span></span>`;
+          case "water":
+            return `<span class="rk rk-water" aria-hidden="true">${n}</span>`;
+          default:
+            return "";
         }
       }
       function photoHTML(r) {
@@ -1815,9 +2109,13 @@
               ? `<svg class="fx-pin" viewBox="0 0 26 30" aria-hidden="true"><ellipse cx="15" cy="27" rx="7" ry="2.5" fill="#000" opacity=".3"/><path d="M13 16 L14 28" stroke="#9aa0a6" stroke-width="2"/><circle cx="13" cy="11" r="10" fill="#c8302a"/><circle cx="10" cy="8" r="3.5" fill="#f08a7f" opacity=".8"/></svg>`
               : "";
         const crown =
-          rank !== 0 ? "" :
-          S.crown === "banner" ? `<span class="cr-banner" aria-hidden="true">★ Most cooked</span>` :
-          S.crown === "star" ? `<svg class="cr-star" viewBox="0 0 62 62" aria-hidden="true"><path d="M31 3 L38.6 21.6 L58.6 22.8 L43 35.6 L48.2 55 L31 44 L13.8 55 L19 35.6 L3.4 22.8 L23.4 21.6 Z" fill="#f2c230" stroke="#b8860b" stroke-width="2" stroke-linejoin="round"/><text x="31" y="38" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#6b4a05">#1</text></svg>` : "";
+          rank !== 0
+            ? ""
+            : S.crown === "banner"
+              ? `<span class="cr-banner" aria-hidden="true">★ Most cooked</span>`
+              : S.crown === "star"
+                ? `<svg class="cr-star" viewBox="0 0 62 62" aria-hidden="true"><path d="M31 3 L38.6 21.6 L58.6 22.8 L43 35.6 L48.2 55 L31 44 L13.8 55 L19 35.6 L3.4 22.8 L23.4 21.6 Z" fill="#f2c230" stroke="#b8860b" stroke-width="2" stroke-linejoin="round"/><text x="31" y="38" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#6b4a05">#1</text></svg>`
+                : "";
         const tab = S.diff === "tab" ? `<span class="tab ${r.d}"><span class="sr">Difficulty: </span>${r.d}</span>` : "";
         const desc = S.desc === "on" ? `<p>${r.desc}</p>` : "";
         const back =
@@ -1844,7 +2142,10 @@
         </article>`;
       }
 
-      let cards = [], CH = 300, H = null, pileTop = 0;
+      let cards = [],
+        CH = 300,
+        H = null,
+        pileTop = 0;
       function build() {
         const n = S.count;
         const map = rankOfSlot(n);
@@ -1878,13 +2179,17 @@
 
       // --------------------------------------------------------------- layout
       function basePoses() {
-        const n = cards.length, mid = (n - 1) / 2, cw = S.width;
+        const n = cards.length,
+          mid = (n - 1) / 2,
+          cw = S.width;
         const P = 1400 - S.curve * 12;
         const step = cw * (1 - S.overlap / 100);
         const map = rankOfSlot(n);
         return cards.map((_, k) => {
           const t = k - mid;
-          let x = 0, y = 0, r = 0;
+          let x = 0,
+            y = 0,
+            r = 0;
           switch (S.arrange) {
             case "fan": {
               const a = n > 1 ? (t * S.spread) / (n - 1) : 0;
@@ -1902,10 +2207,22 @@
               r = (Math.asin(x / Rr) * 180) / Math.PI;
               break;
             }
-            case "row": x = t * step; break;
-            case "cascade": x = t * step; y = k * CH * 0.11; r = -1.5; break;
-            case "spread": x = t * cw * (1 - Math.max(S.overlap, 62) / 100); break;
-            case "tossed": x = t * step; y = SEED[k].y * 44; r = SEED[k].r * 11; break;
+            case "row":
+              x = t * step;
+              break;
+            case "cascade":
+              x = t * step;
+              y = k * CH * 0.11;
+              r = -1.5;
+              break;
+            case "spread":
+              x = t * cw * (1 - Math.max(S.overlap, 62) / 100);
+              break;
+            case "tossed":
+              x = t * step;
+              y = SEED[k].y * 44;
+              r = SEED[k].r * 11;
+              break;
           }
           r += SEED[k].j * S.jitter;
           y += SEED[k].j2 * S.jitter * 1.5;
@@ -1926,7 +2243,8 @@
           return { x: depth * 7, y: depth * 7, r: depth === 0 ? -1 : depth % 2 ? 2.5 : -3, lift: 0, s: 1, z: n - depth };
         });
       }
-      let lastScale = 1, anyCovered = false;
+      let lastScale = 1,
+        anyCovered = false;
       function layout(initial) {
         const n = cards.length;
         const map = rankOfSlot(n);
@@ -1951,14 +2269,16 @@
         const zs = cards.map((_, k) => (pile ? poses[k].z : zOf(k, n, map)));
         const sides = cards.map((_, k) => {
           if (pile) return "l";
-          const right = poses[k + 1], left = poses[k - 1];
+          const right = poses[k + 1],
+            left = poses[k - 1];
           const rightCovered = right && right.x - poses[k].x < cw * 0.97 && zs[k + 1] > zs[k];
           const leftCovered = left && poses[k].x - left.x < cw * 0.97 && zs[k - 1] > zs[k];
           if (rightCovered && leftCovered) return "c";
           return rightCovered ? "l" : leftCovered ? "r" : null;
         });
         anyCovered = sides.some((x) => x);
-        const rs = sides.filter((x) => x === "r").length, ls = sides.filter((x) => x === "l").length;
+        const rs = sides.filter((x) => x === "r").length,
+          ls = sides.filter((x) => x === "l").length;
         const fallback = rs > ls ? "r" : "l";
         cards.forEach((c, k) => (c.dataset.side = sides[k] && sides[k] !== "c" ? sides[k] : fallback));
 
@@ -1966,7 +2286,11 @@
         const h = pile ? null : H;
         const active = poses.map((p) => ({ ...p }));
         if (h !== null && S.hover !== "none") {
-          if (S.hover === "open") active.forEach((p) => { p.x *= 1.16; p.r *= 1.3; });
+          if (S.hover === "open")
+            active.forEach((p) => {
+              p.x *= 1.16;
+              p.r *= 1.3;
+            });
           const p = active[h];
           p.lift += S.lift;
           if (S.hover === "straighten") p.r = 0;
@@ -2016,8 +2340,9 @@
         });
 
         if (boxH) {
-          const bf = $("bf"), bb = $("bb");
-          const w = Math.min(bw + 40, (avail / sc) - 10);
+          const bf = $("bf"),
+            bb = $("bb");
+          const w = Math.min(bw + 40, avail / sc - 10);
           bf.style.width = w + "px";
           bf.style.height = boxH + "px";
           bf.style.top = height - boxH - 6 + "px";
@@ -2038,7 +2363,9 @@
           if (S.entrance === "dealt") from = `translate(${-(hz.clientWidth / lastScale) / 2 - 300}px, 160px) rotate(-38deg)`;
           if (S.entrance === "fanopen") from = `translate(0px, 30px) rotate(0deg)`;
           if (S.entrance === "drop") {
-            from = end[k].replace(/translate\(([^,]+), ([^)]+)\)/, (m, a, b) => `translate(${a}, ${parseFloat(b) - 420}px)`).replace(/rotate\(([^)]+)deg\)/, (m, a) => `rotate(${parseFloat(a) + (k % 2 ? 16 : -16)}deg)`);
+            from = end[k]
+              .replace(/translate\(([^,]+), ([^)]+)\)/, (m, a, b) => `translate(${a}, ${parseFloat(b) - 420}px)`)
+              .replace(/rotate\(([^)]+)deg\)/, (m, a) => `rotate(${parseFloat(a) + (k % 2 ? 16 : -16)}deg)`);
             c.style.opacity = "0";
           }
           c.style.transform = from;
@@ -2061,31 +2388,56 @@
         const c = e.target.closest(".card");
         if (!c || e.pointerType === "touch" || isPhone()) return;
         const k = +c.dataset.slot;
-        if (H !== k) { H = k; layout(); }
+        if (H !== k) {
+          H = k;
+          layout();
+        }
       });
-      stage.addEventListener("pointerleave", () => { if (H !== null) { H = null; layout(); } });
+      stage.addEventListener("pointerleave", () => {
+        if (H !== null) {
+          H = null;
+          layout();
+        }
+      });
       stage.addEventListener("focusin", (e) => {
         const c = e.target.closest(".card");
-        if (c) { H = +c.dataset.slot; layout(); }
+        if (c) {
+          H = +c.dataset.slot;
+          layout();
+        }
       });
-      stage.addEventListener("focusout", () => { H = null; layout(); });
+      stage.addEventListener("focusout", () => {
+        H = null;
+        layout();
+      });
       stage.addEventListener("click", (e) => {
         e.preventDefault();
         if (!hz.classList.contains("pile")) return;
         const c = e.target.closest(".card");
-        if (c && +c.dataset.slot === pileTop) { pileTop = (pileTop + 1) % cards.length; layout(); }
+        if (c && +c.dataset.slot === pileTop) {
+          pileTop = (pileTop + 1) % cards.length;
+          layout();
+        }
       });
-      document.addEventListener("click", (e) => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
+      document.addEventListener("click", (e) => {
+        if (e.target.closest('a[href="#"]')) e.preventDefault();
+      });
 
       // ---------------------------------------------------------------- panel
       const LAYOUT_ONLY = new Set(["arrange", "order", "stack", "neigh", "idle", "spread", "curve", "overlap", "jitter", "lift", "lean", "mobile", "layout", "shadow", "align"]);
       function renderPanel() {
         $("groups").innerHTML = GROUPS.map((g) => {
           const decs = DECISIONS.filter((d) => d.g === g)
-            .map((d) => `<div class="dec" data-key="${d.key}"><div class="dec-label">${d.label}</div><div class="opts">${d.opts.map((o) => `<button data-v="${o[0]}" aria-pressed="false">${o[1]}${o[0] === BASE[d.key] ? '<span class="tag">•</span>' : ""}</button>`).join("")}</div><p class="why"></p></div>`)
+            .map(
+              (d) =>
+                `<div class="dec" data-key="${d.key}"><div class="dec-label">${d.label}</div><div class="opts">${d.opts.map((o) => `<button data-v="${o[0]}" aria-pressed="false">${o[1]}${o[0] === BASE[d.key] ? '<span class="tag">•</span>' : ""}</button>`).join("")}</div><p class="why"></p></div>`
+            )
             .join("");
           const sls = SLIDERS.filter((s) => s.g === g)
-            .map((s) => `<div class="sl" data-key="${s.key}"><label>${s.label}<output></output></label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}"><span class="off-why"></span></div>`)
+            .map(
+              (s) =>
+                `<div class="sl" data-key="${s.key}"><label>${s.label}<output></output></label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}"><span class="off-why"></span></div>`
+            )
             .join("");
           return `<details class="grp" open><summary>${g}</summary>${decs}${sls ? `<div class="finetune"><b>Fine-tune</b>${sls}</div>` : ""}</details>`;
         }).join("");
@@ -2102,18 +2454,24 @@
           el.querySelector("output").textContent = s.fmt(S[s.key]);
           const off = (s.only && !s.only.includes(S.arrange)) || (s.when && !s.when());
           el.classList.toggle("off", !!off);
-          el.querySelector(".off-why").textContent = s.only && !s.only.includes(S.arrange) ? `Only used by: ${s.only.map((a) => opt("arrange", a)[1]).join(", ")}` : s.when ? "Only with 'Lean away'" : "";
+          el.querySelector(".off-why").textContent =
+            s.only && !s.only.includes(S.arrange) ? `Only used by: ${s.only.map((a) => opt("arrange", a)[1]).join(", ")}` : s.when ? "Only with 'Lean away'" : "";
         }
         document.querySelectorAll("#presets button").forEach((b) => {
           const p = { ...BASE, ...PRESETS[b.dataset.i].s };
-          b.classList.toggle("on", Object.keys(BASE).every((k) => p[k] === S[k]));
+          b.classList.toggle(
+            "on",
+            Object.keys(BASE).every((k) => p[k] === S[k])
+          );
         });
         document.querySelectorAll(".seg[data-ctl]").forEach((sg) => sg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === V[sg.dataset.ctl])));
       }
       function update(keys, withEntrance) {
         const layoutOnly = keys.every((k) => LAYOUT_ONLY.has(k));
-        if (layoutOnly) { applyVars(); layout(); }
-        else build();
+        if (layoutOnly) {
+          applyVars();
+          layout();
+        } else build();
         if (withEntrance) entrance();
         syncPanel();
         verdict();
@@ -2125,7 +2483,10 @@
         const key = b.closest(".dec").dataset.key;
         if (S[key] === b.dataset.v) return;
         S[key] = b.dataset.v;
-        if (key === "mobile" && !isPhone()) { V.vp = "phone"; surface.classList.add("phone"); }
+        if (key === "mobile" && !isPhone()) {
+          V.vp = "phone";
+          surface.classList.add("phone");
+        }
         update([key], key === "entrance" || key === "arrange");
       });
       $("groups").addEventListener("input", (e) => {
@@ -2133,7 +2494,15 @@
         if (!el) return;
         const key = el.dataset.key;
         S[key] = +e.target.value;
-        if (key === "width") { applyVars(); measure(); layout(); syncPanel(); verdict(); writeHash(); return; }
+        if (key === "width") {
+          applyVars();
+          measure();
+          layout();
+          syncPanel();
+          verdict();
+          writeHash();
+          return;
+        }
         update([key], false);
       });
       $("presets").innerHTML = PRESETS.map((p, i) => `<button data-i="${i}">${p.name}</button>`).join("");
@@ -2143,7 +2512,10 @@
         Object.assign(S, BASE, PRESETS[b.dataset.i].s);
         update(["paper"], true);
       });
-      $("reset").addEventListener("click", () => { Object.assign(S, BASE); update(["paper"], false); });
+      $("reset").addEventListener("click", () => {
+        Object.assign(S, BASE);
+        update(["paper"], false);
+      });
       $("surprise").addEventListener("click", () => {
         for (const d of DECISIONS) S[d.key] = d.opts[Math.floor(Math.random() * d.opts.length)][0];
         for (const s of SLIDERS) if (s.key !== "count" && s.key !== "width") S[s.key] = +(s.min + Math.random() * (s.max - s.min)).toFixed(s.step < 1 ? 1 : 0);
@@ -2166,7 +2538,12 @@
       new ResizeObserver(() => layout()).observe(hz);
       $("copy").addEventListener("click", async () => {
         const ta = $("spec");
-        try { await navigator.clipboard.writeText(ta.value); } catch { ta.select(); document.execCommand("copy"); }
+        try {
+          await navigator.clipboard.writeText(ta.value);
+        } catch {
+          ta.select();
+          document.execCommand("copy");
+        }
         $("copied").classList.add("on");
         setTimeout(() => $("copied").classList.remove("on"), 1400);
       });
@@ -2177,55 +2554,98 @@
         const n = S.count;
         const overlapping = anyCovered;
         if (overlapping && S.stack === "first" && S.order === "ltr" && S.align === "left" && !(isPhone() && S.mobile !== "shrink"))
-          F.push(["bad", "<b>#1 on top, reading left to right, covers each lower card's left edge</b>, which is where its title starts. Markers and the tab have already moved to the visible right side; set <em>Text alignment → Toward the visible edge</em> so titles follow. Card players fan the other way (<em>#5 on top</em>) for exactly this reason."]);
-        if (overlapping && S.stack === "first" && S.align === "visible") F.push(["ok", "Titles hug each card's uncovered right edge, so #1 can stay on top and every title still reads from its first letter."]);
-        if (S.hover === "flip") F.push(["bad", "<b>Flip puts the description on the back.</b> Phones have no hover, so touch visitors never see it. The real version needs a tap-to-flip control, and the card's link already takes the tap."]);
-        if (S.arrange === "spread" || (S.arrange === "fan" && S.spread < 22)) F.push(["bad", "<b>Most of every card is hidden</b> until you point at it. On a phone nothing ever reveals it, so check <em>On a phone</em>."]);
-        if (lastScale < 0.82 && !isPhone()) F.push(["info", `At this width the hand is scaled to <b>${Math.round(lastScale * 100)}%</b> to fit, so text gets small. Use fewer or narrower cards, a tighter fan, or <em>Text above</em>.`]);
-        if (S.entrance !== "none") F.push(["info", "The arrival should play when the section scrolls into view (an IntersectionObserver in a small client component), once, and never under <code>prefers-reduced-motion</code>. This preview already skips it under reduced motion."]);
+          F.push([
+            "bad",
+            "<b>#1 on top, reading left to right, covers each lower card's left edge</b>, which is where its title starts. Markers and the tab have already moved to the visible right side; set <em>Text alignment → Toward the visible edge</em> so titles follow. Card players fan the other way (<em>#5 on top</em>) for exactly this reason.",
+          ]);
+        if (overlapping && S.stack === "first" && S.align === "visible")
+          F.push(["ok", "Titles hug each card's uncovered right edge, so #1 can stay on top and every title still reads from its first letter."]);
+        if (S.hover === "flip")
+          F.push([
+            "bad",
+            "<b>Flip puts the description on the back.</b> Phones have no hover, so touch visitors never see it. The real version needs a tap-to-flip control, and the card's link already takes the tap.",
+          ]);
+        if (S.arrange === "spread" || (S.arrange === "fan" && S.spread < 22))
+          F.push(["bad", "<b>Most of every card is hidden</b> until you point at it. On a phone nothing ever reveals it, so check <em>On a phone</em>."]);
+        if (lastScale < 0.82 && !isPhone())
+          F.push([
+            "info",
+            `At this width the hand is scaled to <b>${Math.round(lastScale * 100)}%</b> to fit, so text gets small. Use fewer or narrower cards, a tighter fan, or <em>Text above</em>.`,
+          ]);
+        if (S.entrance !== "none")
+          F.push([
+            "info",
+            "The arrival should play when the section scrolls into view (an IntersectionObserver in a small client component), once, and never under <code>prefers-reduced-motion</code>. This preview already skips it under reduced motion.",
+          ]);
         if (S.idle === "breathe") F.push(["info", "Motion that never stops. It must switch off under <code>prefers-reduced-motion</code>, and it competes with the hero for attention."]);
-        if (S.font !== "print") F.push(["info", `The site already loads <b>Kalam</b> for /recipes (this preview stands in with Segoe Print). <em>${opt("font", S.font)[1]}</em> means ${S.font === "sans" ? "no handwriting at all, so home and /recipes stop matching" : "loading a second webfont through <code>next/font</code>"}.`]);
-        if (S.paper !== "form") F.push(["info", `<em>${opt("paper", S.paper)[1]}</em> differs from the /recipes card, so the same recipe would look different on the two pages.${V.theme === "dark" ? " It also stays light in dark mode, making it the brightest thing on the page." : ""}`]);
-        if (S.backdrop !== "page") F.push(["info", "A backdrop breaks /recipes decision 10 ('the page, untextured'). On the home page it's one contained section, so the seam problem that decision feared is smaller here."]);
-        if (S.backdrop === "box") F.push(["info", "<b>The box front hides the bottom third of every card</b>, so facts and difficulty pills sink inside until a card is pulled out. Keep the lift high (≥ 90px)."]);
+        if (S.font !== "print")
+          F.push([
+            "info",
+            `The site already loads <b>Kalam</b> for /recipes (this preview stands in with Segoe Print). <em>${opt("font", S.font)[1]}</em> means ${S.font === "sans" ? "no handwriting at all, so home and /recipes stop matching" : "loading a second webfont through <code>next/font</code>"}.`,
+          ]);
+        if (S.paper !== "form")
+          F.push([
+            "info",
+            `<em>${opt("paper", S.paper)[1]}</em> differs from the /recipes card, so the same recipe would look different on the two pages.${V.theme === "dark" ? " It also stays light in dark mode, making it the brightest thing on the page." : ""}`,
+          ]);
+        if (S.backdrop !== "page")
+          F.push(["info", "A backdrop breaks /recipes decision 10 ('the page, untextured'). On the home page it's one contained section, so the seam problem that decision feared is smaller here."]);
+        if (S.backdrop === "box")
+          F.push(["info", "<b>The box front hides the bottom third of every card</b>, so facts and difficulty pills sink inside until a card is pulled out. Keep the lift high (≥ 90px)."]);
         if (S.fastener !== "none") F.push(["info", "You took the tape off; a fastener puts one back. The recipe-box decisions chose tape over clips and corners for the grid."]);
         if (S.fastener === "corners" && (S.photo === "off" || V.covers === "none")) F.push(["info", "Photo corners only show on cards that have a photo. Here, that's none."]);
-        if (S.facts === "count" || S.crown !== "none" || S.rank !== "none") F.push(["info", "Everything rank-shaped needs a real order behind it: a hand-picked <code>featured_rank</code> column, or a view / 'I cooked this' counter. The ♥ numbers here are made up."]);
+        if (S.facts === "count" || S.crown !== "none" || S.rank !== "none")
+          F.push([
+            "info",
+            "Everything rank-shaped needs a real order behind it: a hand-picked <code>featured_rank</code> column, or a view / 'I cooked this' counter. The ♥ numbers here are made up.",
+          ]);
         if (S.rank !== "none") F.push(["ok", "Rank markers are <code>aria-hidden</code>; each link carries a hidden 'Number 1:' instead, so screen readers hear the rank once."]);
-        if (S.diff === "spoons") F.push(["info", "Spoons are pictures. They carry <code>aria-label=\"Difficulty: easy\"</code> so the difficulty is still read out."]);
+        if (S.diff === "spoons") F.push(["info", 'Spoons are pictures. They carry <code>aria-label="Difficulty: easy"</code> so the difficulty is still read out.']);
         if (isPhone() && S.mobile === "pile") F.push(["info", "In the pile, a tap moves to the next card, so opening a recipe needs its own button. The stretched link can't do both."]);
         if (isPhone() && S.mobile === "shrink") F.push(["info", `On a phone the hand is drawn at <b>${Math.round(lastScale * 100)}%</b>. There is no hover, so the first tap opens the recipe.`]);
         const near = S.paper === "form" && S.frame === "double" && ["inset", "off"].includes(S.photo) && S.diff === "tab" && S.font === "print" && S.ink === "blue";
-        F.push(near
-          ? ["ok", "This is still the /recipes <code>RecipeCard</code> with no tape: one 'fanned' variant covers it. Its <code>nth-child</code> tilt and <code>--card-lift</code> hover must switch off inside the hand, because the hand sets the rotation itself."]
-          : ["info", "This card no longer matches the /recipes <code>RecipeCard</code>, so either a second card component or new props on the existing one."]);
-        F.push(["info", "This preview animates <code>transform</code> directly, which RecipeCard avoids because the browser blurs rotated text during motion. If the lift looks soft, port the <code>--card-lift</code> trick."]);
+        F.push(
+          near
+            ? [
+                "ok",
+                "This is still the /recipes <code>RecipeCard</code> with no tape: one 'fanned' variant covers it. Its <code>nth-child</code> tilt and <code>--card-lift</code> hover must switch off inside the hand, because the hand sets the rotation itself.",
+              ]
+            : ["info", "This card no longer matches the /recipes <code>RecipeCard</code>, so either a second card component or new props on the existing one."]
+        );
+        F.push([
+          "info",
+          "This preview animates <code>transform</code> directly, which RecipeCard avoids because the browser blurs rotated text during motion. If the lift looks soft, port the <code>--card-lift</code> trick.",
+        ]);
         return F;
       }
       function verdict() {
         $("picks").innerHTML =
-          DECISIONS.map((d) => `<div><dt>${d.label}</dt><dd>${opt(d.key, S[d.key])[1]}</dd></div>`).join("") +
-          SLIDERS.map((s) => `<div><dt>${s.label}</dt><dd>${s.fmt(S[s.key])}</dd></div>`).join("");
+          DECISIONS.map((d) => `<div><dt>${d.label}</dt><dd>${opt(d.key, S[d.key])[1]}</dd></div>`).join("") + SLIDERS.map((s) => `<div><dt>${s.label}</dt><dd>${s.fmt(S[s.key])}</dd></div>`).join("");
         const F = flags();
         const ord = { bad: 0, info: 1, ok: 2 };
         F.sort((a, b) => ord[a[0]] - ord[b[0]]);
         $("flags").innerHTML = F.map(([k, t]) => `<li class="${k}">${t}</li>`).join("");
         $("spec").value =
-          "Chique's hand picks: " +
-          DECISIONS.map((d) => `${d.label}: ${opt(d.key, S[d.key])[1]}`).join(" · ") +
-          " | Fine-tune: " +
-          SLIDERS.map((s) => `${s.label} ${s.fmt(S[s.key])}`).join(" · ");
+          "Chique's hand picks: " + DECISIONS.map((d) => `${d.label}: ${opt(d.key, S[d.key])[1]}`).join(" · ") + " | Fine-tune: " + SLIDERS.map((s) => `${s.label} ${s.fmt(S[s.key])}`).join(" · ");
       }
       function writeHash() {
-        history.replaceState(null, "", "#" + Object.keys(BASE).map((k) => `${k}=${S[k]}`).join("&"));
+        history.replaceState(
+          null,
+          "",
+          "#" +
+            Object.keys(BASE)
+              .map((k) => `${k}=${S[k]}`)
+              .join("&")
+        );
       }
       function readHash() {
         const p = new URLSearchParams(location.hash.slice(1));
         for (const k of Object.keys(BASE)) {
           if (!p.has(k)) continue;
           const v = p.get(k);
-          if (typeof BASE[k] === "number") { if (!isNaN(+v)) S[k] = +v; }
-          else if (DECISIONS.find((d) => d.key === k)?.opts.some((o) => o[0] === v)) S[k] = v;
+          if (typeof BASE[k] === "number") {
+            if (!isNaN(+v)) S[k] = +v;
+          } else if (DECISIONS.find((d) => d.key === k)?.opts.some((o) => o[0] === v)) S[k] = v;
         }
       }
 

@@ -91,7 +91,7 @@
 - **Trade-off:** with no description, the face shows only the title and two facts. That is enough
   for a card the visitor sees for a second before clicking.
 
-## 7. Rank as playing-card corners, nothing extra for #1
+## 7. Rank as a playing-card corner, top-right only, nothing extra for #1
 
 - **Date:** 2026-12-18
 - **Considered:**
@@ -104,6 +104,9 @@
   readers.
 - **Trade-off:** the bottom-left corner of cards #2–#5 sits on the covered side. It is a decorative
   duplicate, as on real cards, so losing it costs nothing.
+- **Amended 2026-12-18, after seeing it built:** the rotated bottom-left copy is gone. The owner
+  did not like the upside-down number, so each card keeps only the top-right corner (number over
+  ♥). This also makes the trade-off above moot.
 
 ## 8. Phones get a swipe row, not a smaller fan
 
