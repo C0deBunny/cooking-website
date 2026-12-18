@@ -121,10 +121,7 @@ export default function ReviewPanel({ draft, payload, preview, state, slugTaken,
               Back
             </Button>
 
-            {/* `border-l` and an explicit height, copying the navbar's dividers — `Separator`'s own
-                `data-vertical:w-px` targets a `data-vertical` attribute that radix never sets, so a
-                vertical separator with no border renders 0px wide. */}
-            <Separator orientation="vertical" className="h-8 border-l border-border" />
+            <Separator orientation="vertical" className="h-8" />
 
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Saves to</p>

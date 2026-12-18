@@ -17,13 +17,13 @@ export default async function Navigators() {
         <span className="text-lg font-semibold leading-none">{"Chique's Swiet Mofo"}</span>
       </Link>
 
-      <Separator orientation="vertical" className="mx-2 h-6 border-l border-border" />
+      <Separator orientation="vertical" className="mx-2 h-6" />
 
       <Link href="/" className="text-sm hover:underline">
         Home
       </Link>
 
-      <Separator orientation="vertical" className="mx-2 h-6 border-l border-border" />
+      <Separator orientation="vertical" className="mx-2 h-6" />
 
       <Link href="/recipes" className="text-sm hover:underline">
         Recipes
@@ -31,7 +31,7 @@ export default async function Navigators() {
 
       {isLoggedIn && (
         <>
-          <Separator orientation="vertical" className="mx-2 h-6 border-l border-border" />
+          <Separator orientation="vertical" className="mx-2 h-6" />
 
           {/* /admin/manage, not /admin — see the note in app/admin/page.tsx. A client-side nav
               to the redirect-only /admin fails in production. */}
@@ -46,7 +46,7 @@ export default async function Navigators() {
           dropped from the production bundle. */}
       {process.env.NODE_ENV !== "production" && (
         <>
-          <Separator orientation="vertical" className="mx-2 h-6 border-l border-border" />
+          <Separator orientation="vertical" className="mx-2 h-6" />
 
           <Link href="/dev" className="text-sm hover:underline">
             Dev
