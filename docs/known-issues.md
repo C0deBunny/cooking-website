@@ -16,35 +16,58 @@ Two larger topics have their own docs rather than an entry here:
 sweep — built, with its residual risks) and [permission-model.md](permission-model.md) (the two-role
 model, and what a rebuild would take).
 
-## 2. One refresh empties the recipe wizard
+## 2. ~~One refresh empties the recipe wizard~~ — RESOLVED
 
 - **Found:** 2026-08-01, designing `/admin/create` — a scope cut, not a discovery
-- **Status:** accepted and deliberate. Decisions 13 and 14 of
-  `docs/plans/admin-create-wizard/decisions.md`
-- **Where:** `app/admin/_components/recipe-wizard/RecipeWizard.tsx`
+- **Resolved:** 2026-12-18, by `docs/plans/wizard-draft-autosave/`
+- **Status:** **fixed for reloads in the same browser.** The draft is mirrored to `localStorage` as
+  it is typed and restored automatically, with a toast, the next time the wizard opens.
+- **Where:** `app/admin/_components/recipe-wizard/persist.ts`, `RecipeWizard.tsx`,
+  `StartOverDialog.tsx`
 
-The draft lives in `useState` and nothing else. There is no autosave, no `beforeunload` warning,
-and no `localStorage` mirror, and there is no Save Draft button either — a recipe is written once,
-on the last step, and the publish switch there is what decides draft versus live.
+Kept as a record. The draft lived in `useState` and nothing else — no autosave, no `beforeunload`,
+no Save Draft button — so a refresh or a closed tab threw away four steps of typing. Decisions 13
+and 14 of `docs/plans/admin-create-wizard/decisions.md` made that a deliberate scope cut.
 
-So one accidental refresh, one closed tab, or one click on a sidebar link discards four steps of
-typing with no warning and no recovery. That is meaningfully worse than the single-page form it
-replaced, which lost the same data but only ever held one screen of it.
+**This entry also claimed a sidebar click lost the draft. That stopped being true** when the app
+moved to Next 16's `cacheComponents`: a page you leave is hidden by React's `<Activity>`, not
+unmounted, so its state survives in-app navigation. Verified in the browser on 2026-12-18 — the
+draft survived sidebar links, Back/Forward and visits to four other routes. The real gap was page
+reloads only. See [rendering-and-caching.md](rendering-and-caching.md).
 
-Why it is not fixed: each option carries a cost that was not worth paying for a screen used a few
-times a month by one person.
+**What shipped:** one versioned, zod-validated `localStorage` entry, written on every change and
+read once on load, with restored values run through the keystroke sanitisers. It is cleared on
+three events only: a successful save — recognised by the action wrapper seeing the redirect to
+`/admin/preview/`, so a dead session's redirect to `/` or a failed action keeps the draft — Start
+over (a header button behind a confirm dialog, which leaves the draft's photos to the orphan sweep
+rather than deleting them), and expiry. The browser's "Leave site?" prompt is armed only while a
+photo uploads.
 
-- **`localStorage` with a "restore draft?" prompt** — the cheap fix, and the one to reach for
-  first if this starts biting. Needs a rule for when the stored draft is stale, and a second one
-  for what happens when a restore is offered on top of a wizard the user has already started
-  filling in.
-- **A `beforeunload` warning** — catches the refresh and the closed tab, but not an in-app
-  navigation, which is the likelier way to lose it. Browsers also ignore it until the page has
-  been interacted with.
-- **A real Save Draft button** — the trap is the id. A recipe has no id until its first save, so a
-  button that saves and stays has to thread the returned id back into the draft; miss that and the
-  second click inserts a second recipe, or trips 23505 on the slug. That is why `saveRecipe`
-  redirects rather than returning.
+**The residual limits:**
+
+- **Per browser only.** No database table, so a draft does not follow you to another device or
+  browser, and clearing site data loses it.
+- **It expires six days after the draft was started**, not last edited, because the orphan sweep
+  deletes unreferenced photos at seven days and a stored draft is not a reference. A recipe drafted
+  on and off for over a week loses its draft, with a toast saying so. Expiry is checked on read, so
+  a wizard left open past six days keeps its draft and only warns, on each reveal, that its photos
+  may have been cleaned up.
+- **One key shared by every tab.** Two wizard tabs both restore the same draft and the last one to
+  change wins.
+- **A save whose response is lost leaves its draft behind.** It restores next time, and the slug
+  check flags the title as taken. The same happens if a Next upgrade changes the redirect `digest`
+  format the clearing matches on — it fails toward a leftover draft, never a lost one.
+- **A photo mid-upload at reload is dropped.** The upload died with the page, so a busy (or failed)
+  photo restores as no photo, and a toast names it so it can be added again.
+
+**Rejected on the way**, for the record: a "restore draft?" prompt (restoring before anything can be
+typed removes the question of what a restore does to a wizard already in use); `beforeunload` alone
+(saves nothing); `sessionStorage` (dies with the tab); a database draft (a new table and grants for
+cross-device drafts the desktop-only admin cannot use yet). A real Save Draft button stays rejected
+for its id trap — a recipe has no id until its first save, so a button that saves and stays has to
+thread the returned id back into the draft, or the second click inserts a second recipe or trips
+23505 on the slug. That is why `saveRecipe` redirects rather than returning. Decisions 1–12 of
+`docs/plans/wizard-draft-autosave/decisions.md`.
 
 ## 3. ~~`recipe_images.sort_order` is not unique per recipe~~ — RESOLVED
 
