@@ -1,0 +1,2758 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home — popular recipes, six directions</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --chrome-bg: oklch(0.17 0.008 75);
+        --chrome-panel: oklch(0.215 0.01 75);
+        --chrome-line: oklch(0.3 0.008 75);
+        --chrome-fg: oklch(0.96 0.01 75);
+        --chrome-dim: oklch(0.72 0.012 75);
+        --brand: oklch(0.75 0.183 55.934);
+        --good: oklch(0.8 0.14 150);
+        --bad: oklch(0.75 0.15 25);
+        --sans: "Alan Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+        --hand: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+        --chalk: "Ink Free", "Segoe Print", "Bradley Hand", cursive;
+      }
+
+      /* The site's own tokens, copied from app/globals.css. */
+      .surface[data-theme="dark"] {
+        --bg: oklch(0.18 0.012 75);
+        --fg: oklch(0.96 0.01 75);
+        --card: oklch(0.22 0.01 75);
+        --muted: oklch(0.28 0.008 75);
+        --muted-fg: oklch(0.78 0.01 75);
+        --border: oklch(0.3 0.008 75);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-fg: oklch(0.2046 0 0);
+        --easy: oklch(0.82 0.14 150);
+        --easy-bg: oklch(0.3 0.06 150);
+        --medium: oklch(0.85 0.13 70);
+        --medium-bg: oklch(0.31 0.06 65);
+        --hard: oklch(0.8 0.15 25);
+        --hard-bg: oklch(0.31 0.07 25);
+        --paper: oklch(0.285 0.022 70);
+        --paper-ink: oklch(0.86 0.09 262);
+        --paper-muted: oklch(0.76 0.02 70);
+        --paper-accent: oklch(0.75 0.15 56);
+        --paper-rule: oklch(0.5 0.03 70 / 0.55);
+        --pen-red: oklch(0.72 0.17 25);
+        --shadow: 0 24px 44px -24px rgb(0 0 0 / 0.9);
+      }
+      .surface[data-theme="light"] {
+        --bg: oklch(0.98 0.016 73.684);
+        --fg: oklch(0.147 0.004 49.25);
+        --card: oklch(1 0 0);
+        --muted: oklch(0.955 0.008 75);
+        --muted-fg: oklch(0.5555 0 0);
+        --border: oklch(0.9219 0 0);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-fg: oklch(0.9851 0 0);
+        --easy: oklch(0.45 0.13 150);
+        --easy-bg: oklch(0.93 0.06 150);
+        --medium: oklch(0.52 0.14 55);
+        --medium-bg: oklch(0.94 0.06 65);
+        --hard: oklch(0.51 0.19 25);
+        --hard-bg: oklch(0.94 0.05 25);
+        --paper: oklch(0.985 0.02 85);
+        --paper-ink: oklch(0.38 0.15 262);
+        --paper-muted: oklch(0.48 0.02 70);
+        --paper-accent: oklch(0.52 0.15 56);
+        --paper-rule: oklch(0.82 0.035 70 / 0.8);
+        --pen-red: oklch(0.55 0.2 25);
+        --shadow: 0 24px 40px -24px rgb(70 35 0 / 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--chrome-bg);
+        color: var(--chrome-fg);
+        font-family: var(--sans);
+        line-height: 1.55;
+        padding: 0 28px 120px;
+      }
+      .wrap {
+        max-width: 1320px;
+        margin: 0 auto;
+      }
+      a {
+        color: oklch(0.82 0.12 60);
+      }
+      code {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.88em;
+        background: oklch(0.13 0.006 75);
+        padding: 1px 6px;
+        border-radius: 4px;
+        color: oklch(0.86 0.08 60);
+      }
+      button {
+        font: inherit;
+      }
+
+      /* ---------- document chrome ---------- */
+      header.doc {
+        padding: 44px 0 6px;
+      }
+      .eyebrow-doc {
+        font-size: 11px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--brand);
+        font-weight: 700;
+        margin: 0 0 10px;
+      }
+      h1.doc-title {
+        font-size: clamp(28px, 3.4vw, 42px);
+        line-height: 1.08;
+        margin: 0 0 14px;
+        letter-spacing: -0.02em;
+      }
+      .doc-sub {
+        color: var(--chrome-dim);
+        max-width: 92ch;
+        margin: 0 0 22px;
+        font-size: 15px;
+      }
+      .doc-sub strong {
+        color: var(--chrome-fg);
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 12px;
+        margin: 8px 0 28px;
+      }
+      .fact {
+        background: var(--chrome-panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 13.5px;
+        color: var(--chrome-dim);
+      }
+      .fact b {
+        display: block;
+        color: var(--chrome-fg);
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+      .fact.alert {
+        border-color: oklch(0.5 0.12 55);
+        background: oklch(0.24 0.03 60);
+      }
+
+      .controls {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: color-mix(in oklch, var(--chrome-bg) 88%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--chrome-line);
+        margin: 0 -28px 34px;
+        padding: 12px 28px;
+      }
+      .controls .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+        align-items: center;
+      }
+      .ctl {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--chrome-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--chrome-panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 999px;
+        padding: 3px;
+      }
+      .seg button {
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--chrome-dim);
+        background: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 6px 13px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--brand);
+        color: oklch(0.2 0 0);
+      }
+      .jump {
+        margin-left: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .jump a {
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        color: var(--chrome-dim);
+        border: 1px solid var(--chrome-line);
+        border-radius: 999px;
+        padding: 5px 12px;
+      }
+      .jump a:hover {
+        color: var(--chrome-fg);
+        border-color: var(--brand);
+      }
+
+      .option {
+        margin: 0 0 90px;
+        scroll-margin-top: 80px;
+      }
+      .opt-head {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 18px;
+        align-items: baseline;
+        margin-bottom: 18px;
+      }
+      .opt-num {
+        grid-row: span 2;
+        font-size: 54px;
+        line-height: 0.9;
+        font-weight: 800;
+        color: var(--brand);
+        letter-spacing: -0.04em;
+      }
+      .opt-name {
+        margin: 0;
+        font-size: 26px;
+        letter-spacing: -0.01em;
+      }
+      .opt-pitch {
+        margin: 0;
+        color: var(--chrome-dim);
+        max-width: 95ch;
+      }
+      .opt-src {
+        font-size: 12.5px;
+        color: var(--chrome-dim);
+        margin: 10px 0 16px;
+        opacity: 0.85;
+      }
+      .opt-src b {
+        color: var(--chrome-fg);
+        font-weight: 600;
+      }
+      .notes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .note {
+        background: var(--chrome-panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 13px;
+        color: var(--chrome-dim);
+      }
+      .note b {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+        color: var(--chrome-fg);
+      }
+      .note.good b {
+        color: var(--good);
+      }
+      .note.bad b {
+        color: var(--bad);
+      }
+      footer.sources {
+        border-top: 1px solid var(--chrome-line);
+        padding-top: 24px;
+        color: var(--chrome-dim);
+        font-size: 13.5px;
+      }
+      footer.sources ul {
+        padding-left: 18px;
+      }
+
+      /* ---------- the site surface every mockup sits on ---------- */
+      .surface {
+        position: relative;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--chrome-line);
+        border-radius: 18px;
+        overflow: hidden;
+        container-type: inline-size;
+        margin: 0 auto;
+        max-width: 100%;
+        transition: max-width 0.35s ease;
+      }
+      body.view-phone .surface {
+        max-width: 390px;
+      }
+      .hero-stub {
+        height: 34px;
+        border-bottom: 1px dashed var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted-fg);
+        opacity: 0.7;
+        background: linear-gradient(var(--muted), transparent);
+      }
+      .s-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 64px 40px 72px;
+      }
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0 0 10px;
+      }
+      .h2 {
+        font-size: clamp(30px, 4.2cqi, 46px);
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        font-weight: 600;
+        margin: 0 0 12px;
+      }
+      .lede {
+        color: var(--muted-fg);
+        margin: 0;
+        max-width: 46ch;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--primary);
+        color: var(--primary-fg);
+        border: 0;
+        border-radius: 12px;
+        padding: 11px 20px;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 6px 16px -8px var(--primary);
+      }
+      .textlink {
+        color: var(--fg);
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        border-bottom: 2px solid var(--primary);
+        padding-bottom: 2px;
+        white-space: nowrap;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--muted-fg);
+        background: var(--muted);
+        border-radius: 999px;
+        padding: 4px 11px;
+      }
+      .chip svg {
+        width: 14px;
+        height: 14px;
+      }
+      .diff {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        border-radius: 999px;
+        padding: 4px 10px;
+        border: 1px solid currentColor;
+      }
+      .diff.easy {
+        color: var(--easy);
+        background: var(--easy-bg);
+      }
+      .diff.medium {
+        color: var(--medium);
+        background: var(--medium-bg);
+      }
+      .diff.hard {
+        color: var(--hard);
+        background: var(--hard-bg);
+      }
+      svg.dish {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      @container (max-width: 700px) {
+        .s-inner {
+          padding: 40px 18px 48px;
+        }
+      }
+
+      /* =====================================================================
+         1 · THE MENU BOARD
+         ===================================================================== */
+      .o1-board {
+        position: relative;
+        border-radius: 22px;
+        padding: 16px 16px 30px;
+        background:
+          repeating-linear-gradient(92deg, rgb(255 255 255 / 0.04) 0 2px, transparent 2px 11px),
+          linear-gradient(135deg, #7a4b28, #5a3418 40%, #82522c 70%, #5e3619);
+        box-shadow:
+          0 34px 60px -30px rgb(0 0 0 / 0.75),
+          inset 0 1px 0 rgb(255 255 255 / 0.2);
+      }
+      .o1-slate {
+        position: relative;
+        border-radius: 10px;
+        padding: 46px 56px 50px;
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 40px;
+        background:
+          radial-gradient(ellipse at 18% 14%, rgb(255 255 255 / 0.08), transparent 45%),
+          radial-gradient(ellipse at 82% 72%, rgb(255 255 255 / 0.05), transparent 50%),
+          radial-gradient(ellipse at 52% 40%, rgb(255 255 255 / 0.035), transparent 60%),
+          #1c2723;
+        box-shadow: inset 0 0 50px rgb(0 0 0 / 0.65);
+        color: rgb(246 240 228 / 0.92);
+        font-family: var(--chalk);
+        text-shadow: 0 0 1px rgb(255 255 255 / 0.35);
+      }
+      .o1-kicker {
+        color: #ffb877;
+        font-size: 17px;
+        margin: 0 0 4px;
+        transform: rotate(-2deg);
+        display: inline-block;
+      }
+      .o1-title {
+        font-size: 50px;
+        line-height: 1.02;
+        margin: 0;
+        font-weight: 700;
+      }
+      .o1-swash {
+        width: 220px;
+        height: 22px;
+        margin: 6px 0 14px;
+        display: block;
+      }
+      .o1-aside {
+        font-size: 16px;
+        opacity: 0.7;
+        margin: 0 0 18px;
+        max-width: 26ch;
+      }
+      .o1-pot {
+        width: 150px;
+        opacity: 0.75;
+      }
+      .o1-menu {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .o1-row {
+        display: grid;
+        grid-template-columns: 62px 1fr;
+        align-items: start;
+        padding: 15px 0 13px;
+        color: inherit;
+        text-decoration: none;
+        border-top: 1px dashed rgb(255 255 255 / 0.1);
+      }
+      .o1-menu li:first-child .o1-row {
+        border-top: 0;
+      }
+      .o1-num {
+        position: relative;
+        font-size: 32px;
+        line-height: 1;
+        color: #ffb877;
+        width: 46px;
+        text-align: center;
+      }
+      .o1-num::before {
+        content: "";
+        position: absolute;
+        inset: -9px -8px -7px -8px;
+        border: 2px solid rgb(255 255 255 / 0.75);
+        border-radius: 52% 44% 56% 46% / 48% 56% 44% 52%;
+        transform: rotate(-8deg) scale(0.6);
+        opacity: 0;
+        transition: 0.25s;
+      }
+      .o1-thumb {
+        display: none;
+      }
+      .o1-line {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .o1-name {
+        font-size: 27px;
+        line-height: 1.15;
+        transition: color 0.2s;
+      }
+      .o1-lead {
+        flex: 1;
+        min-width: 24px;
+        border-bottom: 3px dotted rgb(255 255 255 / 0.3);
+        transform: translateY(-6px);
+      }
+      .o1-meta {
+        font-size: 16px;
+        opacity: 0.8;
+        white-space: nowrap;
+      }
+      .o1-desc {
+        display: block;
+        font-size: 15px;
+        opacity: 0.55;
+        margin-top: 2px;
+        max-width: 60ch;
+      }
+      .o1-row:hover .o1-name,
+      .o1-row:focus-visible .o1-name {
+        color: #ffb877;
+      }
+      .o1-row:hover .o1-num::before,
+      .o1-row:focus-visible .o1-num::before {
+        opacity: 1;
+        transform: rotate(-8deg) scale(1);
+      }
+      .o1-row:focus-visible {
+        outline: none;
+      }
+      .o1-tray {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        bottom: 8px;
+        height: 12px;
+        border-radius: 3px;
+        background: linear-gradient(#8a5a33, #5a3418);
+        box-shadow: 0 3px 4px rgb(0 0 0 / 0.4);
+      }
+      .o1-tray i {
+        position: absolute;
+        bottom: 8px;
+        height: 8px;
+        border-radius: 3px;
+        background: #f3ede0;
+      }
+      .o1-tray i:nth-child(1) {
+        left: 18%;
+        width: 52px;
+        transform: rotate(-4deg);
+      }
+      .o1-tray i:nth-child(2) {
+        left: 23%;
+        width: 26px;
+        background: #ffb877;
+        transform: rotate(6deg);
+      }
+      .o1-tray i:nth-child(3) {
+        right: 14%;
+        width: 70px;
+        height: 18px;
+        background: linear-gradient(#3b5b8a 50%, #e8e1d1 50%);
+      }
+      .o1-float {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 230px;
+        pointer-events: none;
+        opacity: 0;
+        scale: 0.5;
+        transition:
+          opacity 0.2s,
+          scale 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.3);
+        z-index: 5;
+      }
+      .o1-float.show {
+        opacity: 1;
+        scale: 1;
+      }
+      .o1-float .plate {
+        width: 230px;
+        height: 230px;
+        filter: drop-shadow(0 20px 24px rgb(0 0 0 / 0.6));
+      }
+      .o1-tag {
+        position: absolute;
+        right: -6px;
+        bottom: 20px;
+        font-family: var(--chalk);
+        font-size: 16px;
+        background: #f6efe0;
+        color: #2a1a0e;
+        padding: 4px 12px;
+        border-radius: 6px;
+        transform: rotate(6deg);
+        box-shadow: 0 6px 12px rgb(0 0 0 / 0.4);
+        white-space: nowrap;
+      }
+      .o1-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 26px;
+        color: var(--muted-fg);
+        font-size: 14px;
+      }
+      @container (max-width: 860px) {
+        .o1-slate {
+          grid-template-columns: 1fr;
+          padding: 30px 20px 36px;
+          gap: 18px;
+        }
+        .o1-pot,
+        .o1-aside {
+          display: none;
+        }
+        .o1-title {
+          font-size: 38px;
+        }
+        .o1-row {
+          grid-template-columns: 38px 56px 1fr;
+          gap: 0 10px;
+          align-items: center;
+        }
+        .o1-num {
+          font-size: 24px;
+          width: 30px;
+        }
+        .o1-thumb {
+          display: block;
+          width: 56px;
+          height: 56px;
+        }
+        .o1-line {
+          flex-wrap: wrap;
+          gap: 0 8px;
+        }
+        .o1-name {
+          font-size: 21px;
+          width: 100%;
+        }
+        .o1-lead,
+        .o1-desc {
+          display: none;
+        }
+        .o1-meta {
+          font-size: 14px;
+        }
+        .o1-float {
+          display: none;
+        }
+        .o1-tray {
+          left: 16px;
+          right: 16px;
+        }
+      }
+      @media (hover: none) {
+        .o1-float {
+          display: none;
+        }
+      }
+
+      /* =====================================================================
+         2 · THE LAZY SUSAN
+         ===================================================================== */
+      .o2 {
+        --T: 700px;
+        --r: 266px;
+        --p: 152px;
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        align-items: center;
+        gap: 20px;
+      }
+      .o2-copy {
+        position: relative;
+        z-index: 2;
+      }
+      .o2-detail {
+        margin-top: 26px;
+        padding: 24px 26px;
+        border-radius: 22px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        max-width: 460px;
+      }
+      .o2-detail.swap {
+        animation: o2swap 0.45s ease;
+      }
+      @keyframes o2swap {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      .o2-rank {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--primary);
+      }
+      .o2-title {
+        font-size: 28px;
+        line-height: 1.12;
+        letter-spacing: -0.015em;
+        margin: 6px 0 8px;
+      }
+      .o2-desc {
+        color: var(--muted-fg);
+        margin: 0 0 16px;
+        font-size: 15px;
+      }
+      .o2-ctrl {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .rnd {
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--fg);
+        font-size: 18px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+      .rnd:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+      .o2-hint {
+        font-size: 13px;
+        color: var(--muted-fg);
+        margin-left: 6px;
+      }
+      .o2-dots {
+        display: flex;
+        gap: 6px;
+        margin-left: auto;
+      }
+      .o2-dots i {
+        width: 7px;
+        height: 7px;
+        border-radius: 99px;
+        background: var(--border);
+        transition: 0.3s;
+      }
+      .o2-dots i.on {
+        width: 22px;
+        background: var(--primary);
+      }
+      .o2-stage {
+        position: relative;
+        height: 600px;
+        touch-action: none;
+      }
+      .o2-table {
+        position: absolute;
+        width: var(--T);
+        height: var(--T);
+        left: calc(100% - 130px - var(--T) / 2);
+        top: calc(50% - var(--T) / 2);
+        border-radius: 50%;
+        cursor: grab;
+        background:
+          radial-gradient(circle, transparent 0 16%, rgb(0 0 0 / 0.18) 16.4%, transparent 17.4%),
+          repeating-radial-gradient(circle at 46% 52%, rgb(0 0 0 / 0.05) 0 2px, transparent 2px 13px),
+          repeating-linear-gradient(80deg, rgb(255 255 255 / 0.03) 0 3px, transparent 3px 17px),
+          radial-gradient(circle at 40% 35%, #b8834c, #94612f 60%, #7a4b22);
+        box-shadow:
+          inset 0 0 0 12px #6b4020,
+          inset 0 0 0 14px #8e5c30,
+          inset 0 -18px 40px rgb(0 0 0 / 0.25),
+          0 40px 70px -30px rgb(0 0 0 / 0.8);
+        transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .o2-table.dragging {
+        transition: none;
+        cursor: grabbing;
+      }
+      .o2-hub {
+        position: absolute;
+        left: calc(50% - 46px);
+        top: calc(50% - 46px);
+        width: 92px;
+        height: 92px;
+      }
+      .o2-plate {
+        position: absolute;
+        left: calc(50% - var(--p) / 2);
+        top: calc(50% - var(--p) / 2);
+        width: var(--p);
+        height: var(--p);
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        border-radius: 50%;
+      }
+      .o2-plate .wrapd {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        transition:
+          scale 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.3),
+          box-shadow 0.4s;
+      }
+      .o2-plate.active .wrapd {
+        scale: 1.2;
+        box-shadow:
+          0 0 0 5px var(--primary),
+          0 0 46px 4px color-mix(in oklch, var(--primary) 55%, transparent);
+      }
+      .o2-plate:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 10px;
+      }
+      .o2-pointer {
+        position: absolute;
+        top: calc(50% - 14px);
+        left: calc(100% - 130px - var(--r) - var(--p) * 0.6 - 46px);
+        width: 0;
+        height: 0;
+        border-top: 14px solid transparent;
+        border-bottom: 14px solid transparent;
+        border-left: 20px solid var(--primary);
+        filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.3));
+        z-index: 3;
+      }
+      @container (max-width: 860px) {
+        .o2 {
+          --T: 540px;
+          --r: 204px;
+          --p: 116px;
+          grid-template-columns: 1fr;
+        }
+        .o2-copy {
+          display: contents;
+        }
+        .o2-detail {
+          order: 2;
+        }
+        .o2-stage {
+          order: 1;
+          height: 330px;
+          margin: 0 -18px;
+          overflow: hidden;
+        }
+        .o2-table {
+          left: calc(50% - var(--T) / 2);
+          top: calc(138px + var(--r) - var(--T) / 2);
+        }
+        .o2-pointer {
+          left: calc(50% - 14px);
+          top: 6px;
+          border-left: 14px solid transparent;
+          border-right: 14px solid transparent;
+          border-top: 18px solid var(--primary);
+          border-bottom: 0;
+        }
+        .o2-detail {
+          margin-top: 0;
+        }
+        .o2-hint {
+          display: none;
+        }
+      }
+
+      /* =====================================================================
+         3 · THE RANTANG
+         ===================================================================== */
+      .o3 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px minmax(0, 1.1fr);
+        gap: 56px;
+        align-items: center;
+      }
+      .o3-rantang {
+        position: relative;
+        width: 240px;
+        margin: 0 auto;
+        padding-top: 92px;
+        padding-bottom: 12px;
+      }
+      .o3-handle {
+        position: absolute;
+        left: -14px;
+        top: 0;
+        width: 268px;
+        height: 110px;
+        overflow: visible;
+      }
+      .o3-rod {
+        position: absolute;
+        top: 84px;
+        bottom: 4px;
+        width: 9px;
+        border-radius: 5px;
+        background: linear-gradient(90deg, #6e747b, #e2e6ea 45%, #8b9198);
+        z-index: 3;
+        box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+      }
+      .o3-rod.l {
+        left: -13px;
+      }
+      .o3-rod.r {
+        right: -13px;
+      }
+      .o3-lid {
+        position: relative;
+        height: 40px;
+        border-radius: 50% 50% 10px 10px / 100% 100% 10px 10px;
+        background:
+          linear-gradient(90deg, rgb(0 0 0 / 0.3), transparent 20%, rgb(255 255 255 / 0.35) 36%, transparent 52%, rgb(0 0 0 / 0.28)),
+          #efe6d2;
+      }
+      .o3-lid::before {
+        content: "";
+        position: absolute;
+        left: calc(50% - 16px);
+        top: -12px;
+        width: 32px;
+        height: 16px;
+        border-radius: 10px 10px 4px 4px;
+        background: linear-gradient(90deg, #6e747b, #e2e6ea 45%, #8b9198);
+      }
+      .o3-tier {
+        --c: #d8572a;
+        --c2: #ffe2b5;
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 78px;
+        margin-top: 5px;
+        border: 0;
+        border-radius: 9px;
+        cursor: pointer;
+        color: #2a1a0e;
+        background:
+          linear-gradient(90deg, rgb(0 0 0 / 0.36), transparent 18%, rgb(255 255 255 / 0.3) 33%, transparent 50%, rgb(0 0 0 / 0.32)),
+          var(--c);
+        box-shadow: 0 6px 10px -6px rgb(0 0 0 / 0.6);
+        transition:
+          translate 0.55s cubic-bezier(0.2, 0.8, 0.25, 1.25),
+          box-shadow 0.3s;
+        z-index: 1;
+      }
+      .o3-tier::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 9px;
+        height: 12px;
+        background: radial-gradient(circle, var(--c2) 3.2px, transparent 3.8px) 0 0 / 16px 12px repeat-x;
+        opacity: 0.9;
+      }
+      .o3-tier::after {
+        content: "";
+        position: absolute;
+        left: -2px;
+        right: -2px;
+        bottom: -5px;
+        height: 7px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #555b61, #cfd4d9 40%, #6e747b);
+      }
+      .o3-plaque {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        translate: -50% 0;
+        white-space: nowrap;
+        background: #fbf4e4;
+        border-radius: 7px;
+        padding: 3px 12px 2px;
+        font-family: var(--hand);
+        font-size: 14px;
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+      }
+      .o3-plaque b {
+        color: #b9431f;
+        margin-right: 6px;
+      }
+      .o3-tier[aria-pressed="true"] {
+        translate: 64px 0;
+        z-index: 4;
+        box-shadow:
+          0 18px 24px -12px rgb(0 0 0 / 0.7),
+          0 0 0 3px var(--primary);
+      }
+      .o3-tier:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+      }
+      .o3-card {
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 26px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+      }
+      .o3-card.swap .o3-tin {
+        animation: o3pop 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.3);
+      }
+      .o3-card.swap .o3-txt {
+        animation: o2swap 0.5s ease;
+      }
+      @keyframes o3pop {
+        from {
+          transform: translateX(-60px) scale(0.6) rotate(-30deg);
+          opacity: 0;
+        }
+      }
+      .o3-top {
+        display: flex;
+        gap: 22px;
+        align-items: center;
+      }
+      .o3-tin {
+        --c: #d8572a;
+        position: relative;
+        flex: none;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        padding: 16px;
+        background:
+          radial-gradient(circle, transparent 60%, rgb(0 0 0 / 0.25) 70%, transparent 71%),
+          var(--c);
+        box-shadow:
+          inset 0 0 0 5px rgb(255 255 255 / 0.25),
+          0 16px 30px -12px rgb(0 0 0 / 0.6);
+      }
+      .o3-tin .inner {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #e9e1d2;
+        box-shadow: inset 0 6px 14px rgb(0 0 0 / 0.35);
+      }
+      .o3-tin .inner svg {
+        width: 124%;
+        height: 124%;
+        margin: -12%;
+      }
+      .steam {
+        position: absolute;
+        left: 50%;
+        top: -70px;
+        width: 120px;
+        height: 90px;
+        translate: -50% 0;
+        pointer-events: none;
+        color: var(--muted-fg);
+      }
+      .steam path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 4;
+        stroke-linecap: round;
+        opacity: 0;
+        animation: steam 2.8s ease-in-out infinite;
+      }
+      .steam path:nth-child(2) {
+        animation-delay: 0.9s;
+      }
+      .steam path:nth-child(3) {
+        animation-delay: 1.8s;
+      }
+      @keyframes steam {
+        0% {
+          opacity: 0;
+          transform: translateY(26px) scaleY(0.7);
+        }
+        35% {
+          opacity: 0.55;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-14px) scaleY(1.1);
+        }
+      }
+      .o3-rank {
+        font-family: var(--hand);
+        font-size: 18px;
+        color: var(--primary);
+      }
+      .o3-title {
+        font-size: 26px;
+        line-height: 1.12;
+        margin: 2px 0 8px;
+        letter-spacing: -0.015em;
+      }
+      .o3-desc {
+        color: var(--muted-fg);
+        font-size: 15px;
+        margin: 16px 0 18px;
+      }
+      .o3-hint {
+        font-family: var(--hand);
+        color: var(--muted-fg);
+        font-size: 15px;
+        margin-top: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      @container (max-width: 1060px) {
+        .o3 {
+          grid-template-columns: 300px 1fr;
+          gap: 36px;
+        }
+        .o3-copy {
+          grid-column: 1 / -1;
+        }
+      }
+      @container (max-width: 700px) {
+        .o3 {
+          grid-template-columns: 1fr;
+          gap: 26px;
+        }
+        .o3-rantang {
+          width: 210px;
+        }
+        .o3-handle {
+          width: 238px;
+        }
+        .o3-tier {
+          height: 64px;
+        }
+        .o3-tier[aria-pressed="true"] {
+          translate: 30px 0;
+        }
+        .o3-top {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .o3-tin {
+          width: 160px;
+          height: 160px;
+        }
+        .o3-card {
+          padding: 22px;
+        }
+        .o3-hint {
+          display: none;
+        }
+      }
+
+      /* =====================================================================
+         4 · THE PODIUM
+         ===================================================================== */
+      .o4-head {
+        text-align: center;
+        display: grid;
+        justify-items: center;
+      }
+      .o4-head .lede {
+        text-align: center;
+      }
+      .ghost {
+        margin-top: 18px;
+        background: none;
+        border: 1px solid var(--border);
+        color: var(--fg);
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .ghost:hover {
+        border-color: var(--primary);
+      }
+      .o4-podium {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: end;
+        gap: 14px;
+        max-width: 860px;
+        margin: 34px auto 0;
+        border-bottom: 3px solid var(--border);
+      }
+      .o4-spot {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .o4-serve {
+        position: relative;
+        z-index: 2;
+        width: 92%;
+        aspect-ratio: 240 / 200;
+        border: 0;
+        padding: 0;
+        background: none;
+        cursor: pointer;
+      }
+      .o4-serve:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 4px;
+        border-radius: 16px;
+      }
+      .o4-plate {
+        position: absolute;
+        left: 4%;
+        width: 92%;
+        bottom: -36%;
+        aspect-ratio: 1;
+        transform: scaleY(0.44);
+        transform-origin: 50% 50%;
+      }
+      .o4-cloche {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        bottom: 6%;
+        height: 86%;
+        transform-origin: 85% 100%;
+        transition:
+          translate 0.7s cubic-bezier(0.2, 0.8, 0.25, 1.2),
+          rotate 0.7s cubic-bezier(0.2, 0.8, 0.25, 1.2),
+          opacity 0.5s;
+        filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.35));
+      }
+      .o4-spot.open .o4-cloche {
+        translate: 34% -52%;
+        rotate: 24deg;
+        opacity: 0.95;
+      }
+      .o4-spot .steam {
+        top: 0;
+        opacity: 0;
+        transition: opacity 0.6s 0.3s;
+      }
+      .o4-spot.open .steam {
+        opacity: 1;
+      }
+      .o4-lift {
+        position: absolute;
+        top: 24%;
+        left: 50%;
+        translate: -50% 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #3c4249;
+        pointer-events: none;
+        transition: opacity 0.3s;
+        white-space: nowrap;
+      }
+      .o4-spot.open .o4-lift {
+        opacity: 0;
+      }
+      .o4-ped {
+        position: relative;
+        width: 100%;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-bottom: 0;
+        border-radius: 16px 16px 0 0;
+        padding: 26px 12px 18px;
+        text-align: center;
+        overflow: hidden;
+      }
+      .o4-ped::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 9px;
+        background: var(--medal);
+      }
+      .o4-spot[data-rank="1"] .o4-ped {
+        min-height: 230px;
+        --medal: linear-gradient(90deg, #c8902a, #f6d26b, #c8902a);
+      }
+      .o4-spot[data-rank="2"] .o4-ped {
+        min-height: 170px;
+        --medal: linear-gradient(90deg, #8f9aa6, #e6ebf0, #8f9aa6);
+      }
+      .o4-spot[data-rank="3"] .o4-ped {
+        min-height: 128px;
+        --medal: linear-gradient(90deg, #9b5a32, #e2a77a, #9b5a32);
+      }
+      .o4-n {
+        font-size: 66px;
+        font-weight: 800;
+        line-height: 0.9;
+        letter-spacing: -0.05em;
+        background: var(--medal);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .o4-name {
+        font-weight: 700;
+        font-size: 16px;
+        line-height: 1.25;
+        margin: 10px 0 4px;
+      }
+      .o4-count {
+        font-size: 13px;
+        color: var(--muted-fg);
+      }
+      .o4-ribbon {
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        translate: -50% 0;
+        background: var(--primary);
+        color: var(--primary-fg);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 5px 12px;
+        border-radius: 999px;
+        z-index: 4;
+        white-space: nowrap;
+      }
+      .o4-rest {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 28px;
+      }
+      .o4-rest a {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 5px 16px 5px 5px;
+        border-radius: 999px;
+        background: var(--muted);
+        color: var(--fg);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .o4-rest a:hover {
+        outline: 2px solid var(--primary);
+      }
+      .o4-rest .th {
+        width: 38px;
+        height: 38px;
+      }
+      .o4-rest small {
+        color: var(--muted-fg);
+        font-weight: 500;
+      }
+      .o4-rest .rk {
+        color: var(--primary);
+        font-weight: 800;
+      }
+      .confetti {
+        position: absolute;
+        left: 50%;
+        top: 30%;
+        width: 0;
+        height: 0;
+        z-index: 6;
+        pointer-events: none;
+      }
+      .confetti i {
+        position: absolute;
+        width: 8px;
+        height: 13px;
+        border-radius: 2px;
+        animation: burst 1.5s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+      }
+      @keyframes burst {
+        0% {
+          transform: translate(0, 0) rotate(0);
+          opacity: 1;
+        }
+        70% {
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--dx), var(--dy)) rotate(var(--rr));
+          opacity: 0;
+        }
+      }
+      @container (max-width: 700px) {
+        .o4-podium {
+          gap: 6px;
+        }
+        .o4-n {
+          font-size: 42px;
+        }
+        .o4-name {
+          font-size: 13px;
+        }
+        .o4-ped {
+          padding: 18px 6px 12px;
+        }
+        .o4-spot[data-rank="1"] .o4-ped {
+          min-height: 170px;
+        }
+        .o4-spot[data-rank="2"] .o4-ped {
+          min-height: 130px;
+        }
+        .o4-spot[data-rank="3"] .o4-ped {
+          min-height: 104px;
+        }
+        .o4-lift {
+          display: none;
+        }
+        .o4-ribbon {
+          font-size: 9px;
+          padding: 4px 8px;
+        }
+        .o4-rest a {
+          font-size: 13px;
+        }
+      }
+
+      /* =====================================================================
+         5 · THE PARADE
+         ===================================================================== */
+      .o5-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 40px;
+      }
+      .o5-band {
+        position: relative;
+        margin: 0 -40px;
+        padding: 40px 0 46px;
+        overflow: hidden;
+        background: var(--primary);
+      }
+      .o5-rows {
+        rotate: -3deg;
+        margin: 0 -80px;
+        display: grid;
+        gap: 0;
+      }
+      .o5-row {
+        overflow: hidden;
+        padding: 8px 0;
+      }
+      .o5-row.b {
+        background: #1c1209;
+      }
+      .o5-track {
+        display: flex;
+        width: max-content;
+        animation: marquee var(--dur, 40s) linear infinite;
+      }
+      .o5-row.b .o5-track {
+        animation-direction: reverse;
+      }
+      .o5-row:hover .o5-track {
+        animation-play-state: paused;
+      }
+      @keyframes marquee {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .o5-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 26px;
+        padding: 0 26px 0 0;
+        white-space: nowrap;
+        color: #1c1209;
+        text-decoration: none;
+      }
+      .o5-word {
+        transition:
+          color 0.2s,
+          -webkit-text-stroke-color 0.2s;
+      }
+      .o5-row.a .o5-word {
+        font-size: 86px;
+        font-weight: 800;
+        line-height: 1.05;
+        text-transform: uppercase;
+        letter-spacing: -0.03em;
+      }
+      .o5-row.b .o5-word {
+        font-size: 70px;
+        font-weight: 800;
+        line-height: 1.1;
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--primary);
+      }
+      .o5-row.c .o5-word {
+        font-family: var(--hand);
+        font-size: 50px;
+        line-height: 1.3;
+      }
+      .o5-row.a .o5-item:hover .o5-word,
+      .o5-row.c .o5-item:hover .o5-word {
+        color: #fff8ec;
+      }
+      .o5-row.b .o5-item:hover .o5-word {
+        color: var(--primary);
+      }
+      .o5-sep {
+        width: 64px;
+        height: 64px;
+        flex: none;
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px #1c1209;
+      }
+      .o5-row.b .o5-sep {
+        width: auto;
+        height: auto;
+        box-shadow: none;
+        color: #fff8ec;
+        font-size: 40px;
+      }
+      .o5-row.c .o5-sep {
+        width: auto;
+        height: auto;
+        box-shadow: none;
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        background: #1c1209;
+        color: var(--primary);
+        border-radius: 999px;
+        padding: 6px 12px;
+        rotate: -4deg;
+      }
+      .o5-pop {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 190px;
+        pointer-events: none;
+        opacity: 0;
+        scale: 0.4;
+        z-index: 4;
+        transition:
+          opacity 0.2s,
+          scale 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.4),
+          translate 0.25s ease;
+      }
+      .o5-pop.show {
+        opacity: 1;
+        scale: 1;
+      }
+      .o5-pop .plate {
+        width: 190px;
+        height: 190px;
+        filter: drop-shadow(0 18px 20px rgb(0 0 0 / 0.55));
+      }
+      .o5-sticker {
+        position: absolute;
+        left: 50%;
+        bottom: -8px;
+        translate: -50% 0;
+        rotate: -5deg;
+        background: #fff8ec;
+        color: #1c1209;
+        border-radius: 999px;
+        padding: 5px 13px;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+        box-shadow: 0 8px 14px rgb(0 0 0 / 0.35);
+      }
+      .o5-under {
+        margin-top: 22px;
+        display: flex;
+        gap: 10px 22px;
+        flex-wrap: wrap;
+        font-size: 14px;
+        color: var(--muted-fg);
+      }
+      .o5-under a {
+        color: var(--fg);
+        text-decoration: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .o5-under span {
+        color: var(--muted-fg);
+      }
+      @container (max-width: 700px) {
+        .o5-band {
+          margin: 0 -18px;
+          padding: 26px 0 30px;
+        }
+        .o5-row.a .o5-word {
+          font-size: 48px;
+        }
+        .o5-row.b .o5-word {
+          font-size: 40px;
+        }
+        .o5-row.c .o5-word {
+          font-size: 30px;
+        }
+        .o5-sep {
+          width: 40px;
+          height: 40px;
+        }
+        .o5-pop {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .o5-track {
+          animation: none;
+        }
+        .o5-row {
+          overflow-x: auto;
+        }
+      }
+
+      /* =====================================================================
+         6 · CHIQUE'S HAND
+         ===================================================================== */
+      .o6 {
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        gap: 30px;
+        align-items: center;
+      }
+      .o6-aside {
+        position: relative;
+        margin-top: 26px;
+        font-family: var(--hand);
+        color: var(--paper-ink);
+        font-size: 19px;
+        line-height: 1.35;
+        max-width: 22ch;
+        rotate: -3deg;
+      }
+      .o6-arrow {
+        position: absolute;
+        right: -100px;
+        top: 6px;
+        width: 110px;
+        height: 60px;
+        color: var(--paper-ink);
+      }
+      .o6-hand {
+        position: relative;
+        height: 500px;
+      }
+      .o6-scale {
+        position: absolute;
+        inset: 0;
+        transform-origin: 50% 100%;
+      }
+      .pcard {
+        --push: 0deg;
+        --lift: 0px;
+        position: absolute;
+        left: calc(50% - 112px);
+        bottom: 14px;
+        width: 224px;
+        transform-origin: 50% 210%;
+        transform: rotate(calc(var(--a) + var(--push))) translateY(var(--lift));
+        transition:
+          transform 0.5s cubic-bezier(0.2, 0.8, 0.25, 1.15),
+          box-shadow 0.4s;
+        box-shadow: 0 10px 18px -4px rgb(0 0 0 / 0.35);
+        border-radius: 5px;
+        isolation: isolate;
+      }
+      .pcard:hover,
+      .pcard:has(a:focus-visible) {
+        --lift: -64px;
+        z-index: 20 !important;
+        box-shadow: 0 26px 34px -8px rgb(0 0 0 / 0.5);
+      }
+      .pcard:hover ~ .pcard {
+        --push: 7deg;
+      }
+      .pcard:has(~ .pcard:hover) {
+        --push: -7deg;
+      }
+      .pcard .face {
+        position: relative;
+        background: var(--paper);
+        border-radius: 5px;
+        padding: 22px 14px 14px;
+        color: var(--paper-muted);
+      }
+      .pcard .face::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border: 3px double color-mix(in oklch, var(--paper-accent) 70%, transparent);
+        border-radius: 4px;
+        pointer-events: none;
+      }
+      .pcard .tape {
+        position: absolute;
+        top: -11px;
+        left: calc(50% - 46px);
+        width: 92px;
+        height: 24px;
+        z-index: 3;
+        rotate: -3deg;
+        background:
+          repeating-linear-gradient(45deg, rgb(255 255 255 / 0.22) 0 5px, transparent 5px 10px),
+          color-mix(in oklch, var(--primary) 60%, transparent);
+        clip-path: polygon(3% 0, 97% 4%, 100% 30%, 96% 55%, 100% 82%, 97% 100%, 2% 96%, 0 70%, 4% 45%, 0 18%);
+      }
+      .pcard .photo {
+        aspect-ratio: 1;
+        border-radius: 2px;
+        overflow: hidden;
+        background:
+          repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 22px),
+          radial-gradient(circle at 30% 20%, #6f8a6a, #3e5640);
+        display: grid;
+        place-items: center;
+      }
+      .pcard .photo svg {
+        width: 88%;
+        height: 88%;
+      }
+      .pcard .ruled {
+        margin-top: 8px;
+        padding: 0 4px;
+        background-image: linear-gradient(transparent 26px, var(--paper-rule) 26px 27px, transparent 27px);
+        background-size: 100% 30px;
+      }
+      .pcard h3 {
+        margin: 0;
+        font-family: var(--hand);
+        color: var(--paper-ink);
+        font-size: 18px;
+        line-height: 30px;
+        font-weight: 700;
+      }
+      .pcard h3 small {
+        font-family: var(--sans);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        color: var(--paper-accent);
+        margin-right: 6px;
+        vertical-align: 3px;
+      }
+      .pcard h3 a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .pcard h3 a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+      }
+      .pcard h3 a:focus-visible {
+        outline: none;
+      }
+      .pcard .meta {
+        font-size: 12.5px;
+        margin-top: 6px;
+        padding: 0 4px;
+        display: flex;
+        gap: 12px;
+      }
+      .pcard .meta svg {
+        width: 13px;
+        height: 13px;
+        vertical-align: -2px;
+        margin-right: 4px;
+      }
+      .pcard .circled {
+        position: absolute;
+        top: 30px;
+        left: 20px;
+        z-index: 3;
+        font-family: var(--hand);
+        font-weight: 700;
+        font-size: 22px;
+        color: var(--pen-red);
+        padding: 2px 10px 0;
+        border: 2.5px solid var(--pen-red);
+        border-radius: 55% 45% 52% 48% / 50% 58% 42% 50%;
+        rotate: -10deg;
+        background: color-mix(in oklch, var(--paper) 80%, transparent);
+      }
+      .pcard .tab {
+        position: absolute;
+        top: -24px;
+        right: 16px;
+        z-index: -1;
+        height: 28px;
+        padding: 0 11px;
+        border-radius: 8px 8px 0 0;
+        border: 1px solid currentColor;
+        border-bottom: 0;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        line-height: 26px;
+        text-transform: uppercase;
+      }
+      .pcard .tab.easy {
+        color: var(--easy);
+        background: var(--easy-bg);
+      }
+      .pcard .tab.medium {
+        color: var(--medium);
+        background: var(--medium-bg);
+      }
+      .pcard .tab.hard {
+        color: var(--hard);
+        background: var(--hard-bg);
+      }
+      @container (max-width: 860px) {
+        .o6 {
+          grid-template-columns: 1fr;
+        }
+        .o6-arrow {
+          display: none;
+        }
+        .o6-hand {
+          height: 360px;
+          margin: 0 -18px;
+        }
+        .o6-scale {
+          scale: 0.6;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= shared drawings: every dish, drawn top-down ================= -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <radialGradient id="gPlate" cx="46%" cy="42%" r="58%">
+          <stop offset="0" stop-color="#fcfaf5" />
+          <stop offset="0.78" stop-color="#ece4d6" />
+          <stop offset="1" stop-color="#d4c8b4" />
+        </radialGradient>
+        <radialGradient id="gPom" cx="50%" cy="46%" r="62%">
+          <stop offset="0" stop-color="#f5c96c" />
+          <stop offset="0.62" stop-color="#dc9536" />
+          <stop offset="1" stop-color="#9a5217" />
+        </radialGradient>
+        <radialGradient id="gSoup" cx="45%" cy="40%" r="60%">
+          <stop offset="0" stop-color="#a3bb45" />
+          <stop offset="1" stop-color="#617c20" />
+        </radialGradient>
+        <radialGradient id="gPuff" cx="40%" cy="36%" r="64%">
+          <stop offset="0" stop-color="#f8dc9b" />
+          <stop offset="0.6" stop-color="#e3a650" />
+          <stop offset="1" stop-color="#b06c28" />
+        </radialGradient>
+        <radialGradient id="gPan" cx="48%" cy="45%" r="55%">
+          <stop offset="0" stop-color="#f6d590" />
+          <stop offset="0.75" stop-color="#e2a654" />
+          <stop offset="1" stop-color="#b8752e" />
+        </radialGradient>
+        <radialGradient id="gCurry" cx="45%" cy="40%" r="60%">
+          <stop offset="0" stop-color="#d9782c" />
+          <stop offset="1" stop-color="#9c4413" />
+        </radialGradient>
+        <linearGradient id="gSilver" x1="0" x2="1">
+          <stop offset="0" stop-color="#8d949c" />
+          <stop offset="0.35" stop-color="#f3f5f7" />
+          <stop offset="0.55" stop-color="#c9ced4" />
+          <stop offset="1" stop-color="#737a82" />
+        </linearGradient>
+        <pattern id="pToast" width="26" height="22" patternUnits="userSpaceOnUse">
+          <ellipse cx="6" cy="6" rx="4.5" ry="2.6" fill="#a8672a" opacity="0.45" />
+          <ellipse cx="19" cy="15" rx="3" ry="2" fill="#8f5420" opacity="0.42" />
+        </pattern>
+        <pattern id="pRice" width="9" height="8" patternUnits="userSpaceOnUse">
+          <ellipse cx="3" cy="3" rx="2.5" ry="1.3" fill="#d8a462" transform="rotate(30 3 3)" />
+          <ellipse cx="7" cy="6.5" rx="2.3" ry="1.2" fill="#c68a46" />
+        </pattern>
+        <pattern id="pCrust" width="30" height="24" patternUnits="userSpaceOnUse">
+          <ellipse cx="8" cy="8" rx="6" ry="3.5" fill="#a85a1a" opacity="0.45" />
+          <ellipse cx="22" cy="18" rx="4" ry="2.5" fill="#7f3f10" opacity="0.4" />
+        </pattern>
+        <pattern id="pSugar" width="7" height="7" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="#fff" opacity="0.9" />
+          <circle cx="5.5" cy="5" r="0.7" fill="#fff" opacity="0.8" />
+        </pattern>
+        <pattern id="pKale" width="11" height="10" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1.8" fill="#3d6b22" />
+          <rect x="7" y="6" width="3" height="2" rx="1" fill="#5b8a33" />
+        </pattern>
+      </defs>
+
+      <symbol id="plate" viewBox="0 0 200 200">
+        <circle cx="103" cy="107" r="93" fill="#000" opacity="0.26" />
+        <circle cx="100" cy="100" r="94" fill="url(#gPlate)" />
+        <circle cx="100" cy="100" r="73" fill="none" stroke="#cdbfa8" stroke-width="1.5" opacity="0.8" />
+      </symbol>
+
+      <symbol id="d-roti" viewBox="0 0 200 200">
+        <use href="#plate" width="200" height="200" />
+        <circle cx="84" cy="86" r="58" fill="#e8bf78" />
+        <circle cx="84" cy="86" r="58" fill="url(#pToast)" />
+        <path d="M84 28 A58 58 0 0 1 142 86 L84 86 Z" fill="#f2d397" opacity="0.9" />
+        <path d="M84 28 L84 86 L142 86" fill="none" stroke="#c99a52" stroke-width="2" opacity="0.6" />
+        <path d="M110 124 q22 -20 46 -4 q18 14 2 36 q-16 20 -42 10 q-22 -10 -6 -42z" fill="url(#gCurry)" />
+        <rect x="122" y="126" width="17" height="13" rx="4" fill="#e9a65e" />
+        <rect x="138" y="143" width="15" height="11" rx="4" fill="#df9248" />
+        <rect x="118" y="146" width="12" height="10" rx="3" fill="#f2d274" />
+        <ellipse cx="150" cy="122" rx="11" ry="13" fill="#fffaf0" />
+        <circle cx="150" cy="123" r="6" fill="#f5b120" />
+        <path d="M44 146 q22 8 44 -2 M46 156 q24 7 46 -4" stroke="#4d8a2e" stroke-width="4" fill="none" stroke-linecap="round" />
+      </symbol>
+
+      <symbol id="d-nasi" viewBox="0 0 200 200">
+        <use href="#plate" width="200" height="200" />
+        <circle cx="100" cy="100" r="64" fill="#a8692f" />
+        <circle cx="100" cy="100" r="64" fill="url(#pRice)" />
+        <g fill="#5f9e3a">
+          <circle cx="60" cy="110" r="2.6" />
+          <circle cx="130" cy="72" r="2.4" />
+          <circle cx="126" cy="128" r="2.6" />
+          <circle cx="76" cy="136" r="2.2" />
+          <circle cx="140" cy="104" r="2.4" />
+        </g>
+        <path d="M70 92 q-6 -26 22 -30 q26 -6 34 14 q10 24 -12 34 q-30 10 -44 -18z" fill="#fffbf2" stroke="#e6c483" stroke-width="2" />
+        <circle cx="98" cy="88" r="15" fill="#f7a815" />
+        <circle cx="93" cy="83" r="4" fill="#fde3a0" opacity="0.85" />
+        <circle cx="152" cy="150" r="12" fill="#d8eaa8" stroke="#4f7d27" stroke-width="3" />
+        <circle cx="166" cy="130" r="10" fill="#d8eaa8" stroke="#4f7d27" stroke-width="3" />
+        <circle cx="46" cy="148" r="11" fill="#b8231a" />
+        <circle cx="43" cy="145" r="3" fill="#e2563f" />
+        <circle cx="152" cy="56" r="17" fill="#f6ecd2" stroke="#e2cf9f" stroke-width="2" stroke-dasharray="3 2" />
+      </symbol>
+
+      <symbol id="d-pom" viewBox="0 0 200 200">
+        <rect x="18" y="40" width="172" height="136" rx="22" fill="#000" opacity="0.26" />
+        <rect x="2" y="86" width="26" height="30" rx="8" fill="#b9431f" />
+        <rect x="172" y="86" width="26" height="30" rx="8" fill="#b9431f" />
+        <rect x="14" y="32" width="172" height="136" rx="22" fill="#d24e26" />
+        <rect x="24" y="42" width="152" height="116" rx="14" fill="url(#gPom)" />
+        <rect x="24" y="42" width="152" height="116" rx="14" fill="url(#pCrust)" />
+        <path d="M36 58 q30 -8 60 0" stroke="#fbe0a0" stroke-width="3" fill="none" opacity="0.6" stroke-linecap="round" />
+        <rect x="14" y="32" width="172" height="136" rx="22" fill="none" stroke="#f08a5d" stroke-width="2" opacity="0.6" />
+      </symbol>
+
+      <symbol id="d-erwten" viewBox="0 0 200 200">
+        <circle cx="104" cy="108" r="86" fill="#000" opacity="0.26" />
+        <circle cx="100" cy="100" r="86" fill="#25496b" />
+        <circle cx="100" cy="100" r="84" fill="none" stroke="#f4efe6" stroke-width="4" />
+        <circle cx="100" cy="100" r="68" fill="url(#gSoup)" />
+        <g>
+          <circle cx="70" cy="80" r="12" fill="#9b3c26" />
+          <circle cx="70" cy="80" r="8" fill="#c0604a" />
+          <circle cx="126" cy="128" r="12" fill="#9b3c26" />
+          <circle cx="126" cy="128" r="8" fill="#c0604a" />
+          <circle cx="78" cy="132" r="11" fill="#9b3c26" />
+          <circle cx="78" cy="132" r="7" fill="#c0604a" />
+        </g>
+        <rect x="102" y="106" width="10" height="8" rx="2" fill="#efc0a6" />
+        <rect x="58" y="106" width="9" height="7" rx="2" fill="#efc0a6" />
+        <g fill="#3f7d2a">
+          <circle cx="96" cy="140" r="3" />
+          <circle cx="140" cy="96" r="3" />
+          <circle cx="92" cy="66" r="2.5" />
+        </g>
+        <path d="M122 80 L188 18" stroke="#c7ccd3" stroke-width="9" stroke-linecap="round" />
+        <ellipse cx="114" cy="88" rx="15" ry="11" fill="#dfe3e8" transform="rotate(-42 114 88)" />
+      </symbol>
+
+      <symbol id="d-poff" viewBox="0 0 200 200">
+        <use href="#plate" width="200" height="200" />
+        <g fill="url(#gPuff)">
+          <circle cx="100" cy="46" r="13" />
+          <circle cx="128" cy="54" r="13" />
+          <circle cx="148" cy="76" r="13" />
+          <circle cx="154" cy="104" r="13" />
+          <circle cx="144" cy="132" r="13" />
+          <circle cx="120" cy="150" r="13" />
+          <circle cx="92" cy="154" r="13" />
+          <circle cx="66" cy="142" r="13" />
+          <circle cx="50" cy="118" r="13" />
+          <circle cx="48" cy="90" r="13" />
+          <circle cx="62" cy="64" r="13" />
+          <circle cx="76" cy="96" r="13" />
+          <circle cx="122" cy="94" r="13" />
+          <circle cx="100" cy="124" r="13" />
+          <circle cx="96" cy="72" r="12" />
+        </g>
+        <rect x="88" y="88" width="24" height="20" rx="4" fill="#fbe7a1" transform="rotate(-12 100 98)" />
+        <circle cx="100" cy="100" r="66" fill="url(#pSugar)" />
+      </symbol>
+
+      <symbol id="d-boeren" viewBox="0 0 200 200">
+        <use href="#plate" width="200" height="200" />
+        <path d="M44 96 q-2 -44 52 -50 q54 -4 62 42 q6 40 -46 50 q-62 8 -68 -42z" fill="#d9d49c" />
+        <path d="M44 96 q-2 -44 52 -50 q54 -4 62 42 q6 40 -46 50 q-62 8 -68 -42z" fill="url(#pKale)" />
+        <ellipse cx="96" cy="90" rx="19" ry="13" fill="#6b3a18" />
+        <ellipse cx="92" cy="86" rx="6" ry="3" fill="#a8693a" opacity="0.8" />
+        <path d="M46 150 Q100 184 158 142" stroke="#7d2617" stroke-width="22" fill="none" stroke-linecap="round" />
+        <path d="M50 148 Q100 178 154 140" stroke="#a8432b" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.75" />
+        <g fill="#c0563c">
+          <rect x="120" y="70" width="8" height="5" rx="1.5" />
+          <rect x="66" y="110" width="7" height="5" rx="1.5" />
+          <rect x="128" y="104" width="8" height="5" rx="1.5" />
+        </g>
+      </symbol>
+
+      <symbol id="d-spek" viewBox="0 0 200 200">
+        <use href="#plate" width="200" height="200" />
+        <circle cx="100" cy="100" r="80" fill="url(#gPan)" />
+        <circle cx="100" cy="100" r="80" fill="url(#pToast)" opacity="0.7" />
+        <g fill="none" stroke-linecap="round">
+          <path d="M46 74 q14 -8 28 0 t28 0 t28 0 t24 0" stroke="#a83a25" stroke-width="10" />
+          <path d="M46 74 q14 -8 28 0 t28 0 t28 0 t24 0" stroke="#f3c9a6" stroke-width="3" />
+          <path d="M40 104 q14 -8 28 0 t28 0 t28 0 t30 0" stroke="#a83a25" stroke-width="10" />
+          <path d="M40 104 q14 -8 28 0 t28 0 t28 0 t30 0" stroke="#f3c9a6" stroke-width="3" />
+          <path d="M52 134 q14 -8 28 0 t28 0 t28 0 t14 0" stroke="#a83a25" stroke-width="10" />
+          <path d="M52 134 q14 -8 28 0 t28 0 t28 0 t14 0" stroke="#f3c9a6" stroke-width="3" />
+          <path d="M38 120 C70 96 92 154 122 126 S160 110 166 142" stroke="#4a2208" stroke-width="4" opacity="0.8" />
+        </g>
+      </symbol>
+
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" />
+        <path d="M16 4.8a3.4 3.4 0 0 1 0 6.5M18 14.8c2 .7 3.2 2.4 3.6 5.2" />
+      </symbol>
+      <symbol id="steam" viewBox="0 0 120 90">
+        <path d="M30 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" />
+        <path d="M60 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" />
+        <path d="M90 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" />
+      </symbol>
+    </svg>
+
+    <div class="wrap">
+      <header class="doc">
+        <p class="eyebrow-doc">Home page · below the hero</p>
+        <h1 class="doc-title">“Popular recipes” — six directions</h1>
+        <p class="doc-sub">
+          Six different ways to show what people cook most, each drawn on the site's own tokens and sitting where it would go: straight under the hero in <code>app/page.tsx</code>. Each one uses a different <strong>idea</strong>, not just a different card shape: a ranked list, a turning table, a stacked carrier, a leaderboard, moving type, a hand of cards. <strong>All of them are clickable</strong>: hover, drag, tap. Use <strong>Phone</strong> to see how each one shrinks to 390px.
+        </p>
+        <div class="facts">
+          <div class="fact alert"><b>“Popular” doesn’t exist in the database yet.</b><code>recipes</code> has no view count, no rating and no featured flag. Every number here (“cooked 214×”) is made up for the mockup. Choosing a look also means choosing a signal.</div>
+          <div class="fact"><b>There are three honest signals.</b>(1) A hand-picked <code>featured_rank</code> column: one migration, no visitor writes. (2) A view counter: visitors (<code>anon</code>) would need write access through a <code>security definer</code> function, and bots inflate it. (3) Newest first: needs nothing new, but then the section shows <em>new</em> recipes, not popular ones.</div>
+          <div class="fact"><b>Your <code>page.tsx</code> already has two TODO slots.</b>“Featured Recipes” and “New Recipes”. A hand-picked list fits “Featured” exactly, and options 1, 3 and 6 read just as well as “Chique’s picks” as they do as “most cooked”.</div>
+          <div class="fact"><b>Every dish here is a drawing.</b>The file has to work offline. On the real site these are the uploaded square covers, so think about what each design does for a recipe that has <em>no</em> cover.</div>
+        </div>
+      </header>
+    </div>
+
+    <nav class="controls">
+      <div class="wrap">
+        <div class="ctl">
+          Site theme
+          <div class="seg" id="theme">
+            <button aria-pressed="true" data-v="dark">Dark</button>
+            <button aria-pressed="false" data-v="light">Light</button>
+          </div>
+        </div>
+        <div class="ctl">
+          Width
+          <div class="seg" id="view">
+            <button aria-pressed="true" data-v="desk">Desktop</button>
+            <button aria-pressed="false" data-v="phone">Phone</button>
+          </div>
+        </div>
+        <div class="jump">
+          <a href="#opt1">1 Menu board</a>
+          <a href="#opt2">2 Lazy Susan</a>
+          <a href="#opt3">3 Rantang</a>
+          <a href="#opt4">4 Podium</a>
+          <a href="#opt5">5 Parade</a>
+          <a href="#opt6">6 Chique's hand</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="wrap">
+      <!-- ============================== 1 ============================== -->
+      <section class="option" id="opt1">
+        <div class="opt-head">
+          <div class="opt-num">1</div>
+          <h2 class="opt-name">The menu board</h2>
+          <p class="opt-pitch">Popular recipes as tonight's specials, chalked on a warung slate. The design is mostly text: a ranked menu with dotted leaders. The dish only appears, floating beside your cursor, when you point at a line.</p>
+        </div>
+        <p class="opt-src"><b>Borrowed from:</b> the Menuposter template's “hover-to-preview dishes” menu table, print-menu structure (dish, small description, dotted leader, price, with the price swapped for time), and the chalked boards over Paramaribo's warungs.</p>
+        <div class="surface" data-theme="dark">
+          <div class="hero-stub">hero ends here</div>
+          <div class="s-inner" id="o1">
+            <div class="o1-board">
+              <div class="o1-slate">
+                <div>
+                  <p class="o1-kicker">most cooked this month</p>
+                  <h3 class="o1-title">The house favourites</h3>
+                  <svg class="o1-swash" viewBox="0 0 220 22" fill="none" stroke="rgb(246 240 228 / .75)" stroke-width="2.5" stroke-linecap="round"><path d="M4 14 C 50 4, 90 20, 140 10 S 200 8, 216 12" /><path d="M30 18 C 80 12, 130 20, 180 15" opacity=".5" /></svg>
+                  <p class="o1-aside">Point at a dish to see it. Everything here is cooked at home first.</p>
+                  <svg class="o1-pot" viewBox="0 0 150 110" fill="none" stroke="rgb(246 240 228)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 50 h106 v34 q0 16 -16 16 h-74 q-16 0 -16 -16z" />
+                    <path d="M14 50 h122" />
+                    <path d="M22 60 h-12 M128 60 h12" />
+                    <path d="M58 40 q-8 -12 0 -22 q8 -10 0 -16" />
+                    <path d="M76 40 q-8 -12 0 -22 q8 -10 0 -16" />
+                    <path d="M94 40 q-8 -12 0 -22 q8 -10 0 -16" />
+                  </svg>
+                </div>
+                <ol class="o1-menu"></ol>
+              </div>
+              <div class="o1-tray"><i></i><i></i><i></i></div>
+              <div class="o1-float" aria-hidden="true">
+                <svg class="plate" viewBox="0 0 200 200"><use href="#d-roti" /></svg>
+                <span class="o1-tag">♥ cooked 214×</span>
+              </div>
+            </div>
+            <div class="o1-foot">
+              <span>Ranked by times cooked, last 30 days</span>
+              <a class="textlink" href="#">See the whole menu →</a>
+            </div>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="note good"><b>Why it fits</b>Works with no photos and with names of any length. It reads like a menu, which is how people already scan food, and the numbers say “ranked” without a label.</div>
+          <div class="note bad"><b>Watch out</b>The floating dish only works with a mouse. On touch it turns into inline thumbnails. Ink Free is a Windows-only font, so the chalk lettering needs a font loaded through <code>next/font</code>, the same problem the recipe cards had.</div>
+          <div class="note"><b>Data it needs</b>An order for six recipes. That's all. Static and cacheable, so a server component plus one small client piece for the float.</div>
+          <div class="note"><b>On a phone</b>The heading stacks above the list, thumbnails move into the rows, and the dotted leaders and descriptions drop out.</div>
+        </div>
+      </section>
+
+      <!-- ============================== 2 ============================== -->
+      <section class="option" id="opt2">
+        <div class="opt-head">
+          <div class="opt-num">2</div>
+          <h2 class="opt-name">The lazy Susan</h2>
+          <p class="opt-pitch">A round family table, seen from above, that you can spin. Every favourite sits on it as a plate; whichever plate faces the text is the one being described. Drag the table, use the arrows, or tap a plate.</p>
+        </div>
+        <p class="opt-src"><b>Borrowed from:</b> circular sliders (CSS-Tricks' “illusion of a big rotating circle”, the CodePen Circle Slider's drag-or-select), the 21st.dev “dish orbit” carousel, and the turning table at Chinese-Surinamese family dinners.</p>
+        <div class="surface" data-theme="dark">
+          <div class="hero-stub">hero ends here</div>
+          <div class="s-inner">
+            <div class="o2" id="o2">
+              <div class="o2-copy">
+                <p class="eyebrow">Spin the table</p>
+                <h3 class="h2">What the family keeps asking for</h3>
+                <p class="lede">The seven recipes cooked most this month. Pull a plate toward you.</p>
+                <div class="o2-detail" aria-live="polite">
+                  <div class="o2-rank"></div>
+                  <h4 class="o2-title"></h4>
+                  <p class="o2-desc"></p>
+                  <div class="chips o2-chips"></div>
+                  <div class="o2-ctrl">
+                    <button class="rnd" data-step="-1" aria-label="Previous dish">←</button>
+                    <button class="rnd" data-step="1" aria-label="Next dish">→</button>
+                    <span class="o2-hint">or drag the table</span>
+                    <span class="o2-dots"></span>
+                  </div>
+                  <div style="margin-top: 20px"><a class="btn" href="#">Cook this →</a></div>
+                </div>
+              </div>
+              <div class="o2-stage">
+                <div class="o2-pointer"></div>
+                <div class="o2-table">
+                  <svg class="o2-hub" viewBox="0 0 92 92" aria-hidden="true">
+                    <circle cx="46" cy="48" r="40" fill="#000" opacity=".25" />
+                    <circle cx="46" cy="46" r="40" fill="#f4efe6" />
+                    <circle cx="46" cy="46" r="31" fill="#b8231a" />
+                    <circle cx="38" cy="38" r="7" fill="#e2563f" opacity=".7" />
+                    <path d="M52 30 q14 -4 18 8 q-8 -2 -18 -8z" fill="#3f7d2a" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="note good"><b>Why it fits</b>The most “around the table” idea. It gives one recipe the stage with full details (time, serves, difficulty, description) instead of seven half-cards.</div>
+          <div class="note bad"><b>Watch out</b>It is a carousel, and carousels get few clicks past the first item. Only one recipe's text is visible at a time. Needs a client component for the drag and the rotation.</div>
+          <div class="note"><b>Data it needs</b>Ranked list plus a cover for every plate. A recipe with no cover needs a drawn fallback plate, or it leaves a hole in the table.</div>
+          <div class="note"><b>On a phone</b>The table rises from the bottom edge with the active plate at 12 o'clock, and the details sit below it. Swipe to spin.</div>
+        </div>
+      </section>
+
+      <!-- ============================== 3 ============================== -->
+      <section class="option" id="opt3">
+        <div class="opt-head">
+          <div class="opt-num">3</div>
+          <h2 class="opt-name">The rantang</h2>
+          <p class="opt-pitch">In Suriname, food travels in a <em>rantang</em>: a stack of enamel tins on a carrying frame, one dish per tier. Here every favourite is a tier. Pull one out and its tin opens beside the stack, steaming.</p>
+        </div>
+        <p class="opt-src"><b>Borrowed from:</b> the Javanese-Surinamese tiffin carrier and warung take-away culture. It is the only option built on an object from the cuisine itself, which is what the roundups mean by letting the food carry the brand.</p>
+        <div class="surface" data-theme="dark">
+          <div class="hero-stub">hero ends here</div>
+          <div class="s-inner">
+            <div class="o3" id="o3">
+              <div class="o3-copy">
+                <p class="eyebrow">Packed with love</p>
+                <h3 class="h2">Five favourites, stacked and ready to go</h3>
+                <p class="lede">The recipes people come back for most, packed the way we carry food to family: one dish per tier.</p>
+                <p class="o3-hint">
+                  <svg width="60" height="30" viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8 C 20 0, 36 26, 56 16" /><path d="M48 10 l8 6 -9 5" /></svg>
+                  pull out a tier
+                </p>
+              </div>
+              <div class="o3-rantang">
+                <svg class="o3-handle" viewBox="0 0 268 110" fill="none" aria-hidden="true">
+                  <path d="M5 100 L5 70 C5 6, 263 6, 263 70 L263 100" stroke="url(#gSilver)" stroke-width="9" stroke-linecap="round" />
+                  <rect x="94" y="14" width="80" height="18" rx="9" fill="#7a4b22" />
+                  <rect x="94" y="14" width="80" height="6" rx="3" fill="#a87443" />
+                </svg>
+                <div class="o3-rod l"></div>
+                <div class="o3-rod r"></div>
+                <div class="o3-lid"></div>
+                <div class="o3-tiers"></div>
+              </div>
+              <div class="o3-card" aria-live="polite">
+                <div class="o3-top">
+                  <div class="o3-tin">
+                    <svg class="steam" viewBox="0 0 120 90" aria-hidden="true"><path d="M30 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" /><path d="M60 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" /><path d="M90 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" /></svg>
+                    <div class="inner"><svg viewBox="0 0 200 200"><use class="o3-use" href="#d-roti" /></svg></div>
+                  </div>
+                  <div class="o3-txt">
+                    <div class="o3-rank"></div>
+                    <h4 class="o3-title"></h4>
+                    <div class="chips o3-chips"></div>
+                  </div>
+                </div>
+                <p class="o3-desc o3-txt"></p>
+                <a class="btn" href="#">Unpack the recipe →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="note good"><b>Why it fits</b>The most culturally specific option. A Surinamese visitor recognises it instantly, and it gives the section a story to tell, not just a layout.</div>
+          <div class="note bad"><b>Watch out</b>The control is new to visitors, so the tiers must look pressable. It tops out at about five tiers before it gets too tall. An outside illustrator would draw the rantang far better than CSS can.</div>
+          <div class="note"><b>Data it needs</b>Ranked list of five. Covers show in the tin; a recipe with no cover could show a drawn dish or just the tin's enamel.</div>
+          <div class="note"><b>On a phone</b>Copy, then the stack, then the open tin, all in one column. Tiers slide out less far.</div>
+        </div>
+      </section>
+
+      <!-- ============================== 4 ============================== -->
+      <section class="option" id="opt4">
+        <div class="opt-head">
+          <div class="opt-num">4</div>
+          <h2 class="opt-name">The podium</h2>
+          <p class="opt-pitch">A monthly leaderboard with a bit of theatre. The top three stand on a gold, silver and bronze podium under silver cloches; lift a lid to reveal the dish, and #1 gets confetti. Places 4 to 7 sit underneath as chips.</p>
+        </div>
+        <p class="opt-src"><b>Borrowed from:</b> game leaderboards, the restaurant cloche “reveal”, and Blog Tyrant's point that a featured strip of the most popular recipes near the top is one of the best traffic drivers on a food blog.</p>
+        <div class="surface" data-theme="dark">
+          <div class="hero-stub">hero ends here</div>
+          <div class="s-inner" id="o4">
+            <div class="o4-head">
+              <p class="eyebrow">December's podium</p>
+              <h3 class="h2">Lift the lid on this month's winners</h3>
+              <p class="lede">The three recipes cooked most this month. A new podium every month, so come back to see who's on top.</p>
+              <button class="ghost" id="o4-all">Lift all lids</button>
+            </div>
+            <div class="o4-podium"></div>
+            <div class="o4-rest"></div>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="note good"><b>Why it fits</b>It makes “popular” an event: a monthly ranking gives returning visitors a reason to check the home page. The most playful and most shareable option.</div>
+          <div class="note bad"><b>Watch out</b>Lids hide the food, and the food is what sells it. Opening #1 by default would help. It also needs a <em>real</em> signal: a podium built on hand-picked ranks is a fake contest.</div>
+          <div class="note"><b>Data it needs</b>Counts per recipe per month, so a view or “I cooked this” counter. That means visitors writing data, which needs its own RLS thinking (see the facts at the top).</div>
+          <div class="note"><b>On a phone</b>Three columns still fit at 390px. Names get smaller and the “lift me” hints drop out.</div>
+        </div>
+      </section>
+
+      <!-- ============================== 5 ============================== -->
+      <section class="option" id="opt5">
+        <div class="opt-head">
+          <div class="opt-num">5</div>
+          <h2 class="opt-name">The parade</h2>
+          <p class="opt-pitch">Kinetic type: the favourites stream across three tilted festival banners in giant letters, with each row moving the other way from the one above, like the bunting in the hero illustration. Point at a name and its row stops, the name fills in, and the dish pops up.</p>
+        </div>
+        <p class="opt-src"><b>Borrowed from:</b> 2026's kinetic-typography trend (B12's guide pairs it with bento grids), marquee strips on agency sites, and the flags, chains and bunting already in your hero picture.</p>
+        <div class="surface" data-theme="dark">
+          <div class="hero-stub">hero ends here</div>
+          <div class="s-inner" id="o5">
+            <div class="o5-top">
+              <div>
+                <p class="eyebrow">On everyone's stove</p>
+                <h3 class="h2">The dishes nobody stops making</h3>
+              </div>
+              <a class="textlink" href="#">All recipes →</a>
+            </div>
+            <div class="o5-band">
+              <div class="o5-rows">
+                <div class="o5-row a"><div class="o5-track" style="--dur: 46s"></div></div>
+                <div class="o5-row b"><div class="o5-track" style="--dur: 38s"></div></div>
+                <div class="o5-row c"><div class="o5-track" style="--dur: 54s"></div></div>
+              </div>
+              <div class="o5-pop" aria-hidden="true">
+                <svg class="plate" viewBox="0 0 200 200"><use href="#d-roti" /></svg>
+                <span class="o5-sticker"></span>
+              </div>
+            </div>
+            <div class="o5-under" aria-label="Popular recipes"></div>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="note good"><b>Why it fits</b>Loud and festive, and it matches the hero's bunting. Needs no photos at all, and it is the most energetic option, a real change of pace after the calm hero.</div>
+          <div class="note bad"><b>Watch out</b>Moving text is hard to read and hard to click, so it must stop for <code>prefers-reduced-motion</code> and keep the plain link row underneath, which screen readers use. Long Dutch names (“Boerenkoolstamppot”) take up a lot of width.</div>
+          <div class="note"><b>Data it needs</b>Titles and slugs only. The cheapest option to build, and it can stay a server component apart from the hover pop.</div>
+          <div class="note"><b>On a phone</b>Type drops to about half size, tapping pauses a row, and the dish pop is turned off.</div>
+        </div>
+      </section>
+
+      <!-- ============================== 6 ============================== -->
+      <section class="option" id="opt6">
+        <div class="opt-head">
+          <div class="opt-num">6</div>
+          <h2 class="opt-name">Chique's hand</h2>
+          <p class="opt-pitch">The recipe-box cards that <code>/recipes</code> already uses, fanned out like a hand of playing cards, with #1 in the middle. Point at a card and it rises out of the hand while its neighbours lean away, with the rank circled in red pen.</p>
+        </div>
+        <p class="opt-src"><b>Borrowed from:</b> your own shipped <code>RecipeCard</code> (docs/plans/recipe-box-cards), card-game hand fans, and the “Reader favorites” framing Feast Design Co. uses on food-blog home pages.</p>
+        <div class="surface" data-theme="dark">
+          <div class="hero-stub">hero ends here</div>
+          <div class="s-inner">
+            <div class="o6" id="o6">
+              <div>
+                <p class="eyebrow">Chique's favourites</p>
+                <h3 class="h2">Pick a card, any card</h3>
+                <p class="lede">The five recipes people cook most, dealt straight from the recipe box.</p>
+                <div class="o6-aside">
+                  these five go first when the family visits!
+                  <svg class="o6-arrow" viewBox="0 0 110 60" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12 C 40 2, 70 10, 100 44" /><path d="M86 42 l14 3 -1 -14" /></svg>
+                </div>
+                <div style="margin-top: 30px"><a class="btn" href="#">Open the recipe box →</a></div>
+              </div>
+              <div class="o6-hand"><div class="o6-scale"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="note good"><b>Why it fits</b>No new design language: home and <code>/recipes</code> feel like one site, and a visitor who knows the card knows what clicking does.</div>
+          <div class="note bad"><b>Watch out</b>Overlap hides most of each card until you point at it. And <code>RecipeCard</code> can't be dropped in as it is: its <code>nth-child</code> tilt and its <code>--card-lift</code> hover would fight the fan's rotation, so it needs a “fanned” variant.</div>
+          <div class="note"><b>Data it needs</b>Ranked list of five. A missing cover is already handled: the card becomes a written-only card.</div>
+          <div class="note"><b>On a phone</b>The fan scales to about two thirds and sits under the copy. Tap a card to raise it.</div>
+        </div>
+      </section>
+
+      <footer class="sources">
+        <b>Sources looked at</b>
+        <ul>
+          <li><a href="https://www.framer.com/marketplace/templates/menuposter/">Menuposter (Framer): menu table with hover-to-preview dishes</a></li>
+          <li><a href="https://www.elegantthemes.com/blog/resources/tasty-examples-of-restaurant-menu-design-on-the-web">Elegant Themes: restaurant menu design on the web</a></li>
+          <li><a href="https://css-tricks.com/?p=375308">CSS-Tricks: circular image slider</a> · <a href="https://codepen.io/mahmoudzohdi/pen/eWoVWW">CodePen: Circle Slider</a> · <a href="https://21st.dev/@kedhareswer/components/dish-orbit-carousel.md">21st.dev: dish orbit carousel</a></li>
+          <li><a href="https://www.frommers.com/destinations/paramaribo/restaurants/">Frommer's: Paramaribo restaurants</a> · <a href="https://www.iamsterdam.com/en/see-and-do/restaurant-and-bars/love-letter-to-the-roti-shops-of-amsterdam">I amsterdam: roti shops</a></li>
+          <li><a href="https://blogtyrant.com/amazing-food-blog-examples">Blog Tyrant: food blog examples</a> · <a href="https://feastdesignco.com/modern-homepage/">Feast Design Co.: modern homepage</a> · <a href="https://www.wpzoom.com/blog/food-blog-elements-examples/">WPZoom: food blog elements</a></li>
+          <li><a href="https://www.b12.io/resource-center/website-design/web-design-guide-bento-grids-and-kinetic-typography/">B12: bento grids and kinetic typography</a> · <a href="https://www.awwwards.com/websites/food-drink">Awwwards: food &amp; drink</a></li>
+        </ul>
+      </footer>
+    </main>
+
+    <script>
+      // ---------- data: the seven seed recipes; counts are invented ----------
+      const R = [
+        { id: "roti", t: "Surinaamse roti met kip", s: "Roti met kip", d: "hard", time: "2 h 30", serves: 6, n: 214, desc: "Thin flatbreads filled with spiced split peas, served with masala chicken, potatoes, boiled eggs and yardlong beans." },
+        { id: "pom", t: "Pom", s: "Pom", d: "medium", time: "2 h 15", serves: 8, n: 187, desc: "Surinamese oven dish of grated pomtajer root and stewed chicken, baked until golden at the edges." },
+        { id: "nasi", t: "Nasi goreng", s: "Nasi goreng", d: "easy", time: "35 min", serves: 4, n: 161, desc: "Fried rice with chicken, ketjap and sambal, topped with a fried egg. The best use of yesterday's rice." },
+        { id: "boeren", t: "Boerenkoolstamppot met rookworst", s: "Boerenkoolstamppot", d: "easy", time: "50 min", serves: 4, n: 122, desc: "Mashed potatoes and curly kale with crispy bacon and smoked sausage. Winter on a plate." },
+        { id: "poff", t: "Poffertjes", s: "Poffertjes", d: "easy", time: "35 min", serves: 4, n: 98, desc: "Small, fluffy buckwheat pancakes with butter and a snowfall of powdered sugar." },
+        { id: "erwten", t: "Erwtensoep", s: "Erwtensoep", d: "easy", time: "2 h 50", serves: 6, n: 76, desc: "Thick Dutch split pea soup with pork and smoked sausage. Done when a spoon stands up in it." },
+        { id: "spek", t: "Spekpannenkoeken", s: "Spekpannenkoeken", d: "easy", time: "40 min", serves: 4, n: 64, desc: "Large, thin Dutch pancakes with crispy bacon baked right into the batter. Serve with stroop." },
+      ];
+      const DIFF = { easy: "Easy", medium: "Medium", hard: "Hard" };
+      const dish = (id) => `<svg class="dish" viewBox="0 0 200 200" aria-hidden="true"><use href="#d-${id}"/></svg>`;
+      const ico = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+      const chips = (r) => `<span class="chip">${ico("clock")}${r.time}</span><span class="chip">${ico("users")}Serves ${r.serves}</span><span class="diff ${r.d}">${DIFF[r.d]}</span>`;
+      const ord = (i) => ["1st", "2nd", "3rd"][i] ?? `${i + 1}th`;
+
+      // ---------- chrome controls ----------
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest('a[href="#"]');
+        if (a) e.preventDefault();
+      });
+      function seg(id, fn) {
+        const el = document.getElementById(id);
+        el.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          el.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+          fn(b.dataset.v);
+        });
+      }
+      seg("theme", (v) => document.querySelectorAll(".surface").forEach((s) => (s.dataset.theme = v)));
+      seg("view", (v) => document.body.classList.toggle("view-phone", v === "phone"));
+
+      // ---------- 1 · menu board ----------
+      (() => {
+        const root = document.getElementById("o1");
+        const board = root.querySelector(".o1-board");
+        const list = root.querySelector(".o1-menu");
+        list.innerHTML = R.slice(0, 6)
+          .map(
+            (r, i) =>
+              `<li><a href="#" class="o1-row" data-i="${i}"><span class="o1-num">${String(i + 1).padStart(2, "0")}</span><span class="o1-thumb">${dish(r.id)}</span><span class="o1-body"><span class="o1-line"><span class="o1-name">${r.t}</span><span class="o1-lead"></span><span class="o1-meta">${r.time} · serves ${r.serves}</span></span><span class="o1-desc">${r.desc}</span></span></a></li>`
+          )
+          .join("");
+        const fl = root.querySelector(".o1-float");
+        const use = fl.querySelector("use");
+        const tag = fl.querySelector(".o1-tag");
+        let tx = 0, ty = 0, x = 0, y = 0, raf = 0, on = false, fresh = true;
+        function loop() {
+          const px = x;
+          x += (tx - x) * 0.16;
+          y += (ty - y) * 0.16;
+          const tilt = Math.max(-16, Math.min(16, (x - px) * 0.8));
+          fl.style.translate = `${x}px ${y}px`;
+          fl.style.rotate = `${tilt}deg`;
+          raf = on || Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(loop) : 0;
+        }
+        list.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
+          const b = board.getBoundingClientRect();
+          tx = Math.min(e.clientX - b.left + 36, b.width - 250);
+          ty = e.clientY - b.top - 200;
+          if (fresh) {
+            x = tx;
+            y = ty;
+            fresh = false;
+          }
+          if (!raf) raf = requestAnimationFrame(loop);
+        });
+        list.querySelectorAll(".o1-row").forEach((row) => {
+          row.addEventListener("pointerenter", () => {
+            const r = R[row.dataset.i];
+            use.setAttribute("href", `#d-${r.id}`);
+            tag.textContent = `♥ cooked ${r.n}×`;
+            fl.classList.add("show");
+            on = true;
+          });
+        });
+        list.addEventListener("pointerleave", () => {
+          fl.classList.remove("show");
+          on = false;
+          fresh = true;
+        });
+      })();
+
+      // ---------- 2 · lazy Susan ----------
+      (() => {
+        const root = document.getElementById("o2");
+        const table = root.querySelector(".o2-table");
+        const N = R.length, step = 360 / N;
+        const plates = R.map((r, i) => {
+          const b = document.createElement("button");
+          b.className = "o2-plate";
+          b.setAttribute("aria-label", `${ord(i)}: ${r.t}`);
+          b.style.transform = `rotate(${i * step}deg) translateY(calc(var(--r) * -1))`;
+          b.innerHTML = `<span class="wrapd">${dish(r.id)}</span>`;
+          b.dataset.i = i;
+          b.addEventListener("click", (e) => e.detail === 0 && goTo(i)); // keyboard only; pointer is handled by the drag
+          table.appendChild(b);
+          return b;
+        });
+        const dots = root.querySelector(".o2-dots");
+        dots.innerHTML = R.map(() => "<i></i>").join("");
+        const detail = root.querySelector(".o2-detail");
+        let rot = 0, active = -1;
+        const narrow = () => root.closest(".surface").clientWidth <= 860;
+        const faceAngle = () => (narrow() ? 0 : 270);
+        function show(i) {
+          if (i === active) return;
+          active = i;
+          const r = R[i];
+          plates.forEach((p, k) => p.classList.toggle("active", k === i));
+          [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
+          detail.querySelector(".o2-rank").textContent = `#${i + 1} most cooked · ${r.n}× this month`;
+          detail.querySelector(".o2-title").textContent = r.t;
+          detail.querySelector(".o2-desc").textContent = r.desc;
+          detail.querySelector(".o2-chips").innerHTML = chips(r);
+          detail.classList.remove("swap");
+          void detail.offsetWidth;
+          detail.classList.add("swap");
+        }
+        function goTo(i) {
+          i = ((i % N) + N) % N;
+          let target = faceAngle() - i * step;
+          target += 360 * Math.round((rot - target) / 360);
+          rot = target;
+          table.style.transform = `rotate(${rot}deg)`;
+          show(i);
+        }
+        const nearest = () => Math.round((faceAngle() - rot) / step);
+        root.querySelectorAll(".rnd").forEach((b) => b.addEventListener("click", () => goTo(active + +b.dataset.step)));
+        root.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") goTo(active + 1);
+          if (e.key === "ArrowLeft") goTo(active - 1);
+        });
+        // drag to spin
+        let drag = null;
+        const angleOf = (e) => {
+          const b = table.getBoundingClientRect();
+          return (Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)) * 180) / Math.PI;
+        };
+        table.addEventListener("pointerdown", (e) => {
+          drag = { last: angleOf(e), moved: 0, x: e.clientX, y: e.clientY, target: e.target.closest(".o2-plate") };
+          table.setPointerCapture(e.pointerId);
+          table.classList.add("dragging");
+        });
+        table.addEventListener("pointermove", (e) => {
+          if (!drag) return;
+          const a = angleOf(e);
+          let d = a - drag.last;
+          if (d > 180) d -= 360;
+          if (d < -180) d += 360;
+          drag.last = a;
+          drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
+          rot += d;
+          table.style.transform = `rotate(${rot}deg)`;
+          show(((nearest() % N) + N) % N);
+        });
+        const end = () => {
+          if (!drag) return;
+          table.classList.remove("dragging");
+          if (drag.moved < 5 && drag.target) goTo(+drag.target.dataset.i);
+          else goTo(nearest());
+          drag = null;
+        };
+        table.addEventListener("pointerup", end);
+        table.addEventListener("pointercancel", end);
+        goTo(0);
+        new ResizeObserver(() => goTo(active)).observe(root);
+      })();
+
+      // ---------- 3 · rantang ----------
+      (() => {
+        const root = document.getElementById("o3");
+        const enamel = [
+          ["#d8572a", "#ffe2b5"],
+          ["#3f7d5a", "#f4e7b0"],
+          ["#e9dcc0", "#c2452a"],
+          ["#2f5d8a", "#f6d08a"],
+          ["#c9a227", "#7a2f1a"],
+        ];
+        const tiers = root.querySelector(".o3-tiers");
+        tiers.innerHTML = R.slice(0, 5)
+          .map((r, i) => `<button class="o3-tier" aria-pressed="false" data-i="${i}" style="--c:${enamel[i][0]};--c2:${enamel[i][1]}"><span class="o3-plaque"><b>${i + 1}</b>${r.s}</span></button>`)
+          .join("");
+        const card = root.querySelector(".o3-card");
+        const tin = card.querySelector(".o3-tin");
+        function open(i) {
+          const r = R[i];
+          tiers.querySelectorAll(".o3-tier").forEach((t) => t.setAttribute("aria-pressed", +t.dataset.i === i));
+          tin.style.setProperty("--c", enamel[i][0]);
+          card.querySelector(".o3-use").setAttribute("href", `#d-${r.id}`);
+          card.querySelector(".o3-rank").textContent = `tier ${i + 1} · ${r.n} people cooked this`;
+          card.querySelector(".o3-title").textContent = r.t;
+          card.querySelector(".o3-chips").innerHTML = chips(r);
+          card.querySelector("p.o3-desc").textContent = r.desc;
+          card.classList.remove("swap");
+          void card.offsetWidth;
+          card.classList.add("swap");
+        }
+        tiers.addEventListener("click", (e) => {
+          const t = e.target.closest(".o3-tier");
+          if (t) open(+t.dataset.i);
+        });
+        open(0);
+      })();
+
+      // ---------- 4 · podium ----------
+      (() => {
+        const root = document.getElementById("o4");
+        const pod = root.querySelector(".o4-podium");
+        const cloche = `<svg class="o4-cloche" viewBox="0 0 240 170" preserveAspectRatio="none" aria-hidden="true">
+            <ellipse cx="120" cy="158" rx="116" ry="10" fill="#5e656d"/>
+            <path d="M10 156 Q10 30 120 26 Q230 30 230 156 Z" fill="url(#gSilver)"/>
+            <path d="M40 120 Q46 60 104 44" stroke="#fff" stroke-width="7" fill="none" opacity=".55" stroke-linecap="round"/>
+            <rect x="106" y="8" width="28" height="22" rx="10" fill="url(#gSilver)"/>
+          </svg>`;
+        pod.innerHTML = [1, 0, 2]
+          .map((i) => {
+            const r = R[i];
+            return `<div class="o4-spot" data-rank="${i + 1}" data-i="${i}">
+              ${i === 0 ? '<span class="o4-ribbon">★ Most cooked</span><div class="confetti"></div>' : ""}
+              <button class="o4-serve" aria-label="Lift the lid on ${r.t}">
+                <div class="o4-plate">${dish(r.id)}</div>
+                <svg class="steam" viewBox="0 0 120 90" aria-hidden="true"><path d="M30 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" /><path d="M60 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" /><path d="M90 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" /></svg>
+                ${cloche}
+                <span class="o4-lift">LIFT ME</span>
+              </button>
+              <div class="o4-ped">
+                <div class="o4-n">${i + 1}</div>
+                <div class="o4-name">${r.t}</div>
+                <div class="o4-count">cooked ${r.n}×</div>
+              </div>
+            </div>`;
+          })
+          .join("");
+        root.querySelector(".o4-rest").innerHTML = R.slice(3)
+          .map((r, k) => `<a href="#"><span class="th">${dish(r.id)}</span><span class="rk">#${k + 4}</span>${r.s} <small>${r.n}×</small></a>`)
+          .join("");
+        const colors = ["#f6b73c", "#e8562a", "#3f9d5a", "#fff3d6", "#2f6fb0", "#d93b6a"];
+        function confetti(spot) {
+          const c = spot.querySelector(".confetti");
+          if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          c.innerHTML = "";
+          for (let k = 0; k < 46; k++) {
+            const i = document.createElement("i");
+            const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3;
+            const dist = 120 + Math.random() * 200;
+            i.style.setProperty("--dx", `${Math.cos(ang) * dist}px`);
+            i.style.setProperty("--dy", `${Math.sin(ang) * dist + 160 + Math.random() * 120}px`);
+            i.style.setProperty("--rr", `${(Math.random() - 0.5) * 1080}deg`);
+            i.style.background = colors[k % colors.length];
+            i.style.animationDelay = `${Math.random() * 0.12}s`;
+            if (k % 3 === 0) i.style.borderRadius = "50%";
+            c.appendChild(i);
+          }
+        }
+        function toggle(spot, force) {
+          const open = force ?? !spot.classList.contains("open");
+          if (open && !spot.classList.contains("open") && spot.dataset.i === "0") confetti(spot);
+          spot.classList.toggle("open", open);
+        }
+        pod.addEventListener("click", (e) => {
+          const s = e.target.closest(".o4-serve");
+          if (s) toggle(s.closest(".o4-spot"));
+        });
+        const all = document.getElementById("o4-all");
+        all.addEventListener("click", () => {
+          const spots = [...pod.querySelectorAll(".o4-spot")];
+          const anyClosed = spots.some((s) => !s.classList.contains("open"));
+          spots.forEach((s, k) => setTimeout(() => toggle(s, anyClosed), [1, 0, 2][k] * 220));
+          all.textContent = anyClosed ? "Put the lids back" : "Lift all lids";
+        });
+      })();
+
+      // ---------- 5 · parade ----------
+      (() => {
+        const root = document.getElementById("o5");
+        const band = root.querySelector(".o5-band");
+        const rows = root.querySelectorAll(".o5-track");
+        const order = [
+          [0, 2, 1, 4, 3, 5, 6],
+          [1, 3, 0, 6, 2, 5, 4],
+          [2, 0, 4, 1, 6, 3, 5],
+        ];
+        rows.forEach((track, ri) => {
+          const items = order[ri]
+            .map((i) => {
+              const r = R[i];
+              const sep = ri === 0 ? `<span class="o5-sep">${dish(r.id)}</span>` : ri === 1 ? `<span class="o5-sep">✷</span>` : `<span class="o5-sep">#${i + 1} · ${r.n}×</span>`;
+              return `<a href="#" class="o5-item" data-i="${i}" tabindex="-1">${sep}<span class="o5-word">${ri === 2 ? r.t : r.s}</span></a>`;
+            })
+            .join("");
+          track.innerHTML = items + items; // two copies → a seamless -50% loop
+        });
+        const pop = root.querySelector(".o5-pop");
+        const use = pop.querySelector("use");
+        const sticker = pop.querySelector(".o5-sticker");
+        band.addEventListener("pointerover", (e) => {
+          const it = e.target.closest(".o5-item");
+          if (!it || e.pointerType !== "mouse") return;
+          const r = R[it.dataset.i];
+          const w = it.querySelector(".o5-word").getBoundingClientRect();
+          const b = band.getBoundingClientRect();
+          const x = Math.max(10, Math.min(b.width - 200, w.right - b.left - 30));
+          const y = Math.max(-10, Math.min(b.height - 200, w.top - b.top + w.height / 2 - 95));
+          pop.style.translate = `${x}px ${y}px`;
+          use.setAttribute("href", `#d-${r.id}`);
+          sticker.textContent = `#${+it.dataset.i + 1} · cooked ${r.n}×`;
+          pop.classList.add("show");
+        });
+        band.addEventListener("pointerleave", () => pop.classList.remove("show"));
+        // The real, accessible list: the moving rows are tabindex=-1 decoration over this.
+        root.querySelector(".o5-under").innerHTML = R.map((r, i) => `<span>${i + 1}.</span><a href="#">${r.t}</a>`).join("");
+      })();
+
+      // ---------- 6 · Chique's hand ----------
+      (() => {
+        const root = document.getElementById("o6");
+        const hand = root.querySelector(".o6-scale");
+        const slots = [3, 1, 0, 2, 4]; // left → right, #1 in the middle
+        const angles = [-22, -11, 0, 11, 22];
+        hand.innerHTML = slots
+          .map((i, pos) => {
+            const r = R[i];
+            const z = 10 - Math.abs(pos - 2) * 2;
+            return `<article class="pcard" style="--a:${angles[pos]}deg; z-index:${z}">
+              <span class="tab ${r.d}">${r.d}</span>
+              <span class="tape" aria-hidden="true"></span>
+              <div class="face">
+                <span class="circled">#${i + 1}</span>
+                <div class="photo">${dish(r.id)}</div>
+                <div class="ruled">
+                  <h3><small>RECIPE</small><a href="#">${r.s}</a></h3>
+                </div>
+                <div class="meta"><span>${ico("clock")}${r.time}</span><span>${ico("users")}${r.serves}</span><span>♥ ${r.n}</span></div>
+              </div>
+            </article>`;
+          })
+          .join("");
+      })();
+    </script>
+  </body>
+</html>
