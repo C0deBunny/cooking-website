@@ -163,6 +163,34 @@ with a `delete` plus an `insert` could leave a recipe with no steps.
 **How to extend it:** read another key off the payload rather than adding parameters, so existing
 callers keep working.
 
+## `record_recipe_view(p_recipe_id bigint) returns void`
+
+The only write path for `recipe_views`, the home page's view counter. It is not recipe content,
+which is why it sits outside `save_recipe()`. `RecipeViewBeacon` calls it from the recipe page's
+browser, once per mount, on the production deployment only, and never for a signed-in owner.
+
+**Why it is `security definer` and granted to `anon`:** the opposite of `save_recipe()`'s stance, on
+purpose. Every visitor is `anon`, and no role holds a write grant on `recipe_views`. Running as its
+owner is what lets the one statement through, and the statement is the narrowest write there is: +1
+on today's row for one published recipe. Drafts and made-up ids count nothing. The reasoning and the
+accepted cost (anyone can inflate a count) are in [permission-model.md](permission-model.md) and the
+migration's own comment.
+
+**Its read side is `recipe_view_totals(p_days)`**, `security invoker`, which sums in SQL because
+PostgREST cuts responses off at `max_rows` without an error. `getPopularRecipes()` calls it.
+
+**Checking the counts by hand:** `select * from public.recipe_view_totals(30)` fails through
+`db query --read-only` with `permission denied for function recipe_view_totals`. The CLI's read-only
+role, `supabase_read_only_user`, is neither `anon` nor `authenticated`, and execute is revoked from
+`public`. That is expected, not a broken grant. Read the table instead. That role can select it, and
+it bypasses RLS, so drafts' rows show too:
+
+```bash
+npx supabase db query --remote --read-only "select recipe_id, sum(views) from public.recipe_views where day > current_date - 30 group by 1 order by 2 desc"
+```
+
+`npm run seed` wipes the counts with the recipes, through the cascade.
+
 ## Constraints worth knowing
 
 - Every child table's `recipe_id` is a real foreign key with `on delete cascade`, so deleting a

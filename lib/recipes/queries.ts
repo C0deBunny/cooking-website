@@ -1,5 +1,5 @@
 // import lib
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public-client";
 import { createClient } from "@/lib/supabase/server-client";
 
@@ -40,6 +40,64 @@ export async function getRecipes(): Promise<RecipeListItem[]> {
   }
 
   return data ?? [];
+}
+
+/** How many cards the home page's hand holds. Always five, even with fewer recipes (decision 16). */
+const POPULAR_COUNT = 5;
+
+/**
+ * The home page's hand: the five most-viewed published recipes of the last 30 days.
+ *
+ * Takes `getRecipes()` — published only, newest first, covers embedded — and stable-sorts it by the
+ * 30-day totals. Recipes with no views keep `getRecipes()` order, so until views build up the hand
+ * is simply the newest five. That fill rule has no code of its own, and must not grow any: the
+ * stable sort *is* the rule (decision 14). With one to four published recipes the list then
+ * repeats itself to five slots — A, B → A, B, A, B, A — so the fan always has its shape, and a
+ * caller must key by slot index, not recipe id (decision 16). None published returns `[]`.
+ *
+ * **The totals are summed in SQL by `recipe_view_totals`, never here.** PostgREST cuts a response
+ * off at `max_rows` without an error, and `recipe_views` holds one row per recipe per day — a few
+ * dozen recipes over 30 days already passes 1000 rows. Selecting the table and summing in JS would
+ * rank against a silently truncated count, and nothing would look wrong.
+ *
+ * **Nothing may `updateTag("recipes")` when a view is recorded.** The view write sits outside the
+ * cache system on purpose: tagging it would throw away every cached recipe read on every visit.
+ * New counts reach the page through `cacheLife("hours")` instead, so the ranking is at most an hour
+ * late. The `"recipes"` tag is still here so a rename, unpublish or delete refreshes the hand at
+ * once, like every other list read.
+ *
+ * **A failed rpc does not throw, unlike `getRecipes()`.** A broken counter must not take the home
+ * page down, so it logs and ranks against empty totals — the newest five. That result is cached
+ * for minutes rather than an hour, or a failure during the build would be baked in for the whole
+ * hour. Only one `cacheLife` runs per call; if both ever did, Next would take the shorter.
+ */
+export async function getPopularRecipes(): Promise<RecipeListItem[]> {
+  "use cache";
+
+  cacheTag("recipes");
+
+  const recipes = await getRecipes();
+
+  const supabase = createPublicClient();
+
+  const { data, error } = await supabase.rpc("recipe_view_totals", { p_days: 30 });
+
+  if (error) {
+    console.error("Failed to fetch recipe view totals; ranking newest first: " + error.message);
+    cacheLife("minutes");
+  } else {
+    cacheLife("hours");
+  }
+
+  const views = new Map((data ?? []).map((total) => [total.recipe_id, total.views]));
+
+  // Array.prototype.sort is stable, so ties — including every recipe with no views — keep the
+  // newest-first order getRecipes() returned. That is the whole fill rule.
+  const ranked = [...recipes].sort((a, b) => (views.get(b.id) ?? 0) - (views.get(a.id) ?? 0)).slice(0, POPULAR_COUNT);
+
+  if (ranked.length === 0) return [];
+
+  return Array.from({ length: POPULAR_COUNT }, (_, slot) => ranked[slot % ranked.length]);
 }
 
 /**

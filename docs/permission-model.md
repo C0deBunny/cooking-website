@@ -14,9 +14,17 @@ that can log in is an admin, deliberately.
 | **visitor** — `anon`        | yes                    | no          | no                     |
 | **admin** — `authenticated` | yes                    | yes         | yes, any recipe        |
 
-That applies to all four tables. A visitor may read the steps, ingredients and images of a published
-recipe; for an unpublished one, the child rows are hidden too, because each child policy tests the
-parent's `published` flag rather than trusting that the parent was hidden.
+That applies to all four recipe tables. A visitor may read the steps, ingredients and images of a
+published recipe; for an unpublished one, the child rows are hidden too, because each child policy
+tests the parent's `published` flag rather than trusting that the parent was hidden.
+
+**`recipe_views` is the one deliberate exception, and it runs the other way.** It is not recipe
+content: it is the home page's view counter, one row per recipe per day. A visitor _does_ write to
+it, but only through `record_recipe_view(p_recipe_id)`, a `security definer` function granted to
+`anon` that adds 1 to today's row of one published recipe and nothing else. No role, `authenticated`
+included, holds insert, update or delete on the table itself. Anyone can call the function in a loop
+and inflate a count; that is accepted for a personal site (home-popular-recipes decision 13). Don't
+copy the pattern for anything that matters.
 
 ## Why the policies look permissive
 
@@ -39,9 +47,12 @@ Table-level `grant`s are checked separately from RLS policies, and an operation 
 ```
 grant select                 on <all four> to anon, authenticated;
 grant insert, update, delete on <all four> to authenticated;
+grant select                 on recipe_views to anon, authenticated;   -- no write grant for anyone
 ```
 
-So an anonymous write is refused twice over — no grant, and no policy.
+So an anonymous write is refused twice over — no grant, and no policy. The one exception is
+`record_recipe_view()`, above: as `security definer` it runs as its owner and so passes both layers,
+which is exactly why its body is a single +1 upsert on a published recipe and nothing more.
 
 **That only became true on 2026-12-15**, with
 `20261215214044_tighten_grants_restore_storage_select.sql`. Until then `anon` held _every_ privilege
@@ -68,7 +79,7 @@ npx supabase db query --remote --read-only "select relname, relacl from pg_class
 ```
 
 Expected on each table: `anon=r` and `authenticated=arwd` (plus `postgres` and `service_role`,
-which are untouched).
+which are untouched) — except `recipe_views`, which is `anon=r` and `authenticated=r`.
 
 ## What the app-level checks are, and aren't
 

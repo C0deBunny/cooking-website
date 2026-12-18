@@ -86,11 +86,11 @@ components colocate under their route, leaving `components/` for genuinely cross
 
 ## Supabase clients — pick correctly
 
-| File                             | Use from                          | Notes                                                                                                    |
-| -------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `lib/supabase/server-client.ts`  | server components, server actions | cookie-backed, `await createClient()` — this is the only one that knows who the user is                  |
-| `lib/supabase/public-client.ts`  | cached/unauthenticated reads      | no cookies, so it's safe inside `"use cache"`                                                            |
-| `lib/supabase/browser-client.ts` | client components                 | used for **photo uploads only** (`recipe-wizard/upload.ts`). Don't reach for it to fetch or mutate data. |
+| File                             | Use from                          | Notes                                                                                                                                                           |
+| -------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/supabase/server-client.ts`  | server components, server actions | cookie-backed, `await createClient()` — this is the only one that knows who the user is                                                                         |
+| `lib/supabase/public-client.ts`  | cached/unauthenticated reads      | no cookies, so it's safe inside `"use cache"`                                                                                                                   |
+| `lib/supabase/browser-client.ts` | client components                 | **two approved uses only**: photo uploads (`recipe-wizard/upload.ts`) and the view beacon (`RecipeViewBeacon.tsx`). Don't reach for it to fetch or mutate data. |
 
 **Never use `server-client.ts` inside a `"use cache"` function** — reading cookies there is illegal
 in Next 16. That's why `lib/recipes/queries.ts` uses the public client.
@@ -100,16 +100,21 @@ any new client.
 
 ## Database
 
-Four tables — `recipes` (`slug` unique, `published`, …), plus `recipe_steps`, `recipe_ingredients`
-and `recipe_images`, each keyed on `recipe_id`. **`recipe_images` has no `alt` column** — it was
-dropped deliberately, and all three image placements (cover, step photo, grid card) pass `alt=""`
-because the accessible name is always adjacent; see [docs/image-storage.md](docs/image-storage.md).
-The schema is `supabase/migrations/`;
+Five tables — `recipes` (`slug` unique, `published`, …), plus `recipe_steps`, `recipe_ingredients`,
+`recipe_images` and `recipe_views` (the home page's per-day view counter), each keyed on
+`recipe_id`. **`recipe_images` has no `alt` column** — it was dropped deliberately, and all three
+image placements (cover, step photo, grid card) pass `alt=""` because the accessible name is always
+adjacent; see [docs/image-storage.md](docs/image-storage.md). The schema is `supabase/migrations/`;
 `types/database.ts` is generated from the live database by `npm run db:types`. There is deliberately
 no hand-kept or derived schema document — it detaches from the real schema.
 
 - **`save_recipe(payload jsonb)` is the only write path** for a recipe and its children. Extend it by
   reading another key off the payload, never by adding parameters.
+- **`recipe_views` is the exception: not recipe content, and `record_recipe_view()` is its only write
+  path** — `security definer` and callable by `anon` on purpose, the opposite of `save_recipe`. No
+  role holds a write grant on the table. **Never `updateTag` when a view is recorded**; the home page
+  re-ranks through `cacheLife("hours")` in `getPopularRecipes()`. Why:
+  [docs/permission-model.md](docs/permission-model.md).
 - **Never change structure in the Supabase Table Editor.** A clicked column enters no migration file,
   and drift is caught only when someone runs `npm run db:diff` — nothing warns at the moment of the
   click. The Table Editor is for _rows_ only.
