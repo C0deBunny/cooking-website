@@ -113,7 +113,7 @@ stand between the bucket and a delete, and each fails toward keeping a file: ful
 `IMAGE_PATH_PATTERN` gate → a seven-day age floor → a `security invoker` anti-join in Postgres. What
 survives is capped at 25 per run, oldest first.
 
-Three things are load-bearing and easy to undo:
+Four things are load-bearing and easy to undo:
 
 - **It must never become a server action.** Every export from a `"use server"` file compiles to a
   public HTTP endpoint, and this one deletes files. That is why it sits in a plain module rather
@@ -124,6 +124,10 @@ Three things are load-bearing and easy to undo:
   `recipe_steps`. A row the caller cannot see is a reference the function does not find, and it
   answers "unreferenced" — so a narrowed SELECT policy turns the sweep on live photos. The warning
   is in the migration, where whoever narrows a policy will be.
+- **Stored wizard drafts depend on the age floor.** A draft autosaved to `localStorage` is not a
+  reference the sweep can see, so its photos are safe only while they are younger than the floor.
+  `DRAFT_MAX_AGE_MS` in `recipe-wizard/persist.ts` (six days, counted from when the draft was
+  started) sits below `MIN_AGE_MS` (seven) for exactly that reason. Lower one, lower the other.
 
 **The residual cost**, which is why `CLAUDE.md` no longer calls orphaned files an accepted permanent
 cost but does not call them solved either: an orphan lives at least seven days; nothing is collected
@@ -149,8 +153,9 @@ Rows before files is the counterintuitive part. It fixes which way a half-failur
 orphaned, rows gone_ is harmless and is what the sweep exists for, while _files gone, rows still
 referencing them_ is a live recipe rendering broken images at visitors. **Every failure falls toward
 wasted bytes, never toward a broken reference** — the same rule governs the wizard's ✕ (which clears
-the draft field even when the remove fails) and its replace control (which uploads the new file
-before removing the old).
+the draft field even when the remove fails), its replace control (which uploads the new file
+before removing the old), and its Start over (which deletes no files at all, because a draft's
+paths can be shared with a saved recipe — the sweep's anti-join is what tells them apart).
 
 ## `select` on `storage.objects` is required, not defensive
 
@@ -184,7 +189,11 @@ the file survives is this policy having regressed.
 **The sweep's probe, same shape and same failure mode.** It is the only evidence the sweep works at
 all, so run it before trusting a change to it — and re-run it whenever a regression is suspected:
 
-1. Upload a photo through the wizard and close the tab, leaving one file nothing references.
+1. Upload a photo through the wizard and close the tab, leaving one file nothing references. Then
+   delete the `recipe-wizard:draft` entry under DevTools → Application → Local Storage — the
+   wizard autosaves, so the next visit would restore that photo and step 3's save would reference
+   it. Start over in the wizard does the same job: it clears the stored draft and leaves the file
+   for the sweep.
 2. Temporarily set `MIN_AGE_MS` to `0` in `lib/images/sweep.ts`. Without this there is nothing to
    see for a week, which is most of why the floor is a named constant.
 3. Save any recipe, and read the `[orphan-sweep]` line in the server log.

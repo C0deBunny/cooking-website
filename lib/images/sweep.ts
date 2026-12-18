@@ -37,6 +37,11 @@ import { IMAGE_BUCKET, IMAGE_PATH_PATTERN, PATH_PREFIX } from "@/lib/supabase/st
  * an orphan lingers, and nothing observes that now the sweep is automatic; when one side of a
  * trade is unobserved and the other is a broken live recipe, buy the margin. Decision 4.
  *
+ * ⚠ The wizard's stored drafts lean on this too. A draft kept in localStorage is a reference the
+ * sweep cannot see, so `DRAFT_MAX_AGE_MS` in recipe-wizard/persist.ts expires drafts at six days,
+ * inside this floor. Lower this and that has to drop below it, or a restored draft publishes a
+ * recipe whose photos were swept. Decision 3 of docs/plans/wizard-draft-autosave/.
+ *
  * Temporarily setting this to `0` is step two of the probe in docs/image-storage.md — which is
  * most of why it is a named constant.
  */

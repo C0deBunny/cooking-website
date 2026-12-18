@@ -1,11 +1,13 @@
 "use client";
 
 // import lib
-import { useActionState, useEffect, useMemo, useState } from "react";
-import { Check, Lock } from "lucide-react";
+import { useActionState, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Check, Lock, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
 import { detailsSchema, ingredientsSchema, stepsSchema } from "@/lib/recipes/schema";
 import { slugify } from "@/lib/utils";
 import { emptyDraft, replaceById, toPayload, toPreview } from "./draft";
+import { DRAFT_MAX_AGE_MS, clearStoredDraft, isPristine, readStoredDraft, uploadedPaths, writeStoredDraft } from "./persist";
 
 // import actions
 import { checkSlugTaken, saveRecipe } from "@/lib/recipes/actions";
@@ -15,12 +17,16 @@ import DetailsPanel from "./DetailsPanel";
 import IngredientsPanel from "./IngredientsPanel";
 import PreviewRail from "./PreviewRail";
 import ReviewPanel from "./ReviewPanel";
+import StartOverDialog from "./StartOverDialog";
 import Stepper, { STEPS } from "./Stepper";
 import StepsPanel from "./StepsPanel";
+import WizardSkeleton from "./WizardSkeleton";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 // import types
 import type { Draft, StepImage } from "./draft";
+import type { ReadResult } from "./persist";
 import type { RecipeFormState } from "@/lib/recipes/schema";
 
 /**
@@ -36,9 +42,11 @@ import type { RecipeFormState } from "@/lib/recipes/schema";
  * accepted: no deep link to a step, and the browser Back button leaves the wizard rather than
  * stepping back through it (decision 1).
  *
- * **Nothing is saved until Review, and a refresh loses all of it.** No autosave, no
- * `beforeunload`, no localStorage — an explicit scope cut, logged in docs/known-issues.md
- * (decisions 13 and 14).
+ * **Nothing is saved to the site until Review — but the draft is kept in the browser.** Every change
+ * is mirrored into localStorage and restored automatically the next time the wizard mounts, so a
+ * refresh, a closed tab or a crash loses nothing (docs/plans/wizard-draft-autosave/). In-app
+ * navigation never needed that: Next hides a page you leave behind `<Activity>` rather than
+ * unmounting it, which is also why this component resets itself after a successful save.
  */
 
 /**
@@ -48,15 +56,164 @@ import type { RecipeFormState } from "@/lib/recipes/schema";
  */
 const SLUG_CHECK_DELAY_MS = 400;
 
+/** How long the restored toast stays up, and how long the two that report a loss do (plan, open questions). */
+const RESTORED_TOAST_MS = 6_000;
+const WARNING_TOAST_MS = 10_000;
+
+/**
+ * Renders the skeleton until the component is running in the browser, then the wizard.
+ *
+ * The stored draft can only be read client-side, and it has to be read *before* the first real
+ * render — reading it in an effect afterwards would mean a synchronous setState there, and an
+ * autosave effect that could write the empty starting form over the stored draft before the read
+ * landed. So the wizard waits: the server and the hydrating render both see `false` and draw the
+ * skeleton, and the wizard's `useState` initialisers run once, in the browser, with storage to hand.
+ */
 export default function RecipeWizard() {
-  // Lazy, because `emptyDraft()` mints a uuid for its first step — the eager form would call it on
-  // every render and throw the row's identity away each time.
-  const [draft, setDraft] = useState<Draft>(() => emptyDraft());
-  const [step, setStep] = useState(0);
+  const inBrowser = useSyncExternalStore(subscribeToNothing, isBrowser, isServer);
+
+  return inBrowser ? <Wizard /> : <WizardSkeleton />;
+}
+
+function subscribeToNothing() {
+  return () => {};
+}
+const isBrowser = () => true;
+const isServer = () => false;
+
+function Wizard() {
+  // Read once, here, before anything can write. Lazy throughout: the restored draft decides the
+  // initial state, and `emptyDraft()` mints a uuid for its first step — the eager form would call it
+  // on every render and throw the row's identity away each time.
+  const [stored] = useState<ReadResult>(() => readStoredDraft(Date.now()));
+  const [draft, setDraft] = useState<Draft>(() => (stored.kind === "restored" ? stored.draft : emptyDraft()));
+  const [step, setStep] = useState(() => initialStep(stored));
+  const [startOverOpen, setStartOverOpen] = useState(false);
+
+  // When the stored draft was begun — what its six-day expiry counts from (decision 3). A ref: it
+  // never renders, and it must survive the re-renders every keystroke causes.
+  const startedAt = useRef<number | null>(stored.kind === "restored" ? stored.startedAt : null);
+
+  // Once-only guard for the restore toasts. An empty dependency array is not enough: Strict Mode
+  // runs effects twice on mount, and Activity re-runs them every time it reveals this page.
+  const announced = useRef(false);
+
+  // Set only once a save is known to have landed — Next's documented pattern sets the flag after the
+  // success, never before the attempt (preserving-ui-state.md, "Resetting stale status messages").
+  const saved = useRef(false);
+
+  /* ---------------------------------------------------------------------------------------- *
+   * Clearing after a successful save (decision 5, as amended)
+   *
+   * A save that works never returns: `saveRecipe` redirects to the preview, and Next turns that into
+   * a rejected promise. So the success signal is *which* redirect, read off the error — and nothing
+   * else may count as one. Three other outcomes also end with this component gone, and each must
+   * keep the draft:
+   *
+   * - `requireUser()` redirects to "/" when the session has died. Same kind of error, other address.
+   * - An action that throws — a stale action id after a deploy, a 5xx — is rethrown by
+   *   `useActionState` into app/admin/error.tsx, which unmounts the wizard.
+   * - A redirect remounts this subtree through Next's RedirectErrorBoundary rather than only hiding
+   *   it, and nothing promises the old copy's cleanup runs before the new copy reads storage.
+   *
+   * Clearing here, as the rejection passes through, happens before React renders any of that, so no
+   * ordering question arises. The match is on Next's error digest — there is no public
+   * `isRedirectError` — and it fails safe: if the format ever changes, a saved recipe leaves its draft
+   * behind (and the live address check flags the title as taken), never the other way round.
+   * ---------------------------------------------------------------------------------------- */
 
   // Here rather than in ReviewPanel so a returned error outlives that panel: a slug collision
   // sends the user back to Details, which unmounts Review and would take the message with it.
-  const [state, formAction, isPending] = useActionState<RecipeFormState, FormData>(saveRecipe, {});
+  const [state, formAction, isPending] = useActionState<RecipeFormState, FormData>(async (previous, formData) => {
+    try {
+      return await saveRecipe(previous, formData);
+    } catch (error) {
+      if (isRedirectTo(error, "/admin/preview/")) {
+        clearStoredDraft();
+        saved.current = true;
+      }
+      throw error;
+    }
+  }, {});
+
+  // The in-memory half, for the case where the redirect hides this instance instead of remounting
+  // it. Without it, the next visit to Create would reveal the recipe just saved, and the autosave
+  // effect would write it straight back to storage.
+  useLayoutEffect(() => {
+    return () => {
+      if (!saved.current) return;
+
+      saved.current = false;
+      startedAt.current = null;
+      setDraft(emptyDraft());
+      setStep(0);
+    };
+  }, []);
+
+  /* ---------------------------------------------------------------------------------------- *
+   * Autosave
+   *
+   * Every change is written straight through, no debounce: the draft is a few KB of JSON, and a
+   * debounce would lose the last keystrokes before a refresh — the exact moment this exists for.
+   * A pristine draft removes the entry instead, so an untouched wizard never announces a restore.
+   * That also clears an expired or unreadable entry on the first render.
+   * ---------------------------------------------------------------------------------------- */
+
+  useEffect(() => {
+    if (isPristine(draft)) {
+      clearStoredDraft();
+      startedAt.current = null;
+      return;
+    }
+
+    const now = Date.now();
+    startedAt.current ??= now;
+    writeStoredDraft({ startedAt: startedAt.current, savedAt: now, step, draft });
+  }, [draft, step]);
+
+  useEffect(() => {
+    if (announced.current) return;
+    announced.current = true;
+
+    if (stored.kind === "expired") {
+      const started = new Date(stored.startedAt).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+      toast.warning(`Your draft from ${started} was too old to bring back`, {
+        description: "Drafts are kept for six days, because unused photos are cleaned up after seven. Starting fresh.",
+        duration: WARNING_TOAST_MS,
+      });
+    }
+
+    if (stored.kind === "restored") {
+      toast("Picked up where you left off", {
+        description: `Draft saved ${timeAgo(stored.savedAt, Date.now())}.`,
+        duration: RESTORED_TOAST_MS,
+        action: { label: "Start over", onClick: () => setStartOverOpen(true) },
+      });
+    }
+
+    const dropped = stored.kind === "expired" ? 0 : (stored.droppedUploads ?? 0);
+
+    if (dropped > 0) {
+      toast.warning(dropped === 1 ? "A photo was still uploading when the page closed" : `${dropped} photos were still uploading when the page closed`, {
+        description: dropped === 1 ? "It was not kept. Add it again." : "They were not kept. Add them again.",
+        duration: WARNING_TOAST_MS,
+      });
+    }
+  }, [stored]);
+
+  // Expiry is enforced when the draft is read, but a wizard left open — or hidden by Activity — can
+  // outlive it, and from day seven the sweep may take its photos. Runs on mount and on every reveal;
+  // it warns rather than clears, because the typed text is still good. The id keeps Strict Mode's
+  // second run from stacking a duplicate.
+  useEffect(() => {
+    if (startedAt.current === null || Date.now() - startedAt.current <= DRAFT_MAX_AGE_MS) return;
+
+    toast.warning("This draft is more than six days old", {
+      id: "draft-past-expiry",
+      description: "Its photos may already have been cleaned up. Check them before you publish.",
+      duration: WARNING_TOAST_MS,
+    });
+  }, []);
 
   function patch(next: Partial<Draft>) {
     setDraft((current) => ({ ...current, ...next }));
@@ -107,6 +264,43 @@ export default function RecipeWizard() {
    * ---------------------------------------------------------------------------------------- */
 
   const uploading = useMemo(() => draft.cover?.status === "busy" || draft.steps.some((entry) => entry.image?.status === "busy"), [draft]);
+
+  // "Leave site?" only while a photo is in flight (decision 9). Autosave keeps everything else, so a
+  // prompt at any other moment would be friction with nothing behind it; an upload is the one thing
+  // a reload kills. The browser draws the dialog and ignores any text given to it.
+  useEffect(() => {
+    if (!uploading) return;
+
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [uploading]);
+
+  /**
+   * Why Start over cannot run right now, if it cannot. An upload's write-back would land the old
+   * photo on the fresh draft; a save in flight is about to make this draft a recipe.
+   */
+  const startOverBlocked = uploading ? "Wait for the photo to finish uploading." : isPending ? "The recipe is being saved." : null;
+
+  /**
+   * Start over (decision 8, as amended). The draft's photos are left to the sweep rather than
+   * removed here: a draft's paths can also belong to a saved recipe — a second tab, or a save whose
+   * response never arrived — and only the sweep's anti-join knows. Deleting one would break a live
+   * recipe; leaving one costs a week of bytes.
+   */
+  function startOver() {
+    if (startOverBlocked) return;
+
+    clearStoredDraft();
+    startedAt.current = null;
+    setDraft(emptyDraft());
+    setStep(0);
+    setStartOverOpen(false);
+  }
 
   const failedPhotos = useMemo(
     () => [
@@ -182,10 +376,36 @@ export default function RecipeWizard() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-8">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Recipe Creator</h1>
-        <p className="text-sm text-muted-foreground">Add a recipe to the site.</p>
+      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Recipe Creator</h1>
+          <p className="text-sm text-muted-foreground">Add a recipe to the site.</p>
+        </div>
+
+        {/* Always here while there is a draft: with autosave, every visit restores it, so this is the
+            only way back to an empty wizard. A disabled button says why through its tooltip, which
+            needs the span — disabled buttons swallow pointer events. */}
+        {isPristine(draft) ? null : startOverBlocked ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span>
+                <Button type="button" variant="ghost" size="sm" disabled>
+                  <RotateCcw />
+                  Start over
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{startOverBlocked}</TooltipContent>
+          </Tooltip>
+        ) : (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setStartOverOpen(true)}>
+            <RotateCcw />
+            Start over
+          </Button>
+        )}
       </header>
+
+      <StartOverDialog open={startOverOpen} onOpenChange={setStartOverOpen} draft={draft} photoCount={uploadedPaths(draft).length} blockedReason={startOverBlocked} onConfirm={startOver} />
 
       <Stepper step={step} complete={complete} onGo={go} />
 
@@ -243,4 +463,39 @@ export default function RecipeWizard() {
       </div>
     </div>
   );
+}
+
+/**
+ * The step to reopen on. Review only if all three sections still parse — `go()` never lets anyone
+ * reach it otherwise, and a restore must not be the one way round that check.
+ */
+function initialStep(stored: ReadResult) {
+  if (stored.kind !== "restored") return 0;
+  if (stored.step < 3) return stored.step;
+
+  const payload = toPayload(stored.draft);
+  return [detailsSchema, ingredientsSchema, stepsSchema].every((schema) => schema.safeParse(payload).success) ? 3 : 0;
+}
+
+/** "5 minutes ago", "yesterday", "2 hours ago". */
+function timeAgo(then: number, now: number) {
+  const format = new Intl.RelativeTimeFormat("en-GB", { numeric: "auto" });
+  const seconds = Math.round((then - now) / 1000);
+
+  if (seconds > -60) return "a few seconds ago";
+  if (seconds > -3600) return format.format(Math.round(seconds / 60), "minute");
+  if (seconds > -86400) return format.format(Math.round(seconds / 3600), "hour");
+  return format.format(Math.round(seconds / 86400), "day");
+}
+
+/**
+ * Whether `error` is Next's redirect to an address starting with `prefix`. Next marks a redirect
+ * with a digest of "NEXT_REDIRECT;<push|replace>;<url>;<status>;" and exposes no public check for
+ * it. Anything unrecognised is "no", which is the safe answer for the one caller.
+ */
+function isRedirectTo(error: unknown, prefix: string) {
+  if (typeof error !== "object" || error === null || !("digest" in error) || typeof error.digest !== "string") return false;
+
+  const parts = error.digest.split(";");
+  return parts[0] === "NEXT_REDIRECT" && parts.slice(2, -2).join(";").startsWith(prefix);
 }

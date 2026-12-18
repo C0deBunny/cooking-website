@@ -189,6 +189,19 @@ and uploaded the moment the crop is confirmed. Two things are load-bearing here 
   Keystroke handlers stay positional, which is correct for them. That is the whole reason
   `StepDraft` carries an `id`, and why `EMPTY_STEP`/`EMPTY_DRAFT` are `newStep()`/`emptyDraft()`.
 
+**Autosave** — the draft is mirrored to `localStorage` by `recipe-wizard/persist.ts` and restored
+on load. **A new `Draft` field must survive that round trip:** change `draftSchema` there with it
+and bump `STORAGE_VERSION`. The schema is typed against `Draft`, so a missing _required_ field
+fails `typecheck` — but an optional one is stripped on restore without a word, nothing enforces the
+bump, and an entry that fails validation is dropped silently. The stored draft expires six days
+after it was _started_ because the sweep's `MIN_AGE_MS` is seven; lower one, lower the other.
+Restored values go through the keystroke sanitisers — a new sanitised field needs that too.
+**It is cleared only when the action wrapper sees the redirect to `/admin/preview/`** — a redirect
+remounts the wizard rather than hiding it, and `requireUser()` redirects too, so "the wizard went
+away" is not "the save worked". Start over leaves photos to the sweep; never delete a draft's
+paths, a saved recipe may share them. See
+[docs/plans/wizard-draft-autosave/](docs/plans/wizard-draft-autosave/plan.md).
+
 ## Caching & rendering
 
 `next.config.ts` sets `cacheComponents: true`. Cached reads use `"use cache"` + `cacheTag(...)`.
@@ -202,8 +215,9 @@ and uploaded the moment the crop is confirmed. Two things are load-bearing here 
   decoration.
 - **So does `crypto.randomUUID()`, and it isn't request data.** Next patches the non-deterministic
   platform APIs — `randomUUID`, `getRandomValues`, `Math.random`, `Date.now` — and aborts a prerender
-  that reaches one without a `Suspense` frame above it. `recipe-wizard/draft.ts` calls it, which is
-  the second reason the `/admin/create` boundary must wrap the whole wizard.
+  that reaches one without a `Suspense` frame above it. `recipe-wizard/draft.ts` calls it; the
+  wizard's client gate now keeps it (and `useActionState`) out of prerender, but the
+  `/admin/create` boundary still wraps the whole wizard as a backstop — don't narrow it.
 - **There is no route-level escape hatch.** `export const dynamic = "force-dynamic"` is rejected
   under `cacheComponents`. When a build fails this way, `next build --debug-prerender` names the
   component; the default trace usually doesn't.

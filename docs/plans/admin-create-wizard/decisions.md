@@ -257,6 +257,13 @@
   it replaces, and combined with decision 13 there is no save point at all until Review. One
   accidental refresh, one closed tab, or one click on a sidebar link empties everything.
   `localStorage` remains the cheap fix if it starts biting.
+- **Amended 2026-12-18: superseded by [wizard-draft-autosave](../wizard-draft-autosave/plan.md).**
+  The draft is mirrored to `localStorage` as it is typed and restored automatically when the
+  wizard next opens — no "restore draft?" prompt — and expires six days after it was started.
+  `beforeunload` is armed only while a photo uploads. The sidebar-click half of the trade-off had
+  already stopped being true: under Next 16's `cacheComponents`, a page you leave is hidden by
+  React's `<Activity>` rather than unmounted, so in-app navigation keeps the draft. Decision 13
+  stands. [wizard-draft-autosave decisions 1–12](../wizard-draft-autosave/decisions.md).
 
 ## 15. The preview is the real article, and disappears below 1024px
 
