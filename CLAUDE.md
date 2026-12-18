@@ -8,7 +8,7 @@ Rules and traps live here. The reasoning behind them lives in `docs/`, linked pe
 ## Commands
 
 `npm run` scripts: `dev` · `build` · `lint` · `typecheck` · `format` · `format:check` · `db:pull` ·
-`db:push` · `db:diff` · `db:diff:storage` · `db:types`.
+`db:push` · `db:diff` · `db:diff:storage` · `db:types` · `seed`.
 
 - **Run `lint` + `typecheck` before declaring work done.** All four checks pass on a clean tree; keep
   it that way.
@@ -35,6 +35,12 @@ Rules and traps live here. The reasoning behind them lives in `docs/`, linked pe
 - `npx supabase db query --remote --read-only "select …"` remains the way to inspect _rows_ — see
   [docs/database-workflow.md](docs/database-workflow.md). **Keep `--read-only`**: since CLI v3 a
   hosted query without it needs confirmation, and an agent run refuses it outright.
+- **`seed` deletes every recipe in production** and inserts the test recipes in
+  `scripts/seed-data.json`, photos included. It exists only while the site has no real content —
+  never run it once it does. `npm run seed -- --dry-run` writes nothing. **Its `validate()` and
+  `toPayload()` restate `lib/recipes/schema.ts` and the wizard's payload by hand** — change either
+  and change the script. Why it is a script, its failure ordering and its traps (cache lag,
+  Wikimedia rate limits, photo licensing): [docs/database-workflow.md](docs/database-workflow.md).
 
 ## Environment
 
@@ -80,11 +86,11 @@ components colocate under their route, leaving `components/` for genuinely cross
 
 ## Supabase clients — pick correctly
 
-| File                             | Use from                          | Notes                                                                                                    |
-| -------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `lib/supabase/server-client.ts`  | server components, server actions | cookie-backed, `await createClient()` — this is the only one that knows who the user is                  |
-| `lib/supabase/public-client.ts`  | cached/unauthenticated reads      | no cookies, so it's safe inside `"use cache"`                                                            |
-| `lib/supabase/browser-client.ts` | client components                 | used for **photo uploads only** (`recipe-wizard/upload.ts`). Don't reach for it to fetch or mutate data. |
+| File                             | Use from                          | Notes                                                                                                                                                           |
+| -------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/supabase/server-client.ts`  | server components, server actions | cookie-backed, `await createClient()` — this is the only one that knows who the user is                                                                         |
+| `lib/supabase/public-client.ts`  | cached/unauthenticated reads      | no cookies, so it's safe inside `"use cache"`                                                                                                                   |
+| `lib/supabase/browser-client.ts` | client components                 | **two approved uses only**: photo uploads (`recipe-wizard/upload.ts`) and the view beacon (`RecipeViewBeacon.tsx`). Don't reach for it to fetch or mutate data. |
 
 **Never use `server-client.ts` inside a `"use cache"` function** — reading cookies there is illegal
 in Next 16. That's why `lib/recipes/queries.ts` uses the public client.
@@ -94,16 +100,21 @@ any new client.
 
 ## Database
 
-Four tables — `recipes` (`slug` unique, `published`, …), plus `recipe_steps`, `recipe_ingredients`
-and `recipe_images`, each keyed on `recipe_id`. **`recipe_images` has no `alt` column** — it was
-dropped deliberately, and all three image placements (cover, step photo, grid card) pass `alt=""`
-because the accessible name is always adjacent; see [docs/image-storage.md](docs/image-storage.md).
-The schema is `supabase/migrations/`;
+Five tables — `recipes` (`slug` unique, `published`, …), plus `recipe_steps`, `recipe_ingredients`,
+`recipe_images` and `recipe_views` (the home page's per-day view counter), each keyed on
+`recipe_id`. **`recipe_images` has no `alt` column** — it was dropped deliberately, and all three
+image placements (cover, step photo, grid card) pass `alt=""` because the accessible name is always
+adjacent; see [docs/image-storage.md](docs/image-storage.md). The schema is `supabase/migrations/`;
 `types/database.ts` is generated from the live database by `npm run db:types`. There is deliberately
 no hand-kept or derived schema document — it detaches from the real schema.
 
 - **`save_recipe(payload jsonb)` is the only write path** for a recipe and its children. Extend it by
   reading another key off the payload, never by adding parameters.
+- **`recipe_views` is the exception: not recipe content, and `record_recipe_view()` is its only write
+  path** — `security definer` and callable by `anon` on purpose, the opposite of `save_recipe`. No
+  role holds a write grant on the table. **Never `updateTag` when a view is recorded**; the home page
+  re-ranks through `cacheLife("hours")` in `getPopularRecipes()`. Why:
+  [docs/permission-model.md](docs/permission-model.md).
 - **Never change structure in the Supabase Table Editor.** A clicked column enters no migration file,
   and drift is caught only when someone runs `npm run db:diff` — nothing warns at the moment of the
   click. The Table Editor is for _rows_ only.
@@ -121,6 +132,14 @@ no hand-kept or derived schema document — it detaches from the real schema.
   and `deleteRecipe`: it collects files nothing references, through the `unreferenced_image_paths()`
   anti-join. That function is `security invoker` — **narrow the SELECT policy on `recipe_images` or
   `recipe_steps` and it starts reporting live photos as garbage.** The warning is in the migration.
+- **A new table starts with no privileges for `anon` or `authenticated` — its migration must grant
+  them.** Supabase's default privileges used to hand both roles ALL on every new table, and `grant`
+  only adds, so the initial migration's `grant select … to anon` narrowed nothing: until 2026-12-15
+  `anon` held insert, update, delete and truncate on all four tables, behind RLS alone.
+  `20261215214044_tighten_grants_restore_storage_select.sql` revoked that and removed those defaults
+  for `postgres`. Forgetting a grant now fails as `permission denied for table …`. Don't paper over
+  that with `grant all`; grant exactly what
+  [docs/permission-model.md](docs/permission-model.md) lists.
 - **Don't reintroduce hand-written row types.** `types/recipes.ts` derives from the generated types.
 
 Migration loop, the `db query` escape hatch, destructive-migration gating, and why `save_recipe`
@@ -220,7 +239,10 @@ gets nothing, because the public bucket serves bytes without touching that table
 migration granting what is already granted** — duplicate policies under fresh names show up as
 permanent drift in `npm run db:diff:storage` — and don't add them by clicking, per the Database rule
 above. The select policy is load-bearing for _deletes_ and for the orphan sweep's `.list()`, not
-decoration: [docs/image-storage.md](docs/image-storage.md).
+decoration: [docs/image-storage.md](docs/image-storage.md). **It went missing in production once**
+while its migration still read as applied, and every remove silently did nothing until
+`20261215214044_tighten_grants_restore_storage_select.sql` restored it under the same name — so
+_applied_ is not _present_. Check live with `pg_policies`, not by reading the migration.
 
 **`lib/images/sweep.ts` must never become a server action**, and nothing in it may be re-exported
 from a `"use server"` file. Every export from one compiles to a public HTTP endpoint, and this one

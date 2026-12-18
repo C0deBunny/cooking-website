@@ -138,6 +138,33 @@ export type Database = {
           },
         ];
       };
+      recipe_views: {
+        Row: {
+          day: string;
+          recipe_id: number;
+          views: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          day?: string;
+          recipe_id: number;
+          views?: number;
+        };
+        Update: {
+          day?: string;
+          recipe_id?: number;
+          views?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_views_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       recipes: {
         Row: {
           cook_minutes: number | null;
@@ -189,6 +216,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      recipe_view_totals: {
+        Args: { p_days?: number };
+        Returns: {
+          recipe_id: number;
+          views: number;
+        }[];
+      };
+      record_recipe_view: { Args: { p_recipe_id: number }; Returns: undefined };
       save_recipe: { Args: { payload: Json }; Returns: number };
       unreferenced_image_paths: { Args: { paths: string[] }; Returns: string[] };
     };

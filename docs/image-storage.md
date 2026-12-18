@@ -70,6 +70,13 @@ so the upload carries the signed-in JWT and meets the `authenticated` policies.
 Direct upload also sidesteps Vercel's 4.5MB cap on a server action's request body, which a single
 phone photo clears.
 
+**The browser is not the only uploader.** `scripts/seed.mjs` (`npm run seed`) uploads test-recipe
+photos from Node, through the same crop, size, quality and path convention. It does use a plain
+`createClient` — which the note above warns about — and it works because there is no browser
+session to miss: the script calls `signInWithPassword` on that same in-memory client, so every
+request carries the owner's JWT. See
+[database-workflow.md](database-workflow.md#replacing-the-test-data--npm-run-seed).
+
 **4. Path convention.** Flat: `recipes/<uuid>.webp`. No per-recipe folder — there is no `recipe_id`
 while the wizard is running, since a recipe is not saved until Review. The folder would have existed
 so a delete could wipe a prefix, and that was never going to work anyway: the rows are the only
@@ -160,6 +167,15 @@ Probed on a throwaway table: with a permissive delete policy and **no** select p
 affects **zero rows**. So without the grant the ✕ removes neither the row nor the file, and
 `.remove()` still returns `{ data: [], error: null }` — and since a storage failure is deliberately
 silent, nothing would ever say so. The orphan sweep's `.list()` needs the same grant.
+
+> ⚠ **This regressed in production, exactly as described.** On 2026-12-15 the live
+> `storage.objects` carried only three of the four policies — this one was missing, though
+> `20260808140816_recipe_images_storage.sql` was recorded as applied. Every remove since had been
+> silently doing nothing. `20261215214044_tighten_grants_restore_storage_select.sql` restores it
+> under the same name. The lesson: _applied_ in `schema_migrations` does not mean _present_. The
+> check that would have caught it is `npm run db:diff:storage`; the quickest one is
+> `select policyname from pg_policies where schemaname = 'storage'`, which should list four.
+> [known issue 9](known-issues.md).
 
 **How to check it end to end:** signed in on `/admin`, upload a small webp through the wizard, then
 delete the recipe and confirm the object is gone from the bucket. A remove that reports success while

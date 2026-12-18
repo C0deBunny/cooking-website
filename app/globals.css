@@ -14,6 +14,31 @@
   initial-value: 0;
 }
 
+/* The home page's hand of cards (app/_components/ChiquesHand.tsx) — same technique as --card-lift,
+   for the same reason, with two numbers: the lift (0 at rest, 1 pointed at) and the lean (-1 for a
+   card left of the lifted one, +1 right of it, 0 otherwise). Every transform in the hand is
+   derived from these.
+   **inherits: true, unlike --card-lift, and that is load-bearing.** They are set and transitioned
+   on the <li>, which has to stay still so it can be the hover target, and read by the face's
+   wrapper inside it, which does the moving. Copy --card-lift's `inherits: false` and the inner
+   element only ever sees the initial 0: the hover dies without an error. */
+@property --hand-lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --hand-lean {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Where the hand is a fan rather than a swipe row: wide enough for its ~57rem, and on a device that
+   can hover, because lifting a card out is the only way to read the cards under #1. A touch tablet
+   in landscape is wide enough and still gets the swipe row. */
+@custom-variant fan (@media (hover: hover) and (min-width: 64rem));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -57,6 +82,7 @@
   --color-paper-ink: var(--paper-ink);
   --color-paper-muted: var(--paper-muted);
   --color-paper-accent: var(--paper-accent);
+  --color-paper-red: var(--paper-red);
 
   --font-sans: var(--font-sans);
   --font-hand: var(--font-hand);
@@ -140,6 +166,9 @@
   --paper-muted: oklch(0.48 0.02 70);
   --paper-rules: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='30'%3E%3Crect y='23' width='4' height='1' fill='oklch(0.82 0.035 70 / 0.8)'/%3E%3C/svg%3E");
   --paper-accent: oklch(0.52 0.15 56);
+  /* Red pen: the ♥ pip in the hand's playing-card corners. Not --destructive, which means "this
+     deletes something", nor --difficulty-hard, which would make a pip read as a difficulty. */
+  --paper-red: oklch(0.55 0.2 25);
   --font-sans: Alan Sans, ui-sans-serif, sans-serif, system-ui;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -212,6 +241,7 @@
   --paper-muted: oklch(0.76 0.02 70);
   --paper-rules: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='30'%3E%3Crect y='23' width='4' height='1' fill='oklch(0.5 0.03 70 / 0.55)'/%3E%3C/svg%3E");
   --paper-accent: oklch(0.75 0.15 56);
+  --paper-red: oklch(0.72 0.17 25);
   --font-sans: Alan Sans, ui-sans-serif, sans-serif, system-ui;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -267,5 +297,26 @@
 @media (prefers-reduced-motion: reduce) {
   .sidebar-ripple {
     animation-duration: 1ms;
+  }
+}
+
+/* The hand's neighbours lean away from the lifted card — everything to its right tips right
+   (+1), everything to its left tips left (-1). ChiquesHand derives the rotate and slide from
+   --hand-lean; these rules only say which cards lean which way. They live here because as
+   Tailwind arbitrary variants (`[li:hover~&]`, `[&:has(~li:hover)]`) four of them were unreadable.
+   **The media query is written out by hand on purpose.** Tailwind's `hover:` wraps itself in
+   `@media (hover: hover)`, but a `:hover` inside a sibling selector is plain CSS and gets no such
+   guard: a tap on a touch screen sets a sticky :hover, and ungated these rules would fire in the
+   swipe row. It matches the `fan` custom variant above; change one, change both. */
+@media (hover: hover) and (min-width: 64rem) {
+  .hand-card:is(:hover, :has(a:focus-visible)) ~ .hand-card {
+    --hand-lean: 1;
+  }
+
+  /* Not `:has(~ .hand-card:has(a:focus-visible))`: :has() cannot nest, and one invalid selector
+     drops the whole rule. */
+  .hand-card:has(~ .hand-card:hover),
+  .hand-card:has(~ .hand-card a:focus-visible) {
+    --hand-lean: -1;
   }
 }

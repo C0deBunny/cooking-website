@@ -1,0 +1,2661 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home — Chique's hand, configurator</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --chrome-bg: oklch(0.17 0.008 75);
+        --chrome-panel: oklch(0.205 0.01 75);
+        --chrome-panel-2: oklch(0.245 0.01 75);
+        --chrome-line: oklch(0.3 0.008 75);
+        --chrome-fg: oklch(0.96 0.01 75);
+        --chrome-dim: oklch(0.72 0.012 75);
+        --brand: oklch(0.75 0.183 55.934);
+        --good: oklch(0.8 0.14 150);
+        --bad: oklch(0.75 0.15 25);
+        --info: oklch(0.8 0.1 240);
+        --sans: "Alan Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      }
+      .surface[data-theme="dark"] {
+        --bg: oklch(0.18 0.012 75);
+        --fg: oklch(0.96 0.01 75);
+        --card: oklch(0.22 0.01 75);
+        --muted: oklch(0.28 0.008 75);
+        --muted-fg: oklch(0.78 0.01 75);
+        --border: oklch(0.3 0.008 75);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-fg: oklch(0.2046 0 0);
+        --easy: oklch(0.82 0.14 150);
+        --easy-bg: oklch(0.3 0.06 150);
+        --medium: oklch(0.85 0.13 70);
+        --medium-bg: oklch(0.31 0.06 65);
+        --hard: oklch(0.8 0.15 25);
+        --hard-bg: oklch(0.31 0.07 25);
+        --paper: oklch(0.285 0.022 70);
+        --paper-muted: oklch(0.76 0.02 70);
+        --paper-accent: oklch(0.75 0.15 56);
+        --paper-rule: oklch(0.5 0.03 70 / 0.55);
+        --pen-red: oklch(0.72 0.17 25);
+      }
+      .surface[data-theme="light"] {
+        --bg: oklch(0.98 0.016 73.684);
+        --fg: oklch(0.147 0.004 49.25);
+        --card: oklch(1 0 0);
+        --muted: oklch(0.955 0.008 75);
+        --muted-fg: oklch(0.5555 0 0);
+        --border: oklch(0.9219 0 0);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-fg: oklch(0.9851 0 0);
+        --easy: oklch(0.45 0.13 150);
+        --easy-bg: oklch(0.93 0.06 150);
+        --medium: oklch(0.52 0.14 55);
+        --medium-bg: oklch(0.94 0.06 65);
+        --hard: oklch(0.51 0.19 25);
+        --hard-bg: oklch(0.94 0.05 25);
+        --paper: oklch(0.985 0.02 85);
+        --paper-muted: oklch(0.48 0.02 70);
+        --paper-accent: oklch(0.52 0.15 56);
+        --paper-rule: oklch(0.82 0.035 70 / 0.8);
+        --pen-red: oklch(0.55 0.2 25);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--chrome-bg);
+        color: var(--chrome-fg);
+        font-family: var(--sans);
+        line-height: 1.5;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+      code {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.88em;
+        background: oklch(0.13 0.006 75);
+        padding: 1px 5px;
+        border-radius: 4px;
+        color: oklch(0.86 0.08 60);
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+
+      /* ---------- app shell ---------- */
+      .app {
+        display: grid;
+        grid-template-columns: 410px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .panel {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        background: var(--chrome-panel);
+        border-right: 1px solid var(--chrome-line);
+        padding: 26px 22px 80px;
+        scrollbar-width: thin;
+      }
+      .eyebrow-doc {
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--brand);
+        font-weight: 700;
+        margin: 0 0 8px;
+      }
+      .panel h1 {
+        font-size: 28px;
+        line-height: 1.1;
+        margin: 0 0 10px;
+        letter-spacing: -0.02em;
+      }
+      .panel .lede-doc {
+        color: var(--chrome-dim);
+        font-size: 13.5px;
+        margin: 0 0 16px;
+      }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .presets button,
+      .act {
+        background: var(--chrome-panel-2);
+        border: 1px solid var(--chrome-line);
+        color: var(--chrome-fg);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .presets button:hover,
+      .act:hover {
+        border-color: var(--brand);
+      }
+      .presets button.on {
+        background: var(--brand);
+        color: oklch(0.2 0 0);
+        border-color: var(--brand);
+      }
+      .acts {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 18px;
+      }
+      .act.surprise {
+        color: var(--brand);
+      }
+      details.grp {
+        border-top: 1px solid var(--chrome-line);
+        padding: 4px 0 10px;
+      }
+      details.grp > summary {
+        list-style: none;
+        cursor: pointer;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-weight: 800;
+        color: var(--chrome-fg);
+        padding: 12px 0 6px;
+        display: flex;
+        justify-content: space-between;
+      }
+      details.grp > summary::after {
+        content: "＋";
+        color: var(--chrome-dim);
+      }
+      details.grp[open] > summary::after {
+        content: "－";
+      }
+      .dec {
+        margin: 12px 0 16px;
+      }
+      .dec-label {
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .dec-label span {
+        color: var(--chrome-dim);
+        font-weight: 500;
+        font-size: 12px;
+      }
+      .opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .opts button {
+        background: var(--chrome-bg);
+        border: 1px solid var(--chrome-line);
+        color: var(--chrome-dim);
+        border-radius: 8px;
+        padding: 5px 9px;
+        font-size: 12.5px;
+        cursor: pointer;
+      }
+      .opts button:hover {
+        color: var(--chrome-fg);
+        border-color: oklch(0.45 0.05 60);
+      }
+      .opts button[aria-pressed="true"] {
+        background: oklch(0.32 0.06 60);
+        border-color: var(--brand);
+        color: var(--chrome-fg);
+        font-weight: 600;
+      }
+      .opts button .tag {
+        font-size: 10px;
+        color: var(--brand);
+        margin-left: 4px;
+        font-weight: 800;
+      }
+      .why {
+        font-size: 12px;
+        color: var(--chrome-dim);
+        margin: 7px 0 0;
+        line-height: 1.45;
+      }
+      .finetune {
+        margin: 6px 0 4px;
+        padding: 10px 12px 4px;
+        background: var(--chrome-bg);
+        border: 1px solid var(--chrome-line);
+        border-radius: 10px;
+      }
+      .finetune > b {
+        display: block;
+        font-size: 10.5px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--chrome-dim);
+        margin-bottom: 4px;
+      }
+      .sl {
+        margin: 8px 0 10px;
+        transition: opacity 0.2s;
+      }
+      .sl.off {
+        opacity: 0.35;
+      }
+      .sl label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .sl label output {
+        color: var(--brand);
+        font-variant-numeric: tabular-nums;
+      }
+      .sl input {
+        width: 100%;
+        accent-color: var(--brand);
+        margin: 4px 0 0;
+      }
+      .sl .off-why {
+        font-size: 11px;
+        color: var(--chrome-dim);
+        display: none;
+      }
+      .sl.off .off-why {
+        display: block;
+      }
+
+      main {
+        min-width: 0;
+        padding: 0 28px 90px;
+      }
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 500;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        align-items: center;
+        padding: 12px 0;
+        margin-bottom: 18px;
+        background: color-mix(in oklch, var(--chrome-bg) 90%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--chrome-line);
+      }
+      .ctl {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--chrome-dim);
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--chrome-panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 999px;
+        padding: 3px;
+      }
+      .seg button {
+        border: 0;
+        background: none;
+        color: var(--chrome-dim);
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
+        border-radius: 999px;
+        padding: 5px 11px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--brand);
+        color: oklch(0.2 0 0);
+      }
+      .replay {
+        margin-left: auto;
+      }
+
+      /* ---------- verdict ---------- */
+      .verdict {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        gap: 16px;
+        margin-top: 22px;
+      }
+      .box {
+        background: var(--chrome-panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 16px;
+        padding: 18px 20px;
+      }
+      .box h2 {
+        font-size: 16px;
+        margin: 0 0 12px;
+      }
+      .picks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 8px 14px;
+        margin: 0 0 14px;
+      }
+      .picks div {
+        font-size: 12.5px;
+      }
+      .picks dt {
+        color: var(--chrome-dim);
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .picks dd {
+        margin: 0;
+        font-weight: 600;
+      }
+      .copyrow {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .copyrow textarea {
+        flex: 1;
+        min-height: 92px;
+        resize: vertical;
+        background: var(--chrome-bg);
+        color: var(--chrome-fg);
+        border: 1px solid var(--chrome-line);
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 12px;
+      }
+      .copied {
+        font-size: 12px;
+        color: var(--good);
+        opacity: 0;
+        transition: opacity 0.3s;
+        margin-top: 6px;
+        text-align: center;
+      }
+      .copied.on {
+        opacity: 1;
+      }
+      .flags {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .flags li {
+        font-size: 13px;
+        color: var(--chrome-dim);
+        padding: 8px 12px 8px 34px;
+        border-radius: 10px;
+        background: var(--chrome-bg);
+        position: relative;
+      }
+      .flags li b {
+        color: var(--chrome-fg);
+      }
+      .flags li::before {
+        position: absolute;
+        left: 11px;
+        top: 8px;
+        font-weight: 800;
+      }
+      .flags li.bad::before {
+        content: "!";
+        color: var(--bad);
+      }
+      .flags li.info::before {
+        content: "i";
+        color: var(--info);
+        font-style: italic;
+        font-family: Georgia, serif;
+      }
+      .flags li.ok::before {
+        content: "✓";
+        color: var(--good);
+      }
+
+      /* =================== the site surface =================== */
+      .surface {
+        position: relative;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--chrome-line);
+        border-radius: 18px;
+        overflow: hidden;
+        margin: 0 auto;
+        max-width: 100%;
+        transition: max-width 0.35s ease;
+        container-type: inline-size;
+      }
+      .surface.phone {
+        max-width: 390px;
+      }
+      .hero-stub {
+        height: 30px;
+        border-bottom: 1px dashed var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10.5px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted-fg);
+        opacity: 0.7;
+        background: linear-gradient(var(--muted), transparent);
+      }
+      .s-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 56px 40px 64px;
+      }
+      .sec {
+        display: grid;
+        grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+        gap: 28px;
+        align-items: center;
+      }
+      .sec[data-layout="right"] .copy {
+        order: 2;
+      }
+      .sec[data-layout="center"] {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .sec[data-layout="center"] .copy {
+        display: grid;
+        justify-items: center;
+      }
+      .sec[data-layout="center"] .aside {
+        display: none;
+      }
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0 0 10px;
+      }
+      .h2 {
+        font-size: clamp(28px, 4cqi, 44px);
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        font-weight: 600;
+        margin: 0 0 12px;
+      }
+      .lede {
+        color: var(--muted-fg);
+        margin: 0;
+        max-width: 44ch;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      .btn {
+        display: inline-flex;
+        background: var(--primary);
+        color: var(--primary-fg);
+        border-radius: 12px;
+        padding: 11px 20px;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        margin-top: 26px;
+        box-shadow: 0 6px 16px -8px var(--primary);
+      }
+      .aside {
+        position: relative;
+        margin-top: 24px;
+        color: var(--ink);
+        font-family: var(--hand);
+        font-size: 19px;
+        line-height: 1.35;
+        max-width: 22ch;
+        rotate: -3deg;
+      }
+      .aside svg {
+        position: absolute;
+        right: -96px;
+        top: 4px;
+        width: 104px;
+        height: 58px;
+      }
+      .sec[data-layout="right"] .aside svg {
+        right: auto;
+        left: -110px;
+        transform: scaleX(-1);
+      }
+      @container (max-width: 760px) {
+        .s-inner {
+          padding: 36px 16px 44px;
+        }
+        .sec,
+        .sec[data-layout] {
+          grid-template-columns: 1fr;
+        }
+        .sec[data-layout="right"] .copy {
+          order: 0;
+        }
+        .aside svg {
+          display: none;
+        }
+      }
+
+      /* ---------- hand zone + backdrops ---------- */
+      .handzone {
+        position: relative;
+        border-radius: 30px;
+        padding: 18px;
+        min-width: 0;
+      }
+      .handzone[data-backdrop="felt"] {
+        background: radial-gradient(ellipse at 50% 35%, #2f7d4e, #1e5534 65%, #133a23);
+        border: 14px solid #5a361b;
+        box-shadow:
+          inset 0 0 70px rgb(0 0 0 / 0.55),
+          inset 0 0 0 2px rgb(255 255 255 / 0.06),
+          0 20px 40px -20px rgb(0 0 0 / 0.8);
+        border-radius: 160px 160px 40px 40px / 90px 90px 40px 40px;
+      }
+      .handzone[data-backdrop="wood"] {
+        background:
+          repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 2px, transparent 2px 62px), repeating-linear-gradient(92deg, rgb(255 255 255 / 0.035) 0 3px, transparent 3px 19px),
+          linear-gradient(180deg, #8f5d33, #6e4422);
+        box-shadow: inset 0 0 50px rgb(0 0 0 / 0.45);
+      }
+      .stagewrap {
+        position: relative;
+      }
+      .stage {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        transform-origin: 50% 0;
+      }
+      .box-back,
+      .box-front {
+        position: absolute;
+        left: 50%;
+        translate: -50% 0;
+        pointer-events: none;
+        border-radius: 10px 10px 14px 14px;
+      }
+      .box-back {
+        z-index: 0;
+        background: linear-gradient(#4a2c14, #3a210e);
+        box-shadow: inset 0 10px 20px rgb(0 0 0 / 0.5);
+      }
+      .box-front {
+        z-index: 300;
+        background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 3px, transparent 3px 23px), linear-gradient(180deg, #a26a39, #7a4b22);
+        box-shadow:
+          inset 0 3px 0 rgb(255 255 255 / 0.18),
+          inset 0 -8px 16px rgb(0 0 0 / 0.3),
+          0 24px 30px -18px rgb(0 0 0 / 0.7);
+        display: grid;
+        place-items: center;
+      }
+      .box-front .plate {
+        background: linear-gradient(#e9d08a, #b9923f);
+        color: #3a2410;
+        border-radius: 6px;
+        padding: 4px 18px;
+        font-family: var(--hand);
+        font-size: 17px;
+        box-shadow:
+          inset 0 0 0 2px rgb(0 0 0 / 0.15),
+          0 2px 3px rgb(0 0 0 / 0.4);
+      }
+
+      /* ---------- cards ---------- */
+      .card {
+        position: absolute;
+        width: var(--cw);
+        perspective: 1400px;
+        transition:
+          transform 0.5s cubic-bezier(0.2, 0.8, 0.25, 1.15),
+          opacity 0.35s,
+          filter 0.35s;
+        will-change: transform;
+      }
+      .bob,
+      .flipper {
+        position: relative;
+      }
+      .handzone[data-idle="breathe"] .bob {
+        animation: breathe 4.2s ease-in-out infinite;
+        animation-delay: calc(var(--k) * -0.8s);
+      }
+      @keyframes breathe {
+        50% {
+          transform: translateY(-5px) rotate(0.7deg);
+        }
+      }
+      .handzone[data-hover="flip"] .flipper {
+        transform-style: preserve-3d;
+        transition: transform 0.65s cubic-bezier(0.3, 0.7, 0.3, 1);
+      }
+      .card.flipped .flipper {
+        transform: rotateY(180deg);
+      }
+      .face {
+        position: relative;
+        backface-visibility: hidden;
+      }
+      .face.back {
+        position: absolute;
+        inset: 0;
+        transform: rotateY(180deg);
+      }
+      .face.back .paper {
+        height: 100%;
+      }
+      .paper {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: var(--pp);
+        color: var(--pm);
+        border-radius: var(--rad);
+        padding: 22px 14px 14px;
+        box-shadow: var(--cshadow);
+        text-align: var(--talign, left);
+      }
+      .card[data-side="r"] {
+        --talign-vis: right;
+      }
+      .handzone[data-align="visible"] .card[data-side="r"] .paper {
+        --talign: right;
+      }
+      .handzone[data-align="center"] .paper {
+        --talign: center;
+      }
+      .handzone[data-paper="form"] {
+        --pp: var(--paper);
+        --pbase: var(--paper);
+        --pm: var(--paper-muted);
+        --pr: var(--paper-rule);
+        --pa: var(--paper-accent);
+      }
+      .handzone[data-paper="index"] {
+        --pp: #fdfcf8;
+        --pbase: #fdfcf8;
+        --pm: #55524c;
+        --pr: rgb(80 130 200 / 0.38);
+        --pa: #c8443a;
+      }
+      .handzone[data-paper="kraft"] {
+        --pp: radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.12), transparent 40%), radial-gradient(circle at 80% 80%, rgb(0 0 0 / 0.08), transparent 45%), #c9a679;
+        --pbase: #c9a679;
+        --pm: #4b3a26;
+        --pr: rgb(70 45 20 / 0.3);
+        --pa: #6e3a12;
+      }
+      .handzone[data-paper="grid"] {
+        --pp: linear-gradient(90deg, rgb(90 130 180 / 0.2) 1px, transparent 1px) 0 0 / 15px 15px, linear-gradient(rgb(90 130 180 / 0.2) 1px, transparent 1px) 0 0 / 15px 15px, #f8f8f3;
+        --pbase: #f8f8f3;
+        --pm: #4f5056;
+        --pr: transparent;
+        --pa: #3b6aa8;
+      }
+      .handzone[data-paper="index"] .ruled {
+        border-top: 2px solid rgb(200 68 58 / 0.65);
+        padding-top: 2px;
+      }
+      /* frames */
+      .paper::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border-radius: calc(var(--rad) - 1px);
+        pointer-events: none;
+      }
+      .handzone[data-frame="double"] .paper::before {
+        border: 3px double color-mix(in oklch, var(--pa) 70%, transparent);
+      }
+      .handzone[data-frame="single"] .paper::before {
+        border: 1.5px solid color-mix(in oklch, var(--pa) 55%, transparent);
+      }
+      .handzone[data-frame="stitched"] .paper::before {
+        inset: 7px;
+        border: 2px dashed color-mix(in oklch, var(--pa) 60%, transparent);
+      }
+      /* shadows */
+      .handzone[data-shadow="soft"] {
+        --cshadow: 0 10px 18px -4px rgb(0 0 0 / 0.35);
+        --cshadow-hot: 0 26px 34px -8px rgb(0 0 0 / 0.5);
+      }
+      .handzone[data-shadow="crisp"] {
+        --cshadow: 3px 4px 0 rgb(0 0 0 / 0.35);
+        --cshadow-hot: 6px 9px 0 rgb(0 0 0 / 0.35);
+      }
+      .handzone[data-shadow="float"] {
+        --cshadow: 0 30px 40px -18px rgb(0 0 0 / 0.55);
+        --cshadow-hot: 0 50px 60px -20px rgb(0 0 0 / 0.6);
+      }
+      .handzone[data-shadow="none"] {
+        --cshadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+        --cshadow-hot: 0 0 0 1px rgb(0 0 0 / 0.12);
+      }
+      .card.hot::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        height: calc(var(--liftpx) + 12px);
+      }
+      .card.hot .paper {
+        box-shadow: var(--cshadow-hot);
+      }
+      .card.dim {
+        opacity: 0.45;
+        filter: saturate(0.6);
+      }
+
+      /* photo variants */
+      .photo {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 2px;
+        background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 22px), radial-gradient(circle at 30% 20%, #6f8a6a, #3e5640);
+        display: grid;
+        place-items: center;
+      }
+      .photo svg {
+        width: 88%;
+        height: 88%;
+        overflow: visible;
+      }
+      .photo.polaroid {
+        background: #fbfaf6;
+        padding: 8px 8px 26px;
+        aspect-ratio: auto;
+        rotate: -2deg;
+        box-shadow: 0 4px 8px rgb(0 0 0 / 0.25);
+        margin: 0 4px;
+      }
+      .photo.polaroid .sq {
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 22px), radial-gradient(circle at 30% 20%, #6f8a6a, #3e5640);
+      }
+      .photo.bleed {
+        margin: -22px -14px 0;
+        border-radius: var(--rad) var(--rad) 0 0;
+        z-index: 1;
+      }
+      .thumb {
+        float: var(--thumb-side, right);
+        width: 68px;
+        height: 68px;
+        margin: 4px 0 4px 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        background: radial-gradient(circle at 30% 20%, #6f8a6a, #3e5640);
+        display: grid;
+        place-items: center;
+      }
+      .card[data-side="l"] .thumb {
+        --thumb-side: left;
+        margin: 4px 8px 4px 0;
+      }
+      .thumb svg {
+        width: 90%;
+        height: 90%;
+      }
+      .ruled {
+        flex: 1;
+        margin-top: 8px;
+        padding: 0 4px;
+        background-image: linear-gradient(transparent 26px, var(--pr) 26px 27px, transparent 27px);
+        background-size: 100% 30px;
+      }
+      .ruled h3 {
+        margin: 0;
+        font-family: var(--hand);
+        color: var(--ink);
+        font-size: var(--tsize, 18px);
+        line-height: 30px;
+        font-weight: 700;
+        overflow-wrap: break-word;
+      }
+      .nocover .ruled h3 {
+        --tsize: 25px;
+      }
+      .ruled h3 small {
+        font-family: var(--sans);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        color: var(--pa);
+        margin-right: 6px;
+        vertical-align: 3px;
+      }
+      .ruled h3 a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .ruled h3 a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 8;
+      }
+      .ruled h3 a:focus-visible {
+        outline: none;
+      }
+      .card:has(a:focus-visible) .paper {
+        outline: 3px solid var(--ink);
+        outline-offset: -3px;
+      }
+      .ruled p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 30px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 12px;
+        font-size: 12.5px;
+        margin-top: 8px;
+        padding: 0 4px;
+        justify-content: var(--facts-justify, flex-start);
+      }
+      .handzone[data-align="center"] .facts {
+        --facts-justify: center;
+      }
+      .handzone[data-align="visible"] .card[data-side="r"] .facts {
+        --facts-justify: flex-end;
+      }
+      .facts svg {
+        width: 13px;
+        height: 13px;
+        vertical-align: -2px;
+        margin-right: 4px;
+      }
+      .pill {
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid currentColor;
+      }
+      .pill.easy,
+      .tab.easy {
+        color: var(--easy);
+        background: var(--easy-bg);
+      }
+      .pill.medium,
+      .tab.medium {
+        color: var(--medium);
+        background: var(--medium-bg);
+      }
+      .pill.hard,
+      .tab.hard {
+        color: var(--hard);
+        background: var(--hard-bg);
+      }
+      .spoons {
+        display: inline-flex;
+        gap: 1px;
+      }
+      .spoons svg {
+        width: 15px;
+        height: 15px;
+        margin: 0;
+      }
+      .spoons .off {
+        opacity: 0.25;
+      }
+      .tab {
+        position: absolute;
+        top: -24px;
+        z-index: -1;
+        height: 28px;
+        padding: 0 11px;
+        border-radius: 8px 8px 0 0;
+        border: 1px solid currentColor;
+        border-bottom: 0;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        line-height: 26px;
+        text-transform: uppercase;
+        right: 16px;
+      }
+      .card[data-side="l"] .tab {
+        right: auto;
+        left: 16px;
+      }
+
+      /* rank markers — every one sits on the card's visible side (data-side) */
+      .rk {
+        position: absolute;
+        z-index: 6;
+        pointer-events: none;
+      }
+      .rk-pen {
+        top: 30px;
+        right: 20px;
+        font-family: var(--hand);
+        font-weight: 700;
+        font-size: 22px;
+        color: var(--pen-red);
+        padding: 2px 10px 0;
+        border: 2.5px solid var(--pen-red);
+        border-radius: 55% 45% 52% 48% / 50% 58% 42% 50%;
+        rotate: 8deg;
+        background: color-mix(in oklch, var(--pbase) 78%, transparent);
+      }
+      .card[data-side="l"] .rk-pen {
+        right: auto;
+        left: 20px;
+        rotate: -10deg;
+      }
+      .rk-corner {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+        color: var(--pa);
+        text-align: center;
+        line-height: 0.95;
+        font-size: 24px;
+        background: var(--pbase);
+        padding: 3px 4px 4px;
+        border-radius: 4px;
+      }
+      .rk-corner i {
+        display: block;
+        font-style: normal;
+        font-size: 13px;
+        color: var(--pen-red);
+      }
+      .rk-corner.a {
+        top: 9px;
+        right: 10px;
+      }
+      .rk-corner.b {
+        bottom: 9px;
+        left: 10px;
+        rotate: 180deg;
+      }
+      .card[data-side="l"] .rk-corner.a {
+        right: auto;
+        left: 10px;
+      }
+      .card[data-side="l"] .rk-corner.b {
+        left: auto;
+        right: 10px;
+      }
+      .rk-stamp {
+        top: 44%;
+        right: 14px;
+        font-family: "Courier New", monospace;
+        font-weight: 800;
+        font-size: 17px;
+        letter-spacing: 0.06em;
+        color: var(--pen-red);
+        border: 3px solid var(--pen-red);
+        outline: 1.5px solid var(--pen-red);
+        outline-offset: 2px;
+        padding: 1px 8px;
+        rotate: -14deg;
+        opacity: 0.85;
+        mix-blend-mode: multiply;
+        -webkit-mask: repeating-linear-gradient(35deg, #000 0 5px, rgb(0 0 0 / 0.75) 5px 7px);
+        mask: repeating-linear-gradient(35deg, #000 0 5px, rgb(0 0 0 / 0.75) 5px 7px);
+      }
+      .surface[data-theme="dark"] .handzone[data-paper="form"] .rk-stamp {
+        mix-blend-mode: normal;
+      }
+      .card[data-side="l"] .rk-stamp {
+        right: auto;
+        left: 14px;
+      }
+      .rk-ribbon {
+        top: 0;
+        right: 22px;
+        width: 32px;
+        height: 70px;
+        padding-top: 30px;
+        text-align: center;
+        font-weight: 800;
+        font-size: 16px;
+        color: #fff6e6;
+        background: linear-gradient(90deg, #a3261b, #d13b2a 45%, #a3261b);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+        box-shadow: 0 2px 4px rgb(0 0 0 / 0.3);
+      }
+      .card[data-side="l"] .rk-ribbon {
+        right: auto;
+        left: 22px;
+      }
+      .rk-seal {
+        top: 34%;
+        right: 8px;
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        font-family: Georgia, serif;
+        font-weight: 700;
+        font-size: 20px;
+        color: #f7d9c8;
+        text-shadow: 0 -1px 0 rgb(0 0 0 / 0.35);
+        background: radial-gradient(circle at 38% 34%, #d4453a, #9d1e17 62%, #6d120d);
+        clip-path: polygon(
+          50% 0,
+          61% 6%,
+          74% 3%,
+          80% 15%,
+          94% 20%,
+          93% 34%,
+          100% 47%,
+          94% 60%,
+          97% 74%,
+          84% 81%,
+          78% 95%,
+          63% 93%,
+          50% 100%,
+          37% 94%,
+          23% 97%,
+          17% 84%,
+          4% 78%,
+          6% 63%,
+          0 50%,
+          6% 37%,
+          3% 23%,
+          17% 17%,
+          22% 4%,
+          37% 6%
+        );
+        rotate: 12deg;
+      }
+      .rk-seal span {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        box-shadow:
+          inset 0 2px 3px rgb(0 0 0 / 0.35),
+          inset 0 -1px 2px rgb(255 255 255 / 0.2);
+      }
+      .card[data-side="l"] .rk-seal {
+        right: auto;
+        left: 8px;
+      }
+      .rk-water {
+        bottom: -14px;
+        right: 6px;
+        z-index: 0;
+        font-family: Georgia, serif;
+        font-weight: 700;
+        font-size: 150px;
+        line-height: 1;
+        color: var(--pa);
+        opacity: 0.13;
+      }
+      .card[data-side="l"] .rk-water {
+        right: auto;
+        left: 6px;
+      }
+      .paper > .ruled,
+      .paper > .facts {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* #1 extras */
+      .cr-banner {
+        position: absolute;
+        left: 50%;
+        bottom: -15px;
+        translate: -50% 0;
+        rotate: -2deg;
+        z-index: 9;
+        white-space: nowrap;
+        background: var(--primary);
+        color: var(--primary-fg);
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        padding: 6px 14px;
+        border-radius: 4px;
+        box-shadow: 0 6px 12px -4px rgb(0 0 0 / 0.45);
+        pointer-events: none;
+      }
+      .cr-star {
+        position: absolute;
+        top: -18px;
+        left: -16px;
+        width: 62px;
+        height: 62px;
+        z-index: 9;
+        rotate: -12deg;
+        pointer-events: none;
+        filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35));
+      }
+      .card[data-side="l"] .cr-star {
+        left: auto;
+        right: -16px;
+        rotate: 12deg;
+      }
+      .card.glow .paper {
+        box-shadow:
+          0 0 0 3px var(--primary),
+          0 0 44px 2px color-mix(in oklch, var(--primary) 55%, transparent),
+          var(--cshadow);
+      }
+
+      /* fasteners */
+      .fx-clip {
+        position: absolute;
+        top: -16px;
+        left: 26px;
+        width: 22px;
+        height: 62px;
+        z-index: 9;
+        pointer-events: none;
+      }
+      .card[data-side="r"] .fx-clip {
+        left: auto;
+        right: 26px;
+      }
+      .fx-pin {
+        position: absolute;
+        top: -8px;
+        left: calc(50% - 13px);
+        width: 26px;
+        height: 30px;
+        z-index: 9;
+        pointer-events: none;
+      }
+      .fx-corner {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        background: #2b2622;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .fx-corner.tl {
+        top: -3px;
+        left: -3px;
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+      }
+      .fx-corner.tr {
+        top: -3px;
+        right: -3px;
+        clip-path: polygon(0 0, 100% 0, 100% 100%);
+      }
+      .fx-corner.bl {
+        bottom: -3px;
+        left: -3px;
+        clip-path: polygon(0 0, 0 100%, 100% 100%);
+      }
+      .fx-corner.br {
+        bottom: -3px;
+        right: -3px;
+        clip-path: polygon(100% 0, 0 100%, 100% 100%);
+      }
+
+      /* back of the card (flip) */
+      .backbody {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 4px 4px 0;
+      }
+      .backbody h4 {
+        margin: 0;
+        font-family: var(--hand);
+        color: var(--ink);
+        font-size: 19px;
+        line-height: 1.25;
+      }
+      .backbody p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .backbody .go {
+        margin-top: auto;
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--pa);
+      }
+
+      /* phones: swipe row + pile */
+      .handzone.swipe .stagewrap {
+        height: auto !important;
+      }
+      .handzone.swipe .stage {
+        position: relative;
+        transform: none !important;
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding: 34px 24px 26px;
+        margin: 0 -18px;
+        scrollbar-width: none;
+      }
+      .handzone.swipe .card {
+        position: relative;
+        left: auto !important;
+        top: auto !important;
+        flex: none;
+        scroll-snap-align: center;
+      }
+      .pilehint {
+        display: none;
+        text-align: center;
+        font-family: var(--hand);
+        color: var(--muted-fg);
+        font-size: 15px;
+        margin-top: 4px;
+      }
+      .handzone.pile .pilehint {
+        display: block;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card,
+        .flipper {
+          transition: none !important;
+        }
+        .bob {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <radialGradient id="gPlate" cx="46%" cy="42%" r="58%">
+          <stop offset="0" stop-color="#fcfaf5" />
+          <stop offset="0.78" stop-color="#ece4d6" />
+          <stop offset="1" stop-color="#d4c8b4" />
+        </radialGradient>
+        <radialGradient id="gPom" cx="50%" cy="46%" r="62%">
+          <stop offset="0" stop-color="#f5c96c" />
+          <stop offset="0.62" stop-color="#dc9536" />
+          <stop offset="1" stop-color="#9a5217" />
+        </radialGradient>
+        <radialGradient id="gSoup" cx="45%" cy="40%" r="60%">
+          <stop offset="0" stop-color="#a3bb45" />
+          <stop offset="1" stop-color="#617c20" />
+        </radialGradient>
+        <radialGradient id="gPuff" cx="40%" cy="36%" r="64%">
+          <stop offset="0" stop-color="#f8dc9b" />
+          <stop offset="0.6" stop-color="#e3a650" />
+          <stop offset="1" stop-color="#b06c28" />
+        </radialGradient>
+        <radialGradient id="gPan" cx="48%" cy="45%" r="55%">
+          <stop offset="0" stop-color="#f6d590" />
+          <stop offset="0.75" stop-color="#e2a654" />
+          <stop offset="1" stop-color="#b8752e" />
+        </radialGradient>
+        <radialGradient id="gCurry" cx="45%" cy="40%" r="60%">
+          <stop offset="0" stop-color="#d9782c" />
+          <stop offset="1" stop-color="#9c4413" />
+        </radialGradient>
+        <linearGradient id="gSilver" x1="0" x2="1">
+          <stop offset="0" stop-color="#8d949c" />
+          <stop offset="0.35" stop-color="#f3f5f7" />
+          <stop offset="0.55" stop-color="#c9ced4" />
+          <stop offset="1" stop-color="#737a82" />
+        </linearGradient>
+        <pattern id="pToast" width="26" height="22" patternUnits="userSpaceOnUse">
+          <ellipse cx="6" cy="6" rx="4.5" ry="2.6" fill="#a8672a" opacity="0.45" />
+          <ellipse cx="19" cy="15" rx="3" ry="2" fill="#8f5420" opacity="0.42" />
+        </pattern>
+        <pattern id="pRice" width="9" height="8" patternUnits="userSpaceOnUse">
+          <ellipse cx="3" cy="3" rx="2.5" ry="1.3" fill="#d8a462" transform="rotate(30 3 3)" />
+          <ellipse cx="7" cy="6.5" rx="2.3" ry="1.2" fill="#c68a46" />
+        </pattern>
+        <pattern id="pCrust" width="30" height="24" patternUnits="userSpaceOnUse">
+          <ellipse cx="8" cy="8" rx="6" ry="3.5" fill="#a85a1a" opacity="0.45" />
+          <ellipse cx="22" cy="18" rx="4" ry="2.5" fill="#7f3f10" opacity="0.4" />
+        </pattern>
+        <pattern id="pSugar" width="7" height="7" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="#fff" opacity="0.9" />
+          <circle cx="5.5" cy="5" r="0.7" fill="#fff" opacity="0.8" />
+        </pattern>
+        <pattern id="pKale" width="11" height="10" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1.8" fill="#3d6b22" />
+          <rect x="7" y="6" width="3" height="2" rx="1" fill="#5b8a33" />
+        </pattern>
+      </defs>
+
+      <symbol id="plate" viewBox="0 0 200 200">
+        <circle cx="103" cy="107" r="93" fill="#000" opacity="0.26" />
+        <circle cx="100" cy="100" r="94" fill="url(#gPlate)" />
+        <circle cx="100" cy="100" r="73" fill="none" stroke="#cdbfa8" stroke-width="1.5" opacity="0.8" />
+      </symbol>
+
+      <symbol id="d-roti" viewBox="0 0 200 200">
+        <use href="#plate" width="200" height="200" />
+        <circle cx="84" cy="86" r="58" fill="#e8bf78" />
+        <circle cx="84" cy="86" r="58" fill="url(#pToast)" />
+        <path d="M84 28 A58 58 0 0 1 142 86 L84 86 Z" fill="#f2d397" opacity="0.9" />
+        <path d="M84 28 L84 86 L142 86" fill="none" stroke="#c99a52" stroke-width="2" opacity="0.6" />
+        <path d="M110 124 q22 -20 46 -4 q18 14 2 36 q-16 20 -42 10 q-22 -10 -6 -42z" fill="url(#gCurry)" />
+        <rect x="122" y="126" width="17" height="13" rx="4" fill="#e9a65e" />
+        <rect x="138" y="143" width="15" height="11" rx="4" fill="#df9248" />
+        <rect x="118" y="146" width="12" height="10" rx="3" fill="#f2d274" />
+        <ellipse cx="150" cy="122" rx="11" ry="13" fill="#fffaf0" />
+        <circle cx="150" cy="123" r="6" fill="#f5b120" />
+        <path d="M44 146 q22 8 44 -2 M46 156 q24 7 46 -4" stroke="#4d8a2e" stroke-width="4" fill="none" stroke-linecap="round" />
+      </symbol>
+
+      <symbol id="d-nasi" viewBox="0 0 200 200">
+        <use href="#plate" width="200" height="200" />
+        <circle cx="100" cy="100" r="64" fill="#a8692f" />
+        <circle cx="100" cy="100" r="64" fill="url(#pRice)" />
+        <g fill="#5f9e3a">
+          <circle cx="60" cy="110" r="2.6" />
+          <circle cx="130" cy="72" r="2.4" />
+          <circle cx="126" cy="128" r="2.6" />
+          <circle cx="76" cy="136" r="2.2" />
+          <circle cx="140" cy="104" r="2.4" />
+        </g>
+        <path d="M70 92 q-6 -26 22 -30 q26 -6 34 14 q10 24 -12 34 q-30 10 -44 -18z" fill="#fffbf2" stroke="#e6c483" stroke-width="2" />
+        <circle cx="98" cy="88" r="15" fill="#f7a815" />
+        <circle cx="93" cy="83" r="4" fill="#fde3a0" opacity="0.85" />
+        <circle cx="152" cy="150" r="12" fill="#d8eaa8" stroke="#4f7d27" stroke-width="3" />
+        <circle cx="166" cy="130" r="10" fill="#d8eaa8" stroke="#4f7d27" stroke-width="3" />
+        <circle cx="46" cy="148" r="11" fill="#b8231a" />
+        <circle cx="43" cy="145" r="3" fill="#e2563f" />
+        <circle cx="152" cy="56" r="17" fill="#f6ecd2" stroke="#e2cf9f" stroke-width="2" stroke-dasharray="3 2" />
+      </symbol>
+
+      <symbol id="d-pom" viewBox="0 0 200 200">
+        <rect x="18" y="40" width="172" height="136" rx="22" fill="#000" opacity="0.26" />
+        <rect x="2" y="86" width="26" height="30" rx="8" fill="#b9431f" />
+        <rect x="172" y="86" width="26" height="30" rx="8" fill="#b9431f" />
+        <rect x="14" y="32" width="172" height="136" rx="22" fill="#d24e26" />
+        <rect x="24" y="42" width="152" height="116" rx="14" fill="url(#gPom)" />
+        <rect x="24" y="42" width="152" height="116" rx="14" fill="url(#pCrust)" />
+        <path d="M36 58 q30 -8 60 0" stroke="#fbe0a0" stroke-width="3" fill="none" opacity="0.6" stroke-linecap="round" />
+        <rect x="14" y="32" width="172" height="136" rx="22" fill="none" stroke="#f08a5d" stroke-width="2" opacity="0.6" />
+      </symbol>
+
+      <symbol id="d-erwten" viewBox="0 0 200 200">
+        <circle cx="104" cy="108" r="86" fill="#000" opacity="0.26" />
+        <circle cx="100" cy="100" r="86" fill="#25496b" />
+        <circle cx="100" cy="100" r="84" fill="none" stroke="#f4efe6" stroke-width="4" />
+        <circle cx="100" cy="100" r="68" fill="url(#gSoup)" />
+        <g>
+          <circle cx="70" cy="80" r="12" fill="#9b3c26" />
+          <circle cx="70" cy="80" r="8" fill="#c0604a" />
+          <circle cx="126" cy="128" r="12" fill="#9b3c26" />
+          <circle cx="126" cy="128" r="8" fill="#c0604a" />
+          <circle cx="78" cy="132" r="11" fill="#9b3c26" />
+          <circle cx="78" cy="132" r="7" fill="#c0604a" />
+        </g>
+        <rect x="102" y="106" width="10" height="8" rx="2" fill="#efc0a6" />
+        <rect x="58" y="106" width="9" height="7" rx="2" fill="#efc0a6" />
+        <g fill="#3f7d2a">
+          <circle cx="96" cy="140" r="3" />
+          <circle cx="140" cy="96" r="3" />
+          <circle cx="92" cy="66" r="2.5" />
+        </g>
+        <path d="M122 80 L188 18" stroke="#c7ccd3" stroke-width="9" stroke-linecap="round" />
+        <ellipse cx="114" cy="88" rx="15" ry="11" fill="#dfe3e8" transform="rotate(-42 114 88)" />
+      </symbol>
+
+      <symbol id="d-poff" viewBox="0 0 200 200">
+        <use href="#plate" width="200" height="200" />
+        <g fill="url(#gPuff)">
+          <circle cx="100" cy="46" r="13" />
+          <circle cx="128" cy="54" r="13" />
+          <circle cx="148" cy="76" r="13" />
+          <circle cx="154" cy="104" r="13" />
+          <circle cx="144" cy="132" r="13" />
+          <circle cx="120" cy="150" r="13" />
+          <circle cx="92" cy="154" r="13" />
+          <circle cx="66" cy="142" r="13" />
+          <circle cx="50" cy="118" r="13" />
+          <circle cx="48" cy="90" r="13" />
+          <circle cx="62" cy="64" r="13" />
+          <circle cx="76" cy="96" r="13" />
+          <circle cx="122" cy="94" r="13" />
+          <circle cx="100" cy="124" r="13" />
+          <circle cx="96" cy="72" r="12" />
+        </g>
+        <rect x="88" y="88" width="24" height="20" rx="4" fill="#fbe7a1" transform="rotate(-12 100 98)" />
+        <circle cx="100" cy="100" r="66" fill="url(#pSugar)" />
+      </symbol>
+
+      <symbol id="d-boeren" viewBox="0 0 200 200">
+        <use href="#plate" width="200" height="200" />
+        <path d="M44 96 q-2 -44 52 -50 q54 -4 62 42 q6 40 -46 50 q-62 8 -68 -42z" fill="#d9d49c" />
+        <path d="M44 96 q-2 -44 52 -50 q54 -4 62 42 q6 40 -46 50 q-62 8 -68 -42z" fill="url(#pKale)" />
+        <ellipse cx="96" cy="90" rx="19" ry="13" fill="#6b3a18" />
+        <ellipse cx="92" cy="86" rx="6" ry="3" fill="#a8693a" opacity="0.8" />
+        <path d="M46 150 Q100 184 158 142" stroke="#7d2617" stroke-width="22" fill="none" stroke-linecap="round" />
+        <path d="M50 148 Q100 178 154 140" stroke="#a8432b" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.75" />
+        <g fill="#c0563c">
+          <rect x="120" y="70" width="8" height="5" rx="1.5" />
+          <rect x="66" y="110" width="7" height="5" rx="1.5" />
+          <rect x="128" y="104" width="8" height="5" rx="1.5" />
+        </g>
+      </symbol>
+
+      <symbol id="d-spek" viewBox="0 0 200 200">
+        <use href="#plate" width="200" height="200" />
+        <circle cx="100" cy="100" r="80" fill="url(#gPan)" />
+        <circle cx="100" cy="100" r="80" fill="url(#pToast)" opacity="0.7" />
+        <g fill="none" stroke-linecap="round">
+          <path d="M46 74 q14 -8 28 0 t28 0 t28 0 t24 0" stroke="#a83a25" stroke-width="10" />
+          <path d="M46 74 q14 -8 28 0 t28 0 t28 0 t24 0" stroke="#f3c9a6" stroke-width="3" />
+          <path d="M40 104 q14 -8 28 0 t28 0 t28 0 t30 0" stroke="#a83a25" stroke-width="10" />
+          <path d="M40 104 q14 -8 28 0 t28 0 t28 0 t30 0" stroke="#f3c9a6" stroke-width="3" />
+          <path d="M52 134 q14 -8 28 0 t28 0 t28 0 t14 0" stroke="#a83a25" stroke-width="10" />
+          <path d="M52 134 q14 -8 28 0 t28 0 t28 0 t14 0" stroke="#f3c9a6" stroke-width="3" />
+          <path d="M38 120 C70 96 92 154 122 126 S160 110 166 142" stroke="#4a2208" stroke-width="4" opacity="0.8" />
+        </g>
+      </symbol>
+
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" />
+        <path d="M16 4.8a3.4 3.4 0 0 1 0 6.5M18 14.8c2 .7 3.2 2.4 3.6 5.2" />
+      </symbol>
+      <symbol id="steam" viewBox="0 0 120 90">
+        <path d="M30 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" />
+        <path d="M60 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" />
+        <path d="M90 86 c-12 -16 12 -24 0 -42 c-8 -12 4 -22 4 -30" />
+      </symbol>
+    </svg>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-spoon" viewBox="0 0 24 24">
+        <ellipse cx="8" cy="8" rx="5" ry="6.5" transform="rotate(-45 8 8)" fill="currentColor" />
+        <path d="M11.5 11.5 L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+      </symbol>
+    </svg>
+
+    <div class="app">
+      <aside class="panel">
+        <p class="eyebrow-doc">Home · popular recipes · option 6, explored</p>
+        <h1>Deal Chique's hand</h1>
+        <p class="lede-doc">
+          Starts exactly as you asked: no washi tape, #1 to #5 left to right, #1 on top of the stack. Every decision below changes the live preview and explains what it costs. Start from a preset, or
+          press <em>Surprise me</em> and work back from something you like. Your choices are saved in the page address, so a reload keeps them.
+        </p>
+        <div class="presets" id="presets"></div>
+        <div class="acts"><button class="act surprise" id="surprise">✦ Surprise me</button><button class="act" id="reset">Reset</button></div>
+        <div id="groups"></div>
+      </aside>
+
+      <main>
+        <div class="toolbar">
+          <div class="ctl">
+            Theme <span class="seg" data-ctl="theme"><button data-v="dark">Dark</button><button data-v="light">Light</button></span>
+          </div>
+          <div class="ctl">
+            Viewport <span class="seg" data-ctl="vp"><button data-v="desk">Desktop</button><button data-v="phone">Phone · touch</button></span>
+          </div>
+          <div class="ctl">
+            Covers <span class="seg" data-ctl="covers"><button data-v="all">All</button><button data-v="mixed">Mixed</button><button data-v="none">None</button></span>
+          </div>
+          <button class="act replay" id="replay">↻ Replay arrival</button>
+        </div>
+
+        <div class="surface" id="surface" data-theme="dark">
+          <div class="hero-stub">hero ends here</div>
+          <div class="s-inner">
+            <div class="sec" id="sec">
+              <div class="copy">
+                <p class="eyebrow">Chique's favourites</p>
+                <h3 class="h2">Pick a card, any card</h3>
+                <p class="lede">The five recipes people cook most, dealt straight from the recipe box.</p>
+                <div class="aside" id="aside">
+                  these go first when the family visits!
+                  <svg viewBox="0 0 110 60" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M4 12 C 40 2, 70 10, 100 44" />
+                    <path d="M86 42 l14 3 -1 -14" />
+                  </svg>
+                </div>
+                <div><a class="btn" href="#">Open the recipe box →</a></div>
+              </div>
+              <div class="handzone" id="hz">
+                <div class="stagewrap" id="wrap"><div class="stage" id="stage"></div></div>
+                <div class="pilehint">tap the card to see the next one</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict">
+          <div class="box">
+            <h2>Your hand</h2>
+            <dl class="picks" id="picks"></dl>
+            <div class="copyrow">
+              <textarea id="spec" readonly aria-label="Your choices as text"></textarea>
+              <div>
+                <button class="act" id="copy">Copy</button>
+                <div class="copied" id="copied">Copied</div>
+              </div>
+            </div>
+          </div>
+          <div class="box">
+            <h2>What this combination costs</h2>
+            <ul class="flags" id="flags"></ul>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // ------------------------------------------------------------------ data
+      const R = [
+        {
+          id: "roti",
+          t: "Surinaamse roti met kip",
+          s: "Roti met kip",
+          d: "hard",
+          time: "2 h 30",
+          serves: 6,
+          n: 214,
+          desc: "Thin flatbreads filled with spiced split peas, served with masala chicken, potatoes, boiled eggs and yardlong beans.",
+        },
+        { id: "pom", t: "Pom", s: "Pom", d: "medium", time: "2 h 15", serves: 8, n: 187, desc: "Surinamese oven dish of grated pomtajer root and stewed chicken, baked until golden at the edges." },
+        {
+          id: "nasi",
+          t: "Nasi goreng",
+          s: "Nasi goreng",
+          d: "easy",
+          time: "35 min",
+          serves: 4,
+          n: 161,
+          desc: "Fried rice with chicken, ketjap and sambal, topped with a fried egg. The best use of yesterday's rice.",
+        },
+        {
+          id: "boeren",
+          t: "Boerenkoolstamppot met rookworst",
+          s: "Boerenkoolstamppot",
+          d: "easy",
+          time: "50 min",
+          serves: 4,
+          n: 122,
+          desc: "Mashed potatoes and curly kale with crispy bacon and smoked sausage. Winter on a plate.",
+        },
+        { id: "poff", t: "Poffertjes", s: "Poffertjes", d: "easy", time: "35 min", serves: 4, n: 98, desc: "Small, fluffy buckwheat pancakes with butter and a snowfall of powdered sugar." },
+        {
+          id: "erwten",
+          t: "Erwtensoep",
+          s: "Erwtensoep",
+          d: "easy",
+          time: "2 h 50",
+          serves: 6,
+          n: 76,
+          desc: "Thick Dutch split pea soup with pork and smoked sausage. Done when a spoon stands up in it.",
+        },
+        {
+          id: "spek",
+          t: "Spekpannenkoeken",
+          s: "Spekpannenkoeken",
+          d: "easy",
+          time: "40 min",
+          serves: 4,
+          n: 64,
+          desc: "Large, thin Dutch pancakes with crispy bacon baked right into the batter. Serve with stroop.",
+        },
+      ];
+      // Fixed per-slot "randomness", so a tossed hand never reshuffles.
+      const SEED = [
+        { y: 0.3, r: -0.6, j: 0.4, j2: -0.2 },
+        { y: -0.5, r: 0.8, j: -0.7, j2: 0.5 },
+        { y: 0.15, r: -0.25, j: 0.9, j2: 0.1 },
+        { y: 0.7, r: 0.5, j: -0.3, j2: -0.8 },
+        { y: -0.3, r: -0.9, j: 0.6, j2: 0.6 },
+        { y: 0.5, r: 0.3, j: -0.9, j2: -0.4 },
+        { y: -0.6, r: -0.4, j: 0.2, j2: 0.9 },
+      ];
+
+      // ------------------------------------------------------------- decisions
+      const GROUPS = ["Arrangement", "Interaction", "Card", "Rank & badges", "Scene"];
+      const DECISIONS = [
+        {
+          key: "arrange",
+          g: "Arrangement",
+          label: "Arrangement",
+          opts: [
+            ["fan", "Fan", "A hand of cards: every card turns around one point far below the hand. Raise Curve for a tight, held-in-the-hand fan; lower it for a flatter one."],
+            ["arc", "Arc", "Cards stand apart on a wide curve, like a rainbow. Little is hidden, but it needs the width; with 6–7 cards it scales down."],
+            ["row", "Row", "A straight, overlapping line, like cards laid out on the counter. The calmest option and the easiest to read."],
+            ["cascade", "Staircase", "Each card a step lower than the one before, so #1 is also literally the highest card."],
+            ["spread", "Ribbon spread", "A casino spread: tight overlap, so only a strip of each card shows until you point at it. Very compact, and it hides a lot."],
+            ["tossed", "Tossed on the table", "Dropped by hand. Offsets are fixed per position, so the hand never reshuffles on reload."],
+          ],
+        },
+        {
+          key: "order",
+          g: "Arrangement",
+          label: "Order",
+          opts: [
+            ["ltr", "1 → 5, left to right", "What you asked for. It reads like a ranking: left is best."],
+            ["middle", "#1 in the middle", "The option-6 original: #1 at the centre, 2 and 3 beside it, 4 and 5 on the outside. Reads as a 'hand', less as a list."],
+          ],
+        },
+        {
+          key: "stack",
+          g: "Arrangement",
+          label: "Which card is on top",
+          opts: [
+            ["first", "#1 on top", "What you asked for: #1 covers #2, #2 covers #3, and so on. Lower cards show their right side, so markers move there."],
+            ["last", "#5 on top", "How players actually hold a hand: each card covers the one to its left, so every card's left edge, where the title starts, stays readable."],
+            ["middle", "Middle on top", "The centre card covers both neighbours, like the option-6 original."],
+          ],
+        },
+        {
+          key: "hover",
+          g: "Interaction",
+          label: "Pointing at a card",
+          opts: [
+            ["rise", "Rise", "Slides up out of the hand along its own tilt. The option-6 behaviour."],
+            ["straighten", "Rise & straighten", "Comes up and turns upright, so the text is level while you read it."],
+            ["pull", "Pull forward", "Rises and grows about 10%, as if you'd taken it out of the hand to look at it."],
+            ["flip", "Flip over", "Turns over to show the back: the full description and a link. Playful, but on phones there is no hover."],
+            ["open", "Whole hand opens", "Pointing anywhere fans the whole hand wider, and the card under the pointer rises."],
+            ["none", "Nothing", "Static. The cursor change is the only sign it's clickable."],
+          ],
+        },
+        {
+          key: "neigh",
+          g: "Interaction",
+          label: "The other cards",
+          opts: [
+            ["lean", "Lean away", "Neighbours tip away from the raised card, giving it room. The option-6 behaviour."],
+            ["fade", "Fade back", "Everything else dims, so the raised card is unmistakable. It flickers as you sweep across the hand."],
+            ["still", "Stay put", "Only the pointed card moves."],
+          ],
+        },
+        {
+          key: "entrance",
+          g: "Interaction",
+          label: "Arrival",
+          opts: [
+            ["none", "Already there", "No entrance. Nothing to replay."],
+            ["dealt", "Dealt one by one", "Cards fly in from the left, one after another, as if dealt from a deck."],
+            ["fanopen", "Fan opens", "Starts as one closed stack and fans out."],
+            ["drop", "Drop in", "Each card falls into place with a small bounce."],
+          ],
+        },
+        {
+          key: "idle",
+          g: "Interaction",
+          label: "At rest",
+          opts: [
+            ["still", "Still", "No motion until you point at something."],
+            ["breathe", "Breathing", "A barely-there sway, out of phase per card. Alive, but motion that never stops."],
+            ["peek", "#1 peeks up", "The #1 card sits a little higher than the rest, all the time."],
+          ],
+        },
+        {
+          key: "mobile",
+          g: "Interaction",
+          label: "On a phone",
+          opts: [
+            ["shrink", "Shrink the fan", "Same hand, scaled to fit. Text gets small, and tapping opens the recipe straight away."],
+            ["swipe", "Swipe row", "The fan becomes a row of cards you swipe through. Honest about touch, but it's no longer a hand."],
+            ["pile", "Tap-through pile", "One card on top of a neat pile; tap it to send it to the back. Needs a separate open link on the real site."],
+          ],
+        },
+        {
+          key: "paper",
+          g: "Card",
+          label: "Card stock",
+          opts: [
+            ["form", "Recipe form", "The /recipes card's own paper: cream in light mode, dark card stock in dark mode."],
+            ["index", "Index card", "White stock with blue rules and a red header line. Stays light in dark mode."],
+            ["kraft", "Kraft", "Brown recycled card. Warm, and good on the felt and wood backdrops."],
+            ["grid", "Graph paper", "Squared paper from a notebook. Feels more like a kitchen notebook than a card box."],
+          ],
+        },
+        {
+          key: "frame",
+          g: "Card",
+          label: "Printed frame",
+          opts: [
+            ["double", "Double rule", "The /recipes frame."],
+            ["single", "Single rule", "Quieter, more modern."],
+            ["stitched", "Stitched", "A dashed line, like a sewn edge or a cut-out coupon."],
+            ["none", "None", "Plain paper."],
+          ],
+        },
+        {
+          key: "photo",
+          g: "Card",
+          label: "Photo",
+          opts: [
+            ["inset", "Inset square", "Your uploaded square, whole, inside the frame. Same as /recipes."],
+            ["polaroid", "Polaroid", "The square in a white instant-photo border, slightly askew. The photo is still whole."],
+            ["bleed", "Full bleed", "Runs to the card's top edges. The biggest photo; the frame starts below it."],
+            ["thumb", "Corner thumbnail", "A small square tucked beside the title. The card becomes about the words."],
+            ["off", "No photo", "Text-only cards, like a recipe without a cover today."],
+          ],
+        },
+        {
+          key: "font",
+          g: "Card",
+          label: "Handwriting",
+          opts: [
+            ["print", "Ballpoint print", "Segoe Print, standing in for Kalam, the font the site already loads for /recipes."],
+            ["inkfree", "Quick scrawl", "Ink Free: looser, faster handwriting."],
+            ["script", "Joined script", "Segoe Script: cursive, harder to read for long Dutch names."],
+            ["lucida", "Fountain pen", "Lucida Handwriting: formal and slanted."],
+            ["sans", "No handwriting", "The site's sans. Loses the 'written by Chique' feeling."],
+          ],
+        },
+        {
+          key: "ink",
+          g: "Card",
+          label: "Ink",
+          opts: [
+            ["blue", "Blue ballpoint", "The /recipes ink."],
+            ["black", "Black felt-tip", "Bolder, more graphic."],
+            ["pencil", "Pencil", "Soft grey, like a recipe still being worked on. Weaker contrast."],
+            ["green", "Green", "An unusual pen. Reads as a personal touch."],
+          ],
+        },
+        {
+          key: "align",
+          g: "Card",
+          label: "Text alignment",
+          opts: [
+            ["left", "Always left", "Like /recipes. When a card's left side is covered, its title starts underneath its neighbour."],
+            ["visible", "Toward the visible edge", "Titles and facts hug whichever side of each card isn't covered, so the beginning of every title stays readable."],
+            ["center", "Centered", "Symmetric. Covered edges cut both ends a little."],
+          ],
+        },
+        {
+          key: "desc",
+          g: "Card",
+          label: "Description",
+          opts: [
+            ["off", "Off", "Title and facts only. Shorter cards."],
+            ["on", "Two lines", "Two ruled lines of description. Taller cards, and the fan gets taller with them."],
+          ],
+        },
+        {
+          key: "facts",
+          g: "Card",
+          label: "Facts row",
+          opts: [
+            ["icons", "Time + serves", "The /recipes facts."],
+            ["count", "+ times cooked", "Adds ♥ 214, the popularity signal itself. Needs a real counter behind it."],
+            ["none", "None", "Cleaner. Time and serves move to the recipe page only."],
+          ],
+        },
+        {
+          key: "rank",
+          g: "Rank & badges",
+          label: "Rank marker",
+          opts: [
+            ["pen", "Red pen circle", "#1 circled in red ballpoint, from option 6."],
+            ["corners", "Playing-card corners", "A big numeral and ♥ in two corners, like a real playing card. Made for a fanned hand: it sits on the visible edge."],
+            ["stamp", "Rubber stamp", "'Nº 1' stamped in red ink at an angle, slightly worn."],
+            ["ribbon", "Ribbon bookmark", "A red ribbon hangs from the top edge with the number on it."],
+            ["seal", "Wax seal", "A red wax seal pressed over the corner of the photo."],
+            ["water", "Big watermark", "A huge, faint numeral printed behind the text. Quiet, but it doesn't shout 'ranked'."],
+            ["none", "None", "No number on the cards; the order alone says it."],
+          ],
+        },
+        {
+          key: "crown",
+          g: "Rank & badges",
+          label: "Something extra for #1",
+          opts: [
+            ["none", "Nothing", "#1 is just first."],
+            ["banner", "'Most cooked' banner", "A brand-orange label hangs off #1's bottom edge."],
+            ["star", "Gold star", "A gold star sticker on #1's corner, like a school-book reward."],
+            ["glow", "Warm glow", "#1 glows brand orange. Draws the eye most, and is the least 'paper' of the three."],
+          ],
+        },
+        {
+          key: "diff",
+          g: "Rank & badges",
+          label: "Difficulty",
+          opts: [
+            ["tab", "Index tab", "The /recipes tab, tucked behind the top edge on the visible side."],
+            ["pill", "Pill", "A small pill in the facts row, like the detail page."],
+            ["spoons", "Spoons", "One to three wooden spoons. Cute; needs an aria-label to be read out."],
+            ["hidden", "Hidden", "Not shown on the home page."],
+          ],
+        },
+        {
+          key: "fastener",
+          g: "Rank & badges",
+          label: "Fastener",
+          opts: [
+            ["none", "None", "You took the washi tape off. Nothing holds the cards; they're in a hand, after all."],
+            ["clip", "Paper clip", "A clip over the top edge."],
+            ["pin", "Push pin", "A red pin at the top. Suits the tossed and wood options, odd in a held hand."],
+            ["corners", "Photo corners", "Black corners holding the photo. Only shows on cards with a cover."],
+          ],
+        },
+        {
+          key: "backdrop",
+          g: "Scene",
+          label: "Backdrop",
+          opts: [
+            ["page", "The page", "No texture, like /recipes. The cards are the only object."],
+            ["felt", "Card-table felt", "Green felt in a wooden rim: the hand is being played."],
+            ["box", "Out of the recipe box", "Cards rise out of a wooden recipe box. The box front hides each card's bottom, and pointing at a card pulls it out."],
+            ["wood", "Kitchen table", "Wooden planks, as if laid out on the table."],
+          ],
+        },
+        {
+          key: "layout",
+          g: "Scene",
+          label: "Section layout",
+          opts: [
+            ["left", "Text left", "Heading and button left, hand right. The option-6 layout."],
+            ["center", "Text above", "Centred heading over a wide hand. More room for the fan."],
+            ["right", "Text right", "Hand first, words second."],
+          ],
+        },
+        {
+          key: "shadow",
+          g: "Scene",
+          label: "Shadow",
+          opts: [
+            ["soft", "Soft", "The /recipes shadow."],
+            ["crisp", "Crisp offset", "A hard, flat shadow, more graphic and modern."],
+            ["float", "Floating", "Deep and blurred; the cards hover over the page."],
+            ["none", "None", "Flat. Just a hairline edge."],
+          ],
+        },
+      ];
+      const SLIDERS = [
+        { key: "count", g: "Arrangement", label: "Cards", min: 3, max: 7, step: 1, fmt: (v) => v },
+        { key: "spread", g: "Arrangement", label: "Fan angle", min: 0, max: 80, step: 1, fmt: (v) => v + "°", only: ["fan"] },
+        { key: "curve", g: "Arrangement", label: "Curve", min: 0, max: 100, step: 1, fmt: (v) => v + "%", only: ["fan", "arc"] },
+        { key: "overlap", g: "Arrangement", label: "Overlap", min: -20, max: 80, step: 1, fmt: (v) => v + "%", only: ["arc", "row", "cascade", "spread", "tossed"] },
+        { key: "width", g: "Arrangement", label: "Card width", min: 170, max: 280, step: 2, fmt: (v) => v + "px" },
+        { key: "jitter", g: "Arrangement", label: "Hand-placed wobble", min: 0, max: 8, step: 0.5, fmt: (v) => v + "°" },
+        { key: "lift", g: "Interaction", label: "Lift on hover", min: 0, max: 120, step: 2, fmt: (v) => v + "px" },
+        { key: "lean", g: "Interaction", label: "Neighbour lean", min: 0, max: 16, step: 0.5, fmt: (v) => v + "°", when: () => S.neigh === "lean" },
+        { key: "radius", g: "Card", label: "Corner radius", min: 0, max: 18, step: 1, fmt: (v) => v + "px" },
+      ];
+
+      const BASE = {
+        arrange: "fan",
+        order: "ltr",
+        stack: "first",
+        hover: "rise",
+        neigh: "lean",
+        entrance: "none",
+        idle: "still",
+        mobile: "shrink",
+        paper: "form",
+        frame: "double",
+        photo: "inset",
+        font: "print",
+        ink: "blue",
+        align: "left",
+        desc: "off",
+        facts: "icons",
+        rank: "pen",
+        crown: "none",
+        diff: "tab",
+        fastener: "none",
+        backdrop: "page",
+        layout: "left",
+        shadow: "soft",
+        count: 5,
+        spread: 44,
+        curve: 72,
+        overlap: 35,
+        width: 224,
+        jitter: 0,
+        lift: 64,
+        lean: 7,
+        radius: 5,
+      };
+      const PRESETS = [
+        { name: "Option 6, as asked", s: {} },
+        {
+          name: "Poker night",
+          s: {
+            spread: 52,
+            curve: 82,
+            paper: "index",
+            frame: "none",
+            rank: "corners",
+            crown: "star",
+            backdrop: "felt",
+            hover: "straighten",
+            entrance: "dealt",
+            shadow: "crisp",
+            font: "inkfree",
+            ink: "black",
+            diff: "pill",
+            align: "visible",
+            layout: "center",
+          },
+        },
+        {
+          name: "Out of the recipe box",
+          s: { spread: 34, curve: 58, backdrop: "box", hover: "pull", lift: 110, entrance: "fanopen", rank: "ribbon", idle: "peek", align: "visible", layout: "center" },
+        },
+        {
+          name: "Kitchen table",
+          s: {
+            arrange: "tossed",
+            overlap: 12,
+            backdrop: "wood",
+            paper: "kraft",
+            photo: "polaroid",
+            rank: "stamp",
+            fastener: "pin",
+            jitter: 2,
+            hover: "straighten",
+            neigh: "still",
+            entrance: "drop",
+            ink: "black",
+            frame: "none",
+            layout: "center",
+            lift: 30,
+          },
+        },
+        { name: "Quiet row", s: { arrange: "row", overlap: -6, rank: "water", frame: "single", layout: "center", neigh: "fade", lift: 20, shadow: "float", desc: "on", facts: "count", diff: "pill" } },
+        {
+          name: "Staircase",
+          s: {
+            arrange: "cascade",
+            overlap: 42,
+            rank: "ribbon",
+            paper: "grid",
+            hover: "pull",
+            crown: "banner",
+            entrance: "dealt",
+            font: "lucida",
+            ink: "green",
+            frame: "none",
+            align: "visible",
+            lift: 40,
+          },
+        },
+        {
+          name: "Rainbow arc",
+          s: { arrange: "arc", overlap: 6, curve: 40, rank: "seal", crown: "glow", photo: "bleed", frame: "stitched", idle: "breathe", entrance: "fanopen", layout: "center", hover: "flip", lift: 30 },
+        },
+      ];
+      const S = { ...BASE };
+      const V = { theme: "dark", vp: "desk", covers: "all" };
+      const opt = (k, v) => DECISIONS.find((d) => d.key === k).opts.find((o) => o[0] === v);
+
+      // ------------------------------------------------------------- helpers
+      const $ = (id) => document.getElementById(id);
+      const hz = $("hz"),
+        stage = $("stage"),
+        wrap = $("wrap"),
+        surface = $("surface");
+      const dish = (id) => `<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#d-${id}"/></svg>`;
+      const ico = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+      const FONTS = {
+        print: '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive',
+        inkfree: '"Ink Free", "Segoe Print", cursive',
+        script: '"Segoe Script", "Brush Script MT", cursive',
+        lucida: '"Lucida Handwriting", "Segoe Script", cursive',
+        sans: "var(--sans)",
+      };
+      const INK = { blue: ["#2b3f9e", "oklch(0.86 0.09 262)"], black: ["#1f1d1b", "#f1ece2"], pencil: ["#66625d", "#b9b4ad"], green: ["#1f6b3a", "#9fd8b0"] };
+      const isPhone = () => V.vp === "phone";
+      const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const hasCover = (rank) => (V.covers === "all" ? true : V.covers === "none" ? false : rank % 2 === 0);
+
+      function rankOfSlot(n) {
+        // slot (left → right) → rank (0 = #1)
+        if (S.order === "ltr") return [...Array(n).keys()];
+        const mid = (n - 1) / 2;
+        const slots = [...Array(n).keys()].sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid) || a - b);
+        const out = Array(n);
+        slots.forEach((slot, rank) => (out[slot] = rank));
+        return out;
+      }
+
+      // ---------------------------------------------------------------- cards
+      function rankMarker(rank) {
+        const n = rank + 1;
+        switch (S.rank) {
+          case "pen":
+            return `<span class="rk rk-pen" aria-hidden="true">#${n}</span>`;
+          case "corners":
+            return `<span class="rk rk-corner a" aria-hidden="true">${n}<i>♥</i></span><span class="rk rk-corner b" aria-hidden="true">${n}<i>♥</i></span>`;
+          case "stamp":
+            return `<span class="rk rk-stamp" aria-hidden="true">Nº ${n}</span>`;
+          case "ribbon":
+            return `<span class="rk rk-ribbon" aria-hidden="true">${n}</span>`;
+          case "seal":
+            return `<span class="rk rk-seal" aria-hidden="true"><span>${n}</span></span>`;
+          case "water":
+            return `<span class="rk rk-water" aria-hidden="true">${n}</span>`;
+          default:
+            return "";
+        }
+      }
+      function photoHTML(r) {
+        const corners = S.fastener === "corners" ? '<i class="fx-corner tl"></i><i class="fx-corner tr"></i><i class="fx-corner bl"></i><i class="fx-corner br"></i>' : "";
+        if (S.photo === "polaroid") return `<div class="photo polaroid">${corners}<div class="sq">${dish(r.id)}</div></div>`;
+        if (S.photo === "bleed") return `<div class="photo bleed">${corners}${dish(r.id)}</div>`;
+        return `<div class="photo">${corners}${dish(r.id)}</div>`;
+      }
+      function factsHTML(r) {
+        const bits = [];
+        if (S.facts !== "none") bits.push(`<span>${ico("clock")}${r.time}</span>`, `<span>${ico("users")}${r.serves}</span>`);
+        if (S.facts === "count") bits.push(`<span>♥ ${r.n}</span>`);
+        if (S.diff === "pill") bits.push(`<span class="pill ${r.d}">${r.d}</span>`);
+        if (S.diff === "spoons") {
+          const k = { easy: 1, medium: 2, hard: 3 }[r.d];
+          bits.push(`<span class="spoons" role="img" aria-label="Difficulty: ${r.d}">${[1, 2, 3].map((i) => `<svg class="${i > k ? "off" : ""}"><use href="#i-spoon"/></svg>`).join("")}</span>`);
+        }
+        return bits.length ? `<div class="facts">${bits.join("")}</div>` : "";
+      }
+      function cardHTML(r, rank, slot) {
+        const cover = hasCover(rank) && S.photo !== "off";
+        const thumb = cover && S.photo === "thumb";
+        const big = cover && !thumb;
+        const fast =
+          S.fastener === "clip"
+            ? `<svg class="fx-clip" viewBox="0 0 22 62" fill="none" stroke="#b9bec4" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 44 V10 a5 5 0 0 1 10 0 V50 a7 7 0 0 1 -14 0 V16" /></svg>`
+            : S.fastener === "pin"
+              ? `<svg class="fx-pin" viewBox="0 0 26 30" aria-hidden="true"><ellipse cx="15" cy="27" rx="7" ry="2.5" fill="#000" opacity=".3"/><path d="M13 16 L14 28" stroke="#9aa0a6" stroke-width="2"/><circle cx="13" cy="11" r="10" fill="#c8302a"/><circle cx="10" cy="8" r="3.5" fill="#f08a7f" opacity=".8"/></svg>`
+              : "";
+        const crown =
+          rank !== 0
+            ? ""
+            : S.crown === "banner"
+              ? `<span class="cr-banner" aria-hidden="true">★ Most cooked</span>`
+              : S.crown === "star"
+                ? `<svg class="cr-star" viewBox="0 0 62 62" aria-hidden="true"><path d="M31 3 L38.6 21.6 L58.6 22.8 L43 35.6 L48.2 55 L31 44 L13.8 55 L19 35.6 L3.4 22.8 L23.4 21.6 Z" fill="#f2c230" stroke="#b8860b" stroke-width="2" stroke-linejoin="round"/><text x="31" y="38" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#6b4a05">#1</text></svg>`
+                : "";
+        const tab = S.diff === "tab" ? `<span class="tab ${r.d}"><span class="sr">Difficulty: </span>${r.d}</span>` : "";
+        const desc = S.desc === "on" ? `<p>${r.desc}</p>` : "";
+        const back =
+          S.hover === "flip"
+            ? `<div class="face back"><div class="paper"><div class="backbody"><h4>${r.t}</h4><p>${r.desc}</p>${factsHTML(r)}<span class="go">Open the recipe →</span></div></div></div>`
+            : "";
+        return `<article class="card ${cover ? "" : "nocover"} ${rank === 0 && S.crown === "glow" ? "glow" : ""}" data-slot="${slot}" data-rank="${rank}" style="--k:${slot}">
+          <div class="bob"><div class="flipper">
+            <div class="face front">
+              ${tab}
+              <div class="paper">
+                ${fast}${crown}${rankMarker(rank)}
+                ${big ? photoHTML(r) : ""}
+                <div class="ruled">
+                  ${thumb ? `<div class="thumb">${dish(r.id)}</div>` : ""}
+                  <h3><small>RECIPE</small><a href="#"><span class="sr">Number ${rank + 1}: </span>${S.photo === "thumb" || !cover ? r.t : r.s}</a></h3>
+                  ${desc}
+                </div>
+                ${factsHTML(r)}
+              </div>
+            </div>
+            ${back}
+          </div></div>
+        </article>`;
+      }
+
+      let cards = [],
+        CH = 300,
+        H = null,
+        pileTop = 0;
+      function build() {
+        const n = S.count;
+        const map = rankOfSlot(n);
+        stage.innerHTML = map.map((rank, slot) => cardHTML(R[rank], rank, slot)).join("");
+        stage.insertAdjacentHTML("afterbegin", '<div class="box-back" id="bb"></div>');
+        stage.insertAdjacentHTML("beforeend", `<div class="box-front" id="bf"><span class="plate">Chique's recipes</span></div>`);
+        cards = [...stage.querySelectorAll(".card")];
+        applyVars();
+        measure();
+        H = null;
+        layout(true);
+      }
+      function applyVars() {
+        hz.style.setProperty("--cw", S.width + "px");
+        hz.style.setProperty("--rad", S.radius + "px");
+        hz.style.setProperty("--liftpx", S.lift + "px");
+        hz.style.setProperty("--hand", FONTS[S.font]);
+        const darkPaper = S.paper === "form" && V.theme === "dark";
+        const ink = INK[S.ink][darkPaper ? 1 : 0];
+        hz.style.setProperty("--ink", ink);
+        surface.style.setProperty("--ink", INK[S.ink][V.theme === "dark" ? 1 : 0]);
+        surface.style.setProperty("--hand", FONTS[S.font]);
+        for (const k of ["paper", "frame", "shadow", "backdrop", "hover", "idle", "align"]) hz.dataset[k] = S[k];
+        $("sec").dataset.layout = S.layout;
+      }
+      function measure() {
+        cards.forEach((c) => (c.querySelector(".front .paper").style.minHeight = ""));
+        CH = Math.max(...cards.map((c) => c.querySelector(".front .paper").offsetHeight));
+        cards.forEach((c) => (c.querySelector(".front .paper").style.minHeight = CH + "px"));
+      }
+
+      // --------------------------------------------------------------- layout
+      function basePoses() {
+        const n = cards.length,
+          mid = (n - 1) / 2,
+          cw = S.width;
+        const P = 1400 - S.curve * 12;
+        const step = cw * (1 - S.overlap / 100);
+        const map = rankOfSlot(n);
+        return cards.map((_, k) => {
+          const t = k - mid;
+          let x = 0,
+            y = 0,
+            r = 0;
+          switch (S.arrange) {
+            case "fan": {
+              const a = n > 1 ? (t * S.spread) / (n - 1) : 0;
+              const rad = (a * Math.PI) / 180;
+              const PP = P + CH / 2;
+              x = PP * Math.sin(rad);
+              y = PP * (1 - Math.cos(rad));
+              r = a;
+              break;
+            }
+            case "arc": {
+              x = t * step;
+              const Rr = Math.max(P + CH / 2, Math.abs(x) + 1);
+              y = Rr - Math.sqrt(Rr * Rr - x * x);
+              r = (Math.asin(x / Rr) * 180) / Math.PI;
+              break;
+            }
+            case "row":
+              x = t * step;
+              break;
+            case "cascade":
+              x = t * step;
+              y = k * CH * 0.11;
+              r = -1.5;
+              break;
+            case "spread":
+              x = t * cw * (1 - Math.max(S.overlap, 62) / 100);
+              break;
+            case "tossed":
+              x = t * step;
+              y = SEED[k].y * 44;
+              r = SEED[k].r * 11;
+              break;
+          }
+          r += SEED[k].j * S.jitter;
+          y += SEED[k].j2 * S.jitter * 1.5;
+          const lift = S.idle === "peek" && map[k] === 0 ? 18 : 0;
+          return { x, y, r, lift, s: 1 };
+        });
+      }
+      function zOf(k, n, map) {
+        const rank = map[k];
+        if (S.stack === "first") return n - rank;
+        if (S.stack === "last") return rank + 1;
+        return 20 - Math.round(Math.abs(k - (n - 1) / 2) * 2);
+      }
+      function pilePoses() {
+        const n = cards.length;
+        return cards.map((_, k) => {
+          const depth = (k - pileTop + n) % n;
+          return { x: depth * 7, y: depth * 7, r: depth === 0 ? -1 : depth % 2 ? 2.5 : -3, lift: 0, s: 1, z: n - depth };
+        });
+      }
+      let lastScale = 1,
+        anyCovered = false;
+      function layout(initial) {
+        const n = cards.length;
+        const map = rankOfSlot(n);
+        hz.classList.toggle("swipe", isPhone() && S.mobile === "swipe");
+        hz.classList.toggle("pile", isPhone() && S.mobile === "pile");
+        const pile = isPhone() && S.mobile === "pile";
+        $("bb").style.display = $("bf").style.display = S.backdrop === "box" && !hz.classList.contains("swipe") && !pile ? "" : "none";
+
+        if (hz.classList.contains("swipe")) {
+          cards.forEach((c, k) => {
+            c.style.transform = `rotate(${k % 2 ? 1.2 : -1}deg)`;
+            c.style.zIndex = "";
+            c.dataset.side = "l";
+            c.classList.remove("hot", "dim", "flipped");
+          });
+          return;
+        }
+        const poses = pile ? pilePoses() : basePoses();
+        const cw = S.width;
+
+        // which side of each card stays visible? (decides markers + alignment)
+        const zs = cards.map((_, k) => (pile ? poses[k].z : zOf(k, n, map)));
+        const sides = cards.map((_, k) => {
+          if (pile) return "l";
+          const right = poses[k + 1],
+            left = poses[k - 1];
+          const rightCovered = right && right.x - poses[k].x < cw * 0.97 && zs[k + 1] > zs[k];
+          const leftCovered = left && poses[k].x - left.x < cw * 0.97 && zs[k - 1] > zs[k];
+          if (rightCovered && leftCovered) return "c";
+          return rightCovered ? "l" : leftCovered ? "r" : null;
+        });
+        anyCovered = sides.some((x) => x);
+        const rs = sides.filter((x) => x === "r").length,
+          ls = sides.filter((x) => x === "l").length;
+        const fallback = rs > ls ? "r" : "l";
+        cards.forEach((c, k) => (c.dataset.side = sides[k] && sides[k] !== "c" ? sides[k] : fallback));
+
+        // hover adjustments
+        const h = pile ? null : H;
+        const active = poses.map((p) => ({ ...p }));
+        if (h !== null && S.hover !== "none") {
+          if (S.hover === "open")
+            active.forEach((p) => {
+              p.x *= 1.16;
+              p.r *= 1.3;
+            });
+          const p = active[h];
+          p.lift += S.lift;
+          if (S.hover === "straighten") p.r = 0;
+          if (S.hover === "pull") p.s = 1.1;
+          if (S.neigh === "lean")
+            active.forEach((q, k) => {
+              if (k === h) return;
+              const d = Math.sign(k - h);
+              q.r += d * S.lean;
+              q.x += d * S.lean * 4.5;
+            });
+        }
+        cards.forEach((c, k) => {
+          c.classList.toggle("hot", h === k);
+          c.classList.toggle("dim", h !== null && h !== k && S.neigh === "fade");
+          c.classList.toggle("flipped", h === k && S.hover === "flip");
+        });
+
+        // bounds (from the resting poses, so hovering never resizes the stage)
+        const ext = poses.map((p) => {
+          const a = (Math.abs(p.r) * Math.PI) / 180;
+          return { hw: (cw / 2) * Math.cos(a) + (CH / 2) * Math.sin(a), hh: (CH / 2) * Math.cos(a) + (cw / 2) * Math.sin(a) };
+        });
+        const minX = Math.min(...poses.map((p, k) => p.x - ext[k].hw));
+        const maxX = Math.max(...poses.map((p, k) => p.x + ext[k].hw));
+        const head = S.lift + 44 + (S.crown === "star" ? 10 : 0);
+        const minTop = Math.min(...poses.map((p, k) => CH / 2 + p.y - ext[k].hh - p.lift));
+        const maxBot = Math.max(...poses.map((p, k) => CH / 2 + p.y + ext[k].hh));
+        const T0 = head - minTop;
+        const boxH = S.backdrop === "box" ? CH * 0.36 : 0;
+        const height = T0 + maxBot + 26 + (S.crown === "banner" ? 10 : 0) - (boxH ? CH * 0.05 : 0);
+        const offX = -(minX + maxX) / 2;
+        const bw = maxX - minX + 30;
+        const avail = hz.clientWidth - 36;
+        const sc = Math.min(1, avail / bw);
+        lastScale = sc;
+        stage.style.transform = `scale(${sc})`;
+        stage.style.height = height + "px";
+        wrap.style.height = height * sc + "px";
+
+        cards.forEach((c, k) => {
+          const p = active[k];
+          c.style.left = `calc(50% - ${cw / 2}px + ${offX}px)`;
+          c.style.top = T0 + "px";
+          c.style.zIndex = h === k ? 100 : zs[k];
+          c.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.r}deg) translateY(${-p.lift}px) scale(${p.s})`;
+        });
+
+        if (boxH) {
+          const bf = $("bf"),
+            bb = $("bb");
+          const w = Math.min(bw + 40, avail / sc - 10);
+          bf.style.width = w + "px";
+          bf.style.height = boxH + "px";
+          bf.style.top = height - boxH - 6 + "px";
+          bb.style.width = w - 30 + "px";
+          bb.style.height = boxH + 70 + "px";
+          bb.style.top = height - boxH - 76 + "px";
+        }
+      }
+
+      // ------------------------------------------------------------- entrance
+      function entrance() {
+        if (S.entrance === "none" || reduced() || hz.classList.contains("swipe")) return;
+        const end = cards.map((c) => c.style.transform);
+        const n = cards.length;
+        cards.forEach((c, k) => {
+          c.style.transition = "none";
+          let from = "";
+          if (S.entrance === "dealt") from = `translate(${-(hz.clientWidth / lastScale) / 2 - 300}px, 160px) rotate(-38deg)`;
+          if (S.entrance === "fanopen") from = `translate(0px, 30px) rotate(0deg)`;
+          if (S.entrance === "drop") {
+            from = end[k]
+              .replace(/translate\(([^,]+), ([^)]+)\)/, (m, a, b) => `translate(${a}, ${parseFloat(b) - 420}px)`)
+              .replace(/rotate\(([^)]+)deg\)/, (m, a) => `rotate(${parseFloat(a) + (k % 2 ? 16 : -16)}deg)`);
+            c.style.opacity = "0";
+          }
+          c.style.transform = from;
+        });
+        stage.offsetWidth;
+        let max = 0;
+        cards.forEach((c, k) => {
+          const d = S.entrance === "fanopen" ? 250 + k * 40 : 120 + k * 150;
+          max = Math.max(max, d);
+          const ease = S.entrance === "drop" ? "cubic-bezier(.3,1.45,.55,1)" : "cubic-bezier(.2,.8,.25,1.08)";
+          c.style.transition = `transform .85s ${ease} ${d}ms, opacity .3s ${d}ms`;
+          c.style.transform = end[k];
+          c.style.opacity = "";
+        });
+        setTimeout(() => cards.forEach((c) => (c.style.transition = "")), max + 950);
+      }
+
+      // ---------------------------------------------------------------- hover
+      stage.addEventListener("pointerover", (e) => {
+        const c = e.target.closest(".card");
+        if (!c || e.pointerType === "touch" || isPhone()) return;
+        const k = +c.dataset.slot;
+        if (H !== k) {
+          H = k;
+          layout();
+        }
+      });
+      stage.addEventListener("pointerleave", () => {
+        if (H !== null) {
+          H = null;
+          layout();
+        }
+      });
+      stage.addEventListener("focusin", (e) => {
+        const c = e.target.closest(".card");
+        if (c) {
+          H = +c.dataset.slot;
+          layout();
+        }
+      });
+      stage.addEventListener("focusout", () => {
+        H = null;
+        layout();
+      });
+      stage.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (!hz.classList.contains("pile")) return;
+        const c = e.target.closest(".card");
+        if (c && +c.dataset.slot === pileTop) {
+          pileTop = (pileTop + 1) % cards.length;
+          layout();
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (e.target.closest('a[href="#"]')) e.preventDefault();
+      });
+
+      // ---------------------------------------------------------------- panel
+      const LAYOUT_ONLY = new Set(["arrange", "order", "stack", "neigh", "idle", "spread", "curve", "overlap", "jitter", "lift", "lean", "mobile", "layout", "shadow", "align"]);
+      function renderPanel() {
+        $("groups").innerHTML = GROUPS.map((g) => {
+          const decs = DECISIONS.filter((d) => d.g === g)
+            .map(
+              (d) =>
+                `<div class="dec" data-key="${d.key}"><div class="dec-label">${d.label}</div><div class="opts">${d.opts.map((o) => `<button data-v="${o[0]}" aria-pressed="false">${o[1]}${o[0] === BASE[d.key] ? '<span class="tag">•</span>' : ""}</button>`).join("")}</div><p class="why"></p></div>`
+            )
+            .join("");
+          const sls = SLIDERS.filter((s) => s.g === g)
+            .map(
+              (s) =>
+                `<div class="sl" data-key="${s.key}"><label>${s.label}<output></output></label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}"><span class="off-why"></span></div>`
+            )
+            .join("");
+          return `<details class="grp" open><summary>${g}</summary>${decs}${sls ? `<div class="finetune"><b>Fine-tune</b>${sls}</div>` : ""}</details>`;
+        }).join("");
+      }
+      function syncPanel() {
+        for (const d of DECISIONS) {
+          const el = document.querySelector(`.dec[data-key="${d.key}"]`);
+          el.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === S[d.key]));
+          el.querySelector(".why").textContent = opt(d.key, S[d.key])[2];
+        }
+        for (const s of SLIDERS) {
+          const el = document.querySelector(`.sl[data-key="${s.key}"]`);
+          el.querySelector("input").value = S[s.key];
+          el.querySelector("output").textContent = s.fmt(S[s.key]);
+          const off = (s.only && !s.only.includes(S.arrange)) || (s.when && !s.when());
+          el.classList.toggle("off", !!off);
+          el.querySelector(".off-why").textContent =
+            s.only && !s.only.includes(S.arrange) ? `Only used by: ${s.only.map((a) => opt("arrange", a)[1]).join(", ")}` : s.when ? "Only with 'Lean away'" : "";
+        }
+        document.querySelectorAll("#presets button").forEach((b) => {
+          const p = { ...BASE, ...PRESETS[b.dataset.i].s };
+          b.classList.toggle(
+            "on",
+            Object.keys(BASE).every((k) => p[k] === S[k])
+          );
+        });
+        document.querySelectorAll(".seg[data-ctl]").forEach((sg) => sg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === V[sg.dataset.ctl])));
+      }
+      function update(keys, withEntrance) {
+        const layoutOnly = keys.every((k) => LAYOUT_ONLY.has(k));
+        if (layoutOnly) {
+          applyVars();
+          layout();
+        } else build();
+        if (withEntrance) entrance();
+        syncPanel();
+        verdict();
+        writeHash();
+      }
+      $("groups").addEventListener("click", (e) => {
+        const b = e.target.closest(".opts button");
+        if (!b) return;
+        const key = b.closest(".dec").dataset.key;
+        if (S[key] === b.dataset.v) return;
+        S[key] = b.dataset.v;
+        if (key === "mobile" && !isPhone()) {
+          V.vp = "phone";
+          surface.classList.add("phone");
+        }
+        update([key], key === "entrance" || key === "arrange");
+      });
+      $("groups").addEventListener("input", (e) => {
+        const el = e.target.closest(".sl");
+        if (!el) return;
+        const key = el.dataset.key;
+        S[key] = +e.target.value;
+        if (key === "width") {
+          applyVars();
+          measure();
+          layout();
+          syncPanel();
+          verdict();
+          writeHash();
+          return;
+        }
+        update([key], false);
+      });
+      $("presets").innerHTML = PRESETS.map((p, i) => `<button data-i="${i}">${p.name}</button>`).join("");
+      $("presets").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        Object.assign(S, BASE, PRESETS[b.dataset.i].s);
+        update(["paper"], true);
+      });
+      $("reset").addEventListener("click", () => {
+        Object.assign(S, BASE);
+        update(["paper"], false);
+      });
+      $("surprise").addEventListener("click", () => {
+        for (const d of DECISIONS) S[d.key] = d.opts[Math.floor(Math.random() * d.opts.length)][0];
+        for (const s of SLIDERS) if (s.key !== "count" && s.key !== "width") S[s.key] = +(s.min + Math.random() * (s.max - s.min)).toFixed(s.step < 1 ? 1 : 0);
+        S.lift = Math.max(S.lift, 24);
+        update(["paper"], true);
+      });
+      $("replay").addEventListener("click", entrance);
+      document.querySelectorAll(".seg[data-ctl]").forEach((sg) =>
+        sg.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          V[sg.dataset.ctl] = b.dataset.v;
+          surface.dataset.theme = V.theme;
+          surface.classList.toggle("phone", V.vp === "phone");
+          pileTop = 0;
+          setTimeout(() => update(["paper"], false), V.vp === "phone" || sg.dataset.ctl === "vp" ? 380 : 0);
+          syncPanel();
+        })
+      );
+      new ResizeObserver(() => layout()).observe(hz);
+      $("copy").addEventListener("click", async () => {
+        const ta = $("spec");
+        try {
+          await navigator.clipboard.writeText(ta.value);
+        } catch {
+          ta.select();
+          document.execCommand("copy");
+        }
+        $("copied").classList.add("on");
+        setTimeout(() => $("copied").classList.remove("on"), 1400);
+      });
+
+      // -------------------------------------------------------------- verdict
+      function flags() {
+        const F = [];
+        const n = S.count;
+        const overlapping = anyCovered;
+        if (overlapping && S.stack === "first" && S.order === "ltr" && S.align === "left" && !(isPhone() && S.mobile !== "shrink"))
+          F.push([
+            "bad",
+            "<b>#1 on top, reading left to right, covers each lower card's left edge</b>, which is where its title starts. Markers and the tab have already moved to the visible right side; set <em>Text alignment → Toward the visible edge</em> so titles follow. Card players fan the other way (<em>#5 on top</em>) for exactly this reason.",
+          ]);
+        if (overlapping && S.stack === "first" && S.align === "visible")
+          F.push(["ok", "Titles hug each card's uncovered right edge, so #1 can stay on top and every title still reads from its first letter."]);
+        if (S.hover === "flip")
+          F.push([
+            "bad",
+            "<b>Flip puts the description on the back.</b> Phones have no hover, so touch visitors never see it. The real version needs a tap-to-flip control, and the card's link already takes the tap.",
+          ]);
+        if (S.arrange === "spread" || (S.arrange === "fan" && S.spread < 22))
+          F.push(["bad", "<b>Most of every card is hidden</b> until you point at it. On a phone nothing ever reveals it, so check <em>On a phone</em>."]);
+        if (lastScale < 0.82 && !isPhone())
+          F.push([
+            "info",
+            `At this width the hand is scaled to <b>${Math.round(lastScale * 100)}%</b> to fit, so text gets small. Use fewer or narrower cards, a tighter fan, or <em>Text above</em>.`,
+          ]);
+        if (S.entrance !== "none")
+          F.push([
+            "info",
+            "The arrival should play when the section scrolls into view (an IntersectionObserver in a small client component), once, and never under <code>prefers-reduced-motion</code>. This preview already skips it under reduced motion.",
+          ]);
+        if (S.idle === "breathe") F.push(["info", "Motion that never stops. It must switch off under <code>prefers-reduced-motion</code>, and it competes with the hero for attention."]);
+        if (S.font !== "print")
+          F.push([
+            "info",
+            `The site already loads <b>Kalam</b> for /recipes (this preview stands in with Segoe Print). <em>${opt("font", S.font)[1]}</em> means ${S.font === "sans" ? "no handwriting at all, so home and /recipes stop matching" : "loading a second webfont through <code>next/font</code>"}.`,
+          ]);
+        if (S.paper !== "form")
+          F.push([
+            "info",
+            `<em>${opt("paper", S.paper)[1]}</em> differs from the /recipes card, so the same recipe would look different on the two pages.${V.theme === "dark" ? " It also stays light in dark mode, making it the brightest thing on the page." : ""}`,
+          ]);
+        if (S.backdrop !== "page")
+          F.push(["info", "A backdrop breaks /recipes decision 10 ('the page, untextured'). On the home page it's one contained section, so the seam problem that decision feared is smaller here."]);
+        if (S.backdrop === "box")
+          F.push(["info", "<b>The box front hides the bottom third of every card</b>, so facts and difficulty pills sink inside until a card is pulled out. Keep the lift high (≥ 90px)."]);
+        if (S.fastener !== "none") F.push(["info", "You took the tape off; a fastener puts one back. The recipe-box decisions chose tape over clips and corners for the grid."]);
+        if (S.fastener === "corners" && (S.photo === "off" || V.covers === "none")) F.push(["info", "Photo corners only show on cards that have a photo. Here, that's none."]);
+        if (S.facts === "count" || S.crown !== "none" || S.rank !== "none")
+          F.push([
+            "info",
+            "Everything rank-shaped needs a real order behind it: a hand-picked <code>featured_rank</code> column, or a view / 'I cooked this' counter. The ♥ numbers here are made up.",
+          ]);
+        if (S.rank !== "none") F.push(["ok", "Rank markers are <code>aria-hidden</code>; each link carries a hidden 'Number 1:' instead, so screen readers hear the rank once."]);
+        if (S.diff === "spoons") F.push(["info", 'Spoons are pictures. They carry <code>aria-label="Difficulty: easy"</code> so the difficulty is still read out.']);
+        if (isPhone() && S.mobile === "pile") F.push(["info", "In the pile, a tap moves to the next card, so opening a recipe needs its own button. The stretched link can't do both."]);
+        if (isPhone() && S.mobile === "shrink") F.push(["info", `On a phone the hand is drawn at <b>${Math.round(lastScale * 100)}%</b>. There is no hover, so the first tap opens the recipe.`]);
+        const near = S.paper === "form" && S.frame === "double" && ["inset", "off"].includes(S.photo) && S.diff === "tab" && S.font === "print" && S.ink === "blue";
+        F.push(
+          near
+            ? [
+                "ok",
+                "This is still the /recipes <code>RecipeCard</code> with no tape: one 'fanned' variant covers it. Its <code>nth-child</code> tilt and <code>--card-lift</code> hover must switch off inside the hand, because the hand sets the rotation itself.",
+              ]
+            : ["info", "This card no longer matches the /recipes <code>RecipeCard</code>, so either a second card component or new props on the existing one."]
+        );
+        F.push([
+          "info",
+          "This preview animates <code>transform</code> directly, which RecipeCard avoids because the browser blurs rotated text during motion. If the lift looks soft, port the <code>--card-lift</code> trick.",
+        ]);
+        return F;
+      }
+      function verdict() {
+        $("picks").innerHTML =
+          DECISIONS.map((d) => `<div><dt>${d.label}</dt><dd>${opt(d.key, S[d.key])[1]}</dd></div>`).join("") + SLIDERS.map((s) => `<div><dt>${s.label}</dt><dd>${s.fmt(S[s.key])}</dd></div>`).join("");
+        const F = flags();
+        const ord = { bad: 0, info: 1, ok: 2 };
+        F.sort((a, b) => ord[a[0]] - ord[b[0]]);
+        $("flags").innerHTML = F.map(([k, t]) => `<li class="${k}">${t}</li>`).join("");
+        $("spec").value =
+          "Chique's hand picks: " + DECISIONS.map((d) => `${d.label}: ${opt(d.key, S[d.key])[1]}`).join(" · ") + " | Fine-tune: " + SLIDERS.map((s) => `${s.label} ${s.fmt(S[s.key])}`).join(" · ");
+      }
+      function writeHash() {
+        history.replaceState(
+          null,
+          "",
+          "#" +
+            Object.keys(BASE)
+              .map((k) => `${k}=${S[k]}`)
+              .join("&")
+        );
+      }
+      function readHash() {
+        const p = new URLSearchParams(location.hash.slice(1));
+        for (const k of Object.keys(BASE)) {
+          if (!p.has(k)) continue;
+          const v = p.get(k);
+          if (typeof BASE[k] === "number") {
+            if (!isNaN(+v)) S[k] = +v;
+          } else if (DECISIONS.find((d) => d.key === k)?.opts.some((o) => o[0] === v)) S[k] = v;
+        }
+      }
+
+      // ---------------------------------------------------------------- start
+      readHash();
+      renderPanel();
+      build();
+      syncPanel();
+      verdict();
+      setTimeout(entrance, 150);
+    </script>
+  </body>
+</html>
