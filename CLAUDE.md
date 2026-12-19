@@ -31,7 +31,7 @@ Rules and traps live here. The reasoning behind them lives in `docs/`, linked pe
   It is `--schema storage --use-migra`, because the default pg-delta engine prints
   `No schema changes found` over storage policy drift rather than reporting it. Storage is the only
   schema that needs it; don't "unify" the two commands. The bucket row itself is data, so no engine
-  covers it — see [docs/known-issues.md](docs/known-issues.md).
+  covers it — see [docs/image-storage.md](docs/image-storage.md).
 - `npx supabase db query --remote --read-only "select …"` remains the way to inspect _rows_ — see
   [docs/database-workflow.md](docs/database-workflow.md). **Keep `--read-only`**: since CLI v3 a
   hosted query without it needs confirmation, and an agent run refuses it outright.
@@ -100,11 +100,12 @@ any new client.
 
 ## Database
 
-Five tables — `recipes` (`slug` unique, `published`, …), plus `recipe_steps`, `recipe_ingredients`,
-`recipe_images` and `recipe_views` (the home page's per-day view counter), each keyed on
-`recipe_id`. **`recipe_images` has no `alt` column** — it was dropped deliberately, and all three
-image placements (cover, step photo, grid card) pass `alt=""` because the accessible name is always
-adjacent; see [docs/image-storage.md](docs/image-storage.md). The schema is `supabase/migrations/`;
+Six tables — `recipes` (`slug` unique, `published`, …), plus `recipe_steps`, `recipe_ingredients`,
+`recipe_images`, `recipe_views` (the home page's per-day view counter) and `recipe_slug_history`
+(every slug a recipe has given up), each keyed on `recipe_id`. **`recipe_images` has no `alt`
+column** — it was dropped deliberately, and all three image placements (cover, step photo, grid
+card) pass `alt=""` because the accessible name is always adjacent; see
+[docs/image-storage.md](docs/image-storage.md). The schema is `supabase/migrations/`;
 `types/database.ts` is generated from the live database by `npm run db:types`. There is deliberately
 no hand-kept or derived schema document — it detaches from the real schema.
 
@@ -115,6 +116,13 @@ no hand-kept or derived schema document — it detaches from the real schema.
   role holds a write grant on the table. **Never `updateTag` when a view is recorded**; the home page
   re-ranks through `cacheLife("hours")` in `getPopularRecipes()`. Why:
   [docs/permission-model.md](docs/permission-model.md).
+- **`recipe_slug_history` has no write grant either; its only write path is a trigger.**
+  `record_recipe_slug_change()` is `security definer`, fires on `recipes` insert or slug change, and
+  is callable by nobody — so every write path records a rename, not just the wizard. Don't write
+  the table from `save_recipe` or an action. **Both its rules key on `published`:** only a slug given
+  up while published is recorded (a draft's working titles never were public), and only a
+  _published_ recipe taking a slug deletes its history row — a draft doing so would turn a working
+  redirect into a 404. `anon` reads only rows whose recipe is published.
 - **Never change structure in the Supabase Table Editor.** A clicked column enters no migration file,
   and drift is caught only when someone runs `npm run db:diff` — nothing warns at the moment of the
   click. The Table Editor is for _rows_ only.
@@ -128,10 +136,11 @@ no hand-kept or derived schema document — it detaches from the real schema.
   and `recipe_steps` rows and leaves the photos they name in the bucket forever. Read the paths
   _before_ the row delete, remove the files _after_ it, and never fail the action on a storage error
   — [docs/image-storage.md](docs/image-storage.md) explains which way each half-failure has to fall.
-  **The second file-cleanup path is `lib/images/sweep.ts`**, scheduled with `after()` by `saveRecipe`
-  and `deleteRecipe`: it collects files nothing references, through the `unreferenced_image_paths()`
-  anti-join. That function is `security invoker` — **narrow the SELECT policy on `recipe_images` or
-  `recipe_steps` and it starts reporting live photos as garbage.** The warning is in the migration.
+  **The second and last file-cleanup path is `lib/images/sweep.ts`** — the wizard removes none —
+  scheduled with `after()` by `saveRecipe` and `deleteRecipe`: it collects files nothing references,
+  through the `unreferenced_image_paths()` anti-join. That function is `security invoker` — **narrow
+  the SELECT policy on `recipe_images` or `recipe_steps` and it starts reporting live photos as
+  garbage.** The warning is in the migration.
 - **A new table starts with no privileges for `anon` or `authenticated` — its migration must grant
   them.** Supabase's default privileges used to hand both roles ALL on every new table, and `grant`
   only adds, so the initial migration's `grant select … to anon` narrowed nothing: until 2026-12-15
@@ -149,7 +158,10 @@ exists: [docs/database-workflow.md](docs/database-workflow.md). Open schema prob
 ## The recipe wizard
 
 `/admin/create` is a four-step wizard — Details · Ingredients · Steps · Review & Publish — over the
-unchanged write path. Full spec and reasoning: `docs/plans/admin-create-wizard/`.
+unchanged write path. `/admin/edit/[id]` is the same wizard in edit mode, filled from the saved
+recipe by `fromRecipe()` and saving through `save_recipe()`'s update branch. It is keyed on id, not
+slug, because the slug can change during the edit. Full spec and reasoning:
+`docs/plans/admin-create-wizard/` and `docs/plans/recipe-edit/`.
 
 Four things are load-bearing and easy to undo by accident:
 
@@ -160,7 +172,9 @@ Four things are load-bearing and easy to undo by accident:
   the element simply isn't there, which is why nothing _looks_ like it is preventing anything.
 - **Each step's ✓ is that step's own `safeParse`** against the per-step schemas in
   `lib/recipes/schema.ts`, run on the payload that will actually be submitted. Never add a second
-  notion of "complete" — the first version shipped ticking Details while Prep time held `abc`.
+  notion of "complete" — the first version shipped ticking Details while Prep time held `abc`. Edit
+  mode's "changed" (the step dots, Unsaved changes, Discard, the leave prompt) is not one: it
+  compares `toPayload` output against the recipe as loaded, and says nothing about validity.
 - **That only stays honest because every numeric input is sanitised at the keystroke** — see
   `recipe-wizard/draft.ts`. Add a field with a validation rule and no sanitiser and the tick goes
   green over a value the server rejects. **Nothing enforces this.** Where an invalid state can't be
@@ -171,11 +185,18 @@ Four things are load-bearing and easy to undo by accident:
   that carve-out as the rule being optional.
 
 The slug is derived from the title, never editable, and follows it forever — including on edit, where
-a rename changes a live URL and `updateTag("recipes")` 404s the old one immediately. A collision asks
-for a different title.
+a rename changes a live URL. **The old URL redirects rather than 404ing:** a trigger on `recipes`
+records it in `recipe_slug_history`, and `/recipes/[slug]` looks a miss up there through
+`getSlugRedirect()` — cached under the `recipes` tag, so the save's `updateTag` clears a cached
+"no redirect" — from **both** `generateMetadata` and the page body. Keep both: the body streams
+inside `Suspense`, so its redirect is a client-side one, and only `generateMetadata` — which Next
+blocks on for its "HTML-limited bots" (link previewers, Bingbot; **not** Googlebot, which runs JS) —
+gives those a real 308. Test with `curl -I -A Bingbot`, never `-A Googlebot`.
+[recipe-edit decision 13](docs/plans/recipe-edit/decisions.md). A collision asks for a different
+title.
 
 **Photos** — one cover on Details, one per step on Method, each cropped to a square in the browser
-and uploaded the moment the crop is confirmed. Two things are load-bearing here too:
+and uploaded the moment the crop is confirmed. Three things are load-bearing here too:
 
 - **The draft holds a path, never a `File`.** Uploading eagerly is what keeps the submit one JSON
   blob and one transaction; the alternative — hold the file, upload after the recipe exists — turns
@@ -188,6 +209,27 @@ and uploaded the moment the crop is confirmed. Two things are load-bearing here 
   index — leaving the real one busy forever with Publish disabled and nothing on screen saying why.
   Keystroke handlers stay positional, which is correct for them. That is the whole reason
   `StepDraft` carries an `id`, and why `EMPTY_STEP`/`EMPTY_DRAFT` are `newStep()`/`emptyDraft()`.
+- **The wizard deletes no file** — not on ✕, not on replace, not on Start over. On edit the path
+  being dropped is one the live recipe still shows until the save, so an immediate delete plus an
+  abandoned edit leaves visitors a broken image. Only `deleteRecipe` and `lib/images/sweep.ts`
+  remove files in the app (plus `npm run seed`, which wipes test data); the sweep's anti-join can
+  never take a referenced one.
+  [recipe-edit decision 2](docs/plans/recipe-edit/decisions.md).
+
+**Autosave** — the draft is mirrored to `localStorage` by `recipe-wizard/persist.ts` and restored
+on load. **A new `Draft` field must survive that round trip:** change `draftSchema` there with it
+and bump `STORAGE_VERSION`. The schema is typed against `Draft`, so a missing _required_ field
+fails `typecheck` — but an optional one is stripped on restore without a word, nothing enforces the
+bump, and an entry that fails validation is dropped silently. The stored draft expires six days
+after it was _started_ because the sweep's `MIN_AGE_MS` is seven; lower one, lower the other.
+Restored values go through the keystroke sanitisers — a new sanitised field needs that too.
+**It is cleared only when the action wrapper sees the redirect to `/admin/preview/`** — a redirect
+remounts the wizard rather than hiding it, and `requireUser()` redirects too, so "the wizard went
+away" is not "the save worked". **Edit mode never reads, writes or clears the stored draft.** An
+edit save redirects to `/admin/preview/` exactly as a create save does, so drop the mode check in
+that wrapper and saving an edit wipes the half-written new recipe waiting in storage. Start over
+leaves photos to the sweep; never delete a draft's paths, a saved recipe may share them. See
+[docs/plans/wizard-draft-autosave/](docs/plans/wizard-draft-autosave/plan.md).
 
 ## Caching & rendering
 
@@ -202,8 +244,9 @@ and uploaded the moment the crop is confirmed. Two things are load-bearing here 
   decoration.
 - **So does `crypto.randomUUID()`, and it isn't request data.** Next patches the non-deterministic
   platform APIs — `randomUUID`, `getRandomValues`, `Math.random`, `Date.now` — and aborts a prerender
-  that reaches one without a `Suspense` frame above it. `recipe-wizard/draft.ts` calls it, which is
-  the second reason the `/admin/create` boundary must wrap the whole wizard.
+  that reaches one without a `Suspense` frame above it. `recipe-wizard/draft.ts` calls it; the
+  wizard's client gate now keeps it (and `useActionState`) out of prerender, but the
+  `/admin/create` boundary still wraps the whole wizard as a backstop — don't narrow it.
 - **There is no route-level escape hatch.** `export const dynamic = "force-dynamic"` is rejected
   under `cacheComponents`. When a build fails this way, `next build --debug-prerender` names the
   component; the default trace usually doesn't.

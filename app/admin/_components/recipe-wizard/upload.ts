@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/browser-client";
 import { buildImagePath, IMAGE_BUCKET } from "@/lib/supabase/storage";
 
 /**
- * The photo pipeline: decode → crop → compress → upload → remove.
+ * The photo pipeline: decode → crop → compress → upload.
  *
  * ```
  * File  →  createImageBitmap(file, { imageOrientation: "from-image" })
@@ -24,6 +24,14 @@ import { buildImagePath, IMAGE_BUCKET } from "@/lib/supabase/storage";
  * plain `createClient` holding its session in localStorage would upload as `anon` and fail with
  * an RLS error that reads exactly like a broken policy.) It also sidesteps Vercel's 4.5MB cap on
  * a server action's request body, which a single phone photo clears.
+ *
+ * **Nothing here deletes a file, and nothing in the wizard may.** Only `deleteRecipe` and the
+ * orphan sweep (`lib/images/sweep.ts`) remove photos (decision 2 of docs/plans/recipe-edit/). On
+ * edit, the photo a field is showing is usually the one the *live* recipe shows too: removing it
+ * on ✕ or on replace, and then walking away without saving, leaves visitors a broken image. The
+ * sweep's anti-join can never take a file a saved recipe references, so it is the only safe judge
+ * of "unused" — a replaced or removed photo stays in the bucket until a save stops referencing it,
+ * and the sweep collects it a week later.
  */
 
 /** The crop window, in source-image pixels. `CropDialog` computes it; this file consumes it. */
@@ -53,18 +61,18 @@ export async function decodeImage(file: File) {
 /**
  * Crop, compress and upload. Returns the stored path.
  *
- * `previousPath` makes this the replace path too, and the order is the whole decision: upload the
- * new file **first**, then remove the old one best-effort, then hand back the new path. A failure
- * at the upload leaves the original photo and its path untouched; a failure at the remove costs
- * one orphaned file. The intuitive order — remove, then upload — loses the user's photo when the
- * re-upload fails, and leaves the draft holding a path to nothing. Every failure here falls
- * toward wasted bytes and never toward a broken reference. Decision 24.
+ * This is the replace path too, and a replace no longer touches the old file at all: the new one is
+ * uploaded under a fresh uuid and its path handed back, and the caller swaps the path in the draft
+ * only once it has one. A failed upload therefore leaves the original photo and its path exactly
+ * as they were. Decision 24 ordered upload-then-remove for this reason; with the remove gone
+ * (see the note at the top of this file) the outcome it protected is simply the only one left.
+ * Every failure still falls toward wasted bytes and never toward a broken reference.
  *
  * **Everything this function throws is already a user-facing message.** `Error.message` is the
  * field's `reason` verbatim — the caller renders it and must not run it through
  * `uploadErrorMessage` a second time. See the note on that function for what the second pass does.
  */
-export async function uploadCrop(bitmap: ImageBitmap, rect: CropRect, previousPath?: string) {
+export async function uploadCrop(bitmap: ImageBitmap, rect: CropRect) {
   const output = Math.min(MAX_OUTPUT, rect.size);
   const canvas = new OffscreenCanvas(output, output);
   const context = canvas.getContext("2d");
@@ -100,38 +108,14 @@ export async function uploadCrop(bitmap: ImageBitmap, rect: CropRect, previousPa
       cacheControl: "31536000",
     });
 
-    // Raw, so the one mapping happens in the catch. `removeImage` never throws, so nothing after
-    // this line can reach it.
+    // Raw, so the one mapping happens in the catch.
     if (error) throw error;
-
-    if (previousPath) await removeImage(previousPath);
 
     return path;
   } catch (error) {
     // The one mapping point. Covering the whole body rather than the upload alone means a
     // `convertToBlob` DOMException reaches the field as a sentence too, instead of raw.
     throw new Error(uploadErrorMessage(error));
-  }
-}
-
-/**
- * Delete one file. Never throws.
- *
- * Callers clear the draft field whether or not this succeeds: an orphaned file is cheap, while a
- * draft still holding a path the user just deleted saves a recipe with an image they removed.
- * Same rule as the replacement ordering above.
- *
- * A silent zero-row result is possible and is the fingerprint of a missing `select` policy on
- * `storage.objects` — `.remove()` reads the rows it deletes, so without that grant it removes
- * nothing and still answers `{ data: [], error: null }`. The migration grants it; the smoke test
- * in the plan's Verification section is what proves it. Decision 33.
- */
-export async function removeImage(path: string) {
-  try {
-    const supabase = createClient();
-    await supabase.storage.from(IMAGE_BUCKET).remove([path]);
-  } catch {
-    // Deliberately swallowed — see above.
   }
 }
 

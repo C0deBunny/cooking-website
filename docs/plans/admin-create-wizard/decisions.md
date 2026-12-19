@@ -189,6 +189,15 @@
 - **Also rejected:** freezing the slug after creation, which never breaks a link but leaves a
   typo in the URL permanently uncorrectable; and exposing the field on edit only, which is the
   only option where a wrong URL is fixable, but reintroduces the field this decision removes.
+- **Amended 2026-12-19: the warning became a redirect, and the deferred table was built.** When
+  edit shipped, the old address stopped 404ing. A `recipe_slug_history` table, filled by a trigger
+  on `recipes` so every write path records a rename, maps each slug a recipe gives up to the
+  recipe, and `/recipes/[slug]` redirects a miss to the current address — from `generateMetadata`
+  as well as the page body, so crawlers get a real 308. The rule itself stands: the slug is derived,
+  hidden, and follows the title on create and edit alike. What changed is that following it no
+  longer costs a broken link. The URL-line warning survives only as information — on a published
+  recipe whose slug would change, the line says the old address will redirect.
+  [recipe-edit decisions 4 and 13](../recipe-edit/decisions.md).
 
 ## 10. A title that produces no slug is explained on the URL line
 
@@ -257,6 +266,13 @@
   it replaces, and combined with decision 13 there is no save point at all until Review. One
   accidental refresh, one closed tab, or one click on a sidebar link empties everything.
   `localStorage` remains the cheap fix if it starts biting.
+- **Amended 2026-12-18: superseded by [wizard-draft-autosave](../wizard-draft-autosave/plan.md).**
+  The draft is mirrored to `localStorage` as it is typed and restored automatically when the
+  wizard next opens — no "restore draft?" prompt — and expires six days after it was started.
+  `beforeunload` is armed only while a photo uploads. The sidebar-click half of the trade-off had
+  already stopped being true: under Next 16's `cacheComponents`, a page you leave is hidden by
+  React's `<Activity>` rather than unmounted, so in-app navigation keeps the draft. Decision 13
+  stands. [wizard-draft-autosave decisions 1–12](../wizard-draft-autosave/decisions.md).
 
 ## 15. The preview is the real article, and disappears below 1024px
 

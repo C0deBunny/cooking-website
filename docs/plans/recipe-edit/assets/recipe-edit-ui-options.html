@@ -1,0 +1,1895 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recipe edit — UI options</title>
+    <style>
+      :root {
+        color-scheme: light;
+        /* The app's own light tokens from app/globals.css :root, so the mock reads like the real admin. */
+        --bg: oklch(0.98 0.016 73.684);
+        --fg: oklch(0.147 0.004 49.25);
+        --card: oklch(1 0 0);
+        --pop: oklch(1 0 0);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-fg: oklch(0.9851 0 0);
+        --secondary: oklch(0.897 0.196 126.665);
+        --secondary-fg: oklch(0.2046 0 0);
+        --muted: oklch(0.9702 0 0);
+        --muted-fg: oklch(0.5555 0 0);
+        --dim-fg: oklch(0.65 0 0);
+        --border: oklch(0.9219 0 0);
+        --destructive: oklch(0.637 0.237 25.331);
+        --sidebar: oklch(0.965 0.014 73.684);
+        --sidebar-accent: oklch(0.945 0.012 73.684);
+        --easy: oklch(0.45 0.13 150);
+        --easy-bg: oklch(0.93 0.06 150);
+        --med: oklch(0.52 0.14 55);
+        --med-bg: oklch(0.94 0.06 65);
+        --hard: oklch(0.51 0.19 25);
+        --hard-bg: oklch(0.94 0.05 25);
+        --info: oklch(0.45 0.12 245);
+        --info-bg: oklch(0.94 0.035 245);
+        /* Outside the mock */
+        --page: oklch(0.94 0.008 75);
+        --panel: oklch(0.99 0.004 75);
+        --chrome: oklch(0.93 0 0);
+        --chrome-field: oklch(1 0 0);
+        --chrome-dot: oklch(0.78 0 0);
+        --native: oklch(1 0 0);
+        --native-btn: oklch(0.5 0.17 255);
+        --overlay: oklch(0 0 0 / 0.35);
+        --shadow: oklch(0.3 0.02 75 / 0.18);
+        --cover-a: oklch(0.78 0.13 65);
+        --cover-b: oklch(0.55 0.13 35);
+        font-family: "Alan Sans", ui-sans-serif, system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--fg);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      a {
+        color: inherit;
+      }
+      .top {
+        padding: 22px 28px 6px;
+        max-width: 1560px;
+        margin: 0 auto;
+      }
+      .top h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+      }
+      .top p {
+        margin: 0;
+        color: var(--muted-fg);
+        max-width: 1080px;
+      }
+      .facts {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .chip {
+        font-size: 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px 10px;
+        color: var(--muted-fg);
+        background: var(--panel);
+      }
+      .chip b {
+        color: var(--fg);
+        font-weight: 600;
+      }
+      .chip.done {
+        border-color: color-mix(in oklch, var(--easy) 35%, transparent);
+      }
+      .chip.done b {
+        color: var(--easy);
+      }
+
+      .wrap {
+        display: grid;
+        grid-template-columns: 420px minmax(0, 1fr);
+        gap: 24px;
+        padding: 18px 28px 40px;
+        max-width: 1560px;
+        margin: 0 auto;
+        align-items: start;
+      }
+
+      /* ---------- controls ---------- */
+      .controls {
+        display: grid;
+        gap: 12px;
+        position: sticky;
+        top: 14px;
+        max-height: calc(100vh - 28px);
+        overflow: auto;
+        padding-right: 6px;
+      }
+      fieldset {
+        margin: 0;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--panel);
+        padding: 10px 12px 10px;
+      }
+      fieldset.active {
+        border-color: color-mix(in oklch, var(--primary) 50%, transparent);
+      }
+      legend {
+        padding: 0 6px;
+        font-weight: 700;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      legend .tag {
+        display: inline-grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        background: var(--primary);
+        color: var(--primary-fg);
+        font-size: 11px;
+      }
+      legend .show {
+        font-weight: 500;
+        font-size: 11px;
+        color: var(--muted-fg);
+        border: 1px solid var(--border);
+        background: transparent;
+        border-radius: 999px;
+        padding: 0 8px;
+        cursor: pointer;
+      }
+      legend .show:hover {
+        color: var(--fg);
+        border-color: var(--primary);
+      }
+      .why {
+        margin: 0 0 6px;
+        font-size: 12px;
+        color: var(--muted-fg);
+      }
+      .opt {
+        display: grid;
+        grid-template-columns: 18px 1fr;
+        gap: 2px 8px;
+        padding: 6px 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .opt:hover {
+        background: var(--muted);
+      }
+      .opt:has(input:checked) {
+        border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+        background: color-mix(in oklch, var(--primary) 10%, transparent);
+      }
+      .opt input {
+        margin: 3px 0 0;
+        accent-color: var(--primary);
+      }
+      .opt .name {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .opt .desc {
+        grid-column: 2;
+        font-size: 12px;
+        color: var(--muted-fg);
+      }
+      .rec {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--easy);
+        background: var(--easy-bg);
+        border-radius: 4px;
+        padding: 1px 5px;
+        margin-left: 4px;
+        vertical-align: 1px;
+      }
+      .note {
+        width: 100%;
+        margin-top: 6px;
+        min-height: 30px;
+        resize: vertical;
+        background: var(--chrome-field);
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+      .note:focus {
+        outline: none;
+        border-color: var(--primary);
+        border-style: solid;
+      }
+      .picks {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 11.5px;
+        background: var(--chrome-field);
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        white-space: pre-wrap;
+        max-height: 240px;
+        overflow: auto;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .small-btn {
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .small-btn:hover {
+        border-color: var(--primary);
+      }
+      .muted {
+        color: var(--muted-fg);
+        font-size: 12px;
+      }
+
+      /* ---------- scenario tabs ---------- */
+      .scen {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .scen button {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        border-radius: 999px;
+        padding: 6px 14px;
+        cursor: pointer;
+        font-size: 13px;
+        color: var(--muted-fg);
+      }
+      .scen button:hover {
+        color: var(--fg);
+      }
+      .scen button.on {
+        background: var(--primary);
+        color: var(--primary-fg);
+        border-color: var(--primary);
+        font-weight: 600;
+      }
+
+      /* ---------- mock browser ---------- */
+      .browser {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--bg);
+        position: relative;
+        box-shadow: 0 24px 70px var(--shadow);
+      }
+      .urlbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        background: var(--chrome);
+        font-size: 12.5px;
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+      }
+      .dots i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--chrome-dot);
+        display: block;
+      }
+      .url {
+        flex: 1;
+        background: var(--chrome-field);
+        border-radius: 999px;
+        padding: 4px 12px;
+        color: var(--muted-fg);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .url b {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 11px 18px;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--muted-fg);
+      }
+      .nav .logo {
+        font-weight: 700;
+        color: var(--fg);
+        margin-right: 8px;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 176px minmax(0, 1fr);
+        min-height: 660px;
+        position: relative;
+      }
+      .side {
+        background: var(--sidebar);
+        border-right: 1px solid var(--border);
+        padding: 0 0 14px;
+        font-size: 13px;
+      }
+      .side .hd {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+        color: var(--fg);
+      }
+      .side .grp {
+        padding: 12px 14px 4px;
+        font-size: 11px;
+        color: var(--dim-fg);
+      }
+      .side .it {
+        padding: 8px 14px;
+        color: var(--muted-fg);
+      }
+      .side .it.on {
+        color: var(--fg);
+        font-weight: 600;
+        background: var(--sidebar-accent);
+        box-shadow: inset 3px 0 var(--primary);
+      }
+      main.mock {
+        padding: 22px 24px 28px;
+        position: relative;
+        min-width: 0;
+      }
+
+      svg.i {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      svg.i.s {
+        width: 13px;
+        height: 13px;
+      }
+
+      .head {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .head h2 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: -0.01em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .head .sub {
+        margin: 3px 0 0;
+        font-size: 13px;
+        color: var(--muted-fg);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .head .sub a {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .head .right {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .crumb {
+        font-size: 12px;
+        color: var(--muted-fg);
+        margin-bottom: 4px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .crumb a {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .badge {
+        font-size: 11.5px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 2px 9px;
+        border: 1px solid var(--border);
+      }
+      .badge.pub {
+        background: var(--secondary);
+        color: var(--secondary-fg);
+        border-color: transparent;
+      }
+      .badge.draft {
+        color: var(--muted-fg);
+      }
+      .dirty {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--med);
+      }
+      .dirty::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--primary);
+      }
+
+      .btn {
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 8px;
+        padding: 6px 11px;
+        font-size: 13px;
+        cursor: pointer;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .btn:hover {
+        background: var(--muted);
+      }
+      .btn.ghost {
+        border-color: transparent;
+        background: transparent;
+        color: var(--muted-fg);
+      }
+      .btn.ghost:hover {
+        color: var(--fg);
+        background: var(--muted);
+      }
+      .btn.primary {
+        background: var(--primary);
+        color: var(--primary-fg);
+        border-color: var(--primary);
+        font-weight: 600;
+      }
+      .btn.danger-text {
+        color: var(--destructive);
+      }
+      .btn.sm {
+        padding: 4px 9px;
+        font-size: 12px;
+      }
+      .btn[disabled] {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .btn.ring {
+        box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 55%, transparent);
+      }
+
+      .banner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 12px;
+        padding: 9px 14px;
+        font-size: 13px;
+        margin-bottom: 14px;
+        border: 1px solid;
+      }
+      .banner .grow {
+        flex: 1;
+      }
+      .banner.easy {
+        color: var(--easy);
+        background: var(--easy-bg);
+        border-color: color-mix(in oklch, var(--easy) 30%, transparent);
+      }
+      .banner.med {
+        color: var(--med);
+        background: var(--med-bg);
+        border-color: color-mix(in oklch, var(--med) 30%, transparent);
+      }
+      .banner.info {
+        color: var(--info);
+        background: var(--info-bg);
+        border-color: color-mix(in oklch, var(--info) 30%, transparent);
+      }
+      .banner .btn {
+        color: var(--fg);
+      }
+      .ctxbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--pop);
+        border: 1px solid color-mix(in oklch, var(--primary) 45%, transparent);
+        border-radius: 12px;
+        padding: 9px 14px;
+        margin-bottom: 14px;
+        font-size: 13px;
+      }
+      .ctxbar .grow {
+        flex: 1;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+      }
+      .stepper {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 14px 18px;
+        margin-bottom: 14px;
+      }
+      .st {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        position: relative;
+      }
+      .st .ico {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--muted);
+        color: var(--muted-fg);
+        border: 1px solid transparent;
+        position: relative;
+      }
+      .st.done .ico {
+        background: var(--easy-bg);
+        color: var(--easy);
+        border-color: color-mix(in oklch, var(--easy) 35%, transparent);
+      }
+      .st.cur .ico {
+        background: var(--primary);
+        color: var(--primary-fg);
+      }
+      .st .ico .chg {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--primary);
+        border: 2px solid var(--card);
+      }
+      .st.cur .ico .chg {
+        background: var(--fg);
+      }
+      .st .t {
+        font-weight: 700;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .st .s {
+        font-size: 11.5px;
+        color: var(--muted-fg);
+      }
+      .st.done .s {
+        color: var(--easy);
+      }
+      .st .s.chg {
+        color: var(--primary);
+      }
+
+      .grid2 {
+        display: grid;
+        grid-template-columns: minmax(0, 1.85fr) minmax(220px, 0.95fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .panel {
+        padding: 18px 20px;
+      }
+      .panel h3 {
+        margin: 0;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .panel .pd {
+        margin: 2px 0 14px;
+        font-size: 12.5px;
+        color: var(--muted-fg);
+      }
+      .lbl {
+        font-size: 12.5px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .lbl .req {
+        color: var(--destructive);
+      }
+      .inp {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 10px;
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .inp.changed {
+        border-color: color-mix(in oklch, var(--primary) 60%, transparent);
+      }
+      .inp .cnt {
+        color: var(--dim-fg);
+        font-size: 11.5px;
+      }
+      .addr {
+        margin-top: 8px;
+        border-radius: 8px;
+        padding: 7px 10px;
+        font-size: 12px;
+        color: var(--muted-fg);
+        background: color-mix(in oklch, var(--fg) 5%, transparent);
+        display: grid;
+        gap: 4px;
+      }
+      .addr .l {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .addr code {
+        font-family: ui-monospace, Consolas, monospace;
+        color: var(--fg);
+      }
+      .addr.warn {
+        background: var(--med-bg);
+        color: var(--med);
+      }
+      .addr.warn code {
+        color: var(--med);
+      }
+      .addr .redir {
+        color: var(--info);
+      }
+      .addr .redir code {
+        color: var(--info);
+      }
+      .addr s {
+        opacity: 0.7;
+      }
+      .dgrid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 210px;
+        gap: 16px;
+      }
+      .cover {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px;
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 10px;
+        align-items: center;
+      }
+      .thumb {
+        width: 56px;
+        height: 56px;
+        border-radius: 8px;
+        background: radial-gradient(circle at 35% 35%, var(--cover-a), var(--cover-b));
+      }
+      .cover .nm {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .cover .ac {
+        display: flex;
+        gap: 4px;
+        margin-top: 4px;
+      }
+      .tiny {
+        font-size: 11px;
+        color: var(--dim-fg);
+        margin-top: 6px;
+      }
+      .row3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .pnav {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 18px;
+      }
+
+      .rail {
+        padding: 14px;
+      }
+      .rail .k {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--dim-fg);
+        margin-bottom: 8px;
+      }
+      .rail .img {
+        aspect-ratio: 1;
+        border-radius: 10px;
+        background: radial-gradient(circle at 35% 35%, var(--cover-a), var(--cover-b));
+        margin-bottom: 10px;
+      }
+      .rail h4 {
+        margin: 0 0 4px;
+        font-size: 15px;
+      }
+      .rail p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted-fg);
+      }
+
+      .sect {
+        padding: 14px 18px;
+        margin-bottom: 12px;
+      }
+      .sect h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .sect ul,
+      .sect ol {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+        color: var(--muted-fg);
+      }
+
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 14px;
+        flex-wrap: wrap;
+      }
+      .bar .sep {
+        width: 1px;
+        height: 30px;
+        background: var(--border);
+      }
+      .bar .to {
+        flex: 1;
+        min-width: 160px;
+      }
+      .bar .to .k {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted-fg);
+      }
+      .bar .to .v {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--muted);
+        border-radius: 8px;
+        padding: 2px;
+      }
+      .seg span {
+        padding: 4px 11px;
+        font-size: 13px;
+        color: var(--muted-fg);
+        border-radius: 6px;
+        cursor: default;
+      }
+      .seg span.on {
+        background: var(--card);
+        color: var(--fg);
+        box-shadow: 0 1px 3px var(--shadow);
+      }
+      .barnote {
+        border-top: 1px solid var(--border);
+        padding: 7px 14px;
+        font-size: 12px;
+        color: var(--muted-fg);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .barnote.warn {
+        color: var(--med);
+        background: var(--med-bg);
+      }
+      .barnote.info {
+        color: var(--info);
+        background: var(--info-bg);
+      }
+      .pill {
+        font-size: 11.5px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 2px 9px;
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+      }
+      .pill.warn {
+        color: var(--med);
+        background: var(--med-bg);
+      }
+      .pill.info {
+        color: var(--info);
+        background: var(--info-bg);
+      }
+
+      .article {
+        margin-top: 16px;
+      }
+      .article .band {
+        padding: 22px 24px;
+        border-radius: 14px 14px 0 0;
+        background: color-mix(in oklch, var(--primary) 10%, var(--card));
+      }
+      .article .band h3 {
+        margin: 0 0 6px;
+        font-size: 22px;
+      }
+      .article .band p {
+        margin: 0;
+        color: var(--muted-fg);
+      }
+      .article .body {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 18px;
+        padding: 18px 24px;
+      }
+      .article .img {
+        aspect-ratio: 1;
+        border-radius: 12px;
+        background: radial-gradient(circle at 35% 35%, var(--cover-a), var(--cover-b));
+      }
+      .article h5 {
+        margin: 0 0 6px;
+        font-size: 13px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .article ol,
+      .article ul {
+        margin: 0 0 12px;
+        padding-left: 18px;
+        font-size: 13px;
+        color: var(--muted-fg);
+      }
+      .editlink {
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--primary);
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+        cursor: pointer;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th {
+        text-align: left;
+        font-size: 11.5px;
+        color: var(--muted-fg);
+        font-weight: 600;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      tr.hover td {
+        background: var(--muted);
+      }
+      tr.clicky {
+        cursor: pointer;
+      }
+      .acts {
+        display: flex;
+        gap: 2px;
+        justify-content: flex-end;
+      }
+      .ib {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        color: var(--muted-fg);
+        position: relative;
+      }
+      .ib.dis {
+        opacity: 0.4;
+      }
+      .ib.hl {
+        color: var(--fg);
+        background: var(--muted);
+        box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary) 60%, transparent);
+      }
+      .tip {
+        position: absolute;
+        bottom: 34px;
+        right: -6px;
+        background: var(--fg);
+        color: var(--bg);
+        font-size: 11.5px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      .rowhint {
+        position: absolute;
+        left: 50%;
+        transform: translate(-50%, -110%);
+        background: var(--fg);
+        color: var(--bg);
+        font-size: 11.5px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      .inset {
+        margin-top: 18px;
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+      .inset .k {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--dim-fg);
+        margin-bottom: 8px;
+      }
+      .pubhead {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        background: color-mix(in oklch, var(--primary) 10%, var(--card));
+      }
+      .pubhead h4 {
+        margin: 0;
+        font-size: 17px;
+        flex: 1;
+      }
+
+      .strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 1px solid var(--border);
+        background: color-mix(in oklch, var(--fg) 5%, transparent);
+        padding: 12px 24px;
+        margin: -22px -24px 18px;
+        font-size: 13px;
+        color: var(--muted-fg);
+      }
+      .strip .r {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+      }
+
+      .toast {
+        position: absolute;
+        right: 18px;
+        bottom: 18px;
+        background: var(--pop);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 13px;
+        box-shadow: 0 10px 30px var(--shadow);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        max-width: 380px;
+        z-index: 5;
+      }
+      .toast.ok svg {
+        color: var(--easy);
+      }
+      .toast .sub {
+        color: var(--muted-fg);
+        font-size: 12px;
+      }
+
+      .overlay {
+        position: absolute;
+        inset: 0;
+        background: var(--overlay);
+        display: grid;
+        place-items: center;
+        z-index: 6;
+      }
+      .dialog {
+        width: 420px;
+        background: var(--pop);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 20px 60px var(--shadow);
+      }
+      .dialog .media {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: var(--muted);
+        color: var(--destructive);
+        margin-bottom: 10px;
+      }
+      .dialog h4 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+      .dialog p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted-fg);
+      }
+      .dialog .ft {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .native {
+        position: absolute;
+        top: 46px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 400px;
+        background: var(--native);
+        border-radius: 10px;
+        padding: 16px 18px;
+        box-shadow: 0 14px 40px var(--shadow);
+        z-index: 7;
+        font-family: system-ui, sans-serif;
+      }
+      .native h4 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .native p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted-fg);
+      }
+      .native .ft {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .native .nb {
+        border-radius: 999px;
+        padding: 6px 16px;
+        font-size: 13px;
+        border: 1px solid var(--chrome-dot);
+        background: transparent;
+      }
+      .native .nb.p {
+        background: var(--native-btn);
+        color: var(--primary-fg);
+        border-color: var(--native-btn);
+      }
+      .subsw {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .subsw button {
+        font-size: 12px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        border-radius: 8px;
+        padding: 4px 10px;
+        cursor: pointer;
+        color: var(--muted-fg);
+      }
+      .subsw button.on {
+        color: var(--fg);
+        border-color: var(--primary);
+      }
+
+      .explain {
+        margin-top: 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--panel);
+        padding: 12px 16px;
+      }
+      .explain h3 {
+        margin: 0 0 6px;
+        font-size: 13px;
+      }
+      .explain ul {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted-fg);
+        font-size: 13px;
+        display: grid;
+        gap: 4px;
+      }
+      .explain b {
+        color: var(--fg);
+      }
+      .explain .warnli {
+        color: var(--med);
+      }
+      .explain .warnli b {
+        color: var(--med);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <h1>Recipe edit: UI options</h1>
+      <p>
+        Pick one option per question on the left. The mock on the right redraws for every pick, and each question's <b>show</b> button jumps to the screen where it matters. Type your own changes into
+        any note field. Everything at the bottom left is one block you can copy and paste back into the chat. Picks and notes are kept in this browser if you reload.
+      </p>
+      <div class="facts">
+        <span class="chip done"><b>Decided</b> · the wizard stops deleting photos; only a recipe delete and the sweep remove files</span>
+        <span class="chip done"><b>Decided</b> · no lock against two tabs</span>
+        <span class="chip"><b>Already built</b> · <code>save_recipe()</code> updates when the payload has an <code>id</code></span>
+        <span class="chip"><b>Already built</b> · the disabled ✎ on every manage row</span>
+        <span class="chip"><b>In progress elsewhere</b> · draft autosave for <i>create</i> (one storage key)</span>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <aside class="controls" id="controls"></aside>
+
+      <section>
+        <div class="scen" id="scen"></div>
+        <div class="browser">
+          <div class="urlbar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div class="url" id="url"></div>
+          </div>
+          <div class="nav"><span class="logo">Chique's Swiet Mofo</span><span>Recipes</span><span>About</span><span style="margin-left: auto">Admin</span></div>
+          <div class="app">
+            <nav class="side" id="side"></nav>
+            <main class="mock" id="mock"></main>
+          </div>
+          <div id="float"></div>
+        </div>
+        <div class="explain" id="explain"></div>
+      </section>
+    </div>
+
+    <script>
+      /* ---------------------------------------------------------------- data */
+
+      const OLD_TITLE = "Gestoofde bakbanaan";
+      const NEW_TITLE = "Gestoofde bakbanaan met pinda";
+      const OLD_SLUG = "gestoofde-bakbanaan";
+      const NEW_SLUG = "gestoofde-bakbanaan-met-pinda";
+
+      const SCENARIOS = [
+        { id: "manage", label: "1 · Manage list" },
+        { id: "details", label: "2 · Edit: Details" },
+        { id: "review", label: "3 · Edit: Review & save" },
+        { id: "leave", label: "4 · Leaving with changes" },
+        { id: "after", label: "5 · After saving" },
+      ];
+
+      const CHOICES = [
+        {
+          key: "entry",
+          title: "Where editing starts",
+          scen: "manage",
+          why: "How you get from 'I want to change this' to the editor.",
+          opts: [
+            {
+              id: "a",
+              rec: true,
+              name: "✎ on the manage row + Edit on the preview page",
+              desc: "The pencil is already there, disabled. A save lands on the preview page, so 'spot a typo → fix it' is one click. Admin-table guidance favours an explicit Edit action.",
+            },
+            { id: "b", name: "✎ on the manage row only", desc: "Smallest change. A typo you spot on the preview means going back to Manage first." },
+            {
+              id: "c",
+              name: "Also an Edit link on the public recipe page",
+              desc: "Handy while reading, but the public page would have to read the login cookie. That makes it request data: it loses its cached shell or needs its own Suspense island. A real cost for one person's shortcut.",
+            },
+            {
+              id: "d",
+              name: "Click the whole row to edit",
+              desc: "A row click already expands the details. One click with two meanings, and a clickable row beside inline buttons is a known conflict.",
+            },
+          ],
+        },
+        {
+          key: "shape",
+          title: "What the edit screen is",
+          scen: "details",
+          why: "The wizard was shaped for edit from the start: the draft a saved recipe loads into is the one create uses.",
+          opts: [
+            {
+              id: "a",
+              rec: true,
+              name: "The same wizard, every step open",
+              desc: "Everything is already complete, so all four steps are clickable and the stepper works like tabs. SAP Fiori: if an app has both create and edit, use the same means for both.",
+            },
+            {
+              id: "b",
+              name: "One long page, all sections open",
+              desc: "What design systems usually suggest for editing (an 'object page'). But it is a second screen to build and keep in step with the wizard's panels.",
+            },
+            {
+              id: "c",
+              name: "Open on an overview, jump into a section",
+              desc: "Shows the recipe as it is, with an Edit link per section (SAP's summary pattern). Great for 'what's on there?', one extra click for 'fix the title'.",
+            },
+          ],
+        },
+        {
+          key: "header",
+          title: "How the screen says 'you are editing'",
+          scen: "details",
+          why: "Create says 'Recipe Creator'. Edit needs to name which recipe, and whether it is live.",
+          opts: [
+            {
+              id: "a",
+              rec: true,
+              name: "“Editing ‘Title’” + status + view link",
+              desc: "Names what you are changing and whether it is live. That is what makes a save feel risky or not. The sidebar keeps Manage Recipes highlighted.",
+            },
+            { id: "b", name: "Generic “Edit recipe”", desc: "Cheapest. After a few edits in a row it's easy to lose track of which one is open." },
+            { id: "c", name: "Breadcrumb: Manage › Title › Edit", desc: "Adds a way back, which the sidebar already gives." },
+          ],
+        },
+        {
+          key: "changes",
+          title: "Showing what you changed",
+          scen: "details",
+          why: "On edit every ✓ is green from the first second, so the stepper stops telling you anything.",
+          opts: [
+            {
+              id: "a",
+              rec: true,
+              name: "A dot on each changed step + “Unsaved changes”",
+              desc: "Compares the draft to what was loaded. It is not a second meaning of 'complete': the ✓ is still each step's own safeParse, and the dot is a separate thing.",
+            },
+            { id: "b", name: "Nothing", desc: "Fine for one person, but an untouched recipe and an edited one look the same until you save." },
+            {
+              id: "c",
+              name: "A save bar that appears once something changes",
+              desc: "The Shopify/Mirakl pattern, and a strong signal. But it is a second place to save, which breaks the 'only Review has a form' rule the wizard relies on.",
+            },
+          ],
+        },
+        {
+          key: "address",
+          title: "Renaming a published recipe",
+          scen: "details",
+          why: "The address follows the title, always (decision 9). On edit, that changes a live URL.",
+          opts: [
+            {
+              id: "a",
+              rec: true,
+              name: "Address follows the title; the old one redirects",
+              desc: "Keeps decision 9 and removes its cost. Needs the slug-history table from the back-end research. The address line just says old links keep working.",
+            },
+            {
+              id: "b",
+              name: "Address follows the title; warn that old links break",
+              desc: "What decision 9 originally planned. Honest, but every rename of a shared recipe breaks a link someone already sent.",
+            },
+            { id: "c", name: "Freeze the address once published", desc: "WordPress and Ghost do this. Safest for links, but a title fix leaves an outdated URL forever, and it reverses decision 9." },
+          ],
+        },
+        {
+          key: "save",
+          title: "The save bar on Review",
+          scen: "review",
+          why: "Create says 'Draft | Publish now' + 'Save recipe'. On a recipe that is already live, those words stop being accurate.",
+          opts: [
+            {
+              id: "a",
+              rec: true,
+              name: "“Draft | Live” + “Save changes”",
+              desc: "Labels say what the recipe will be, not what to do. Picking Draft on a live recipe adds one line saying it comes off the site. 'Save changes' is Primer's label for a single save.",
+            },
+            { id: "b", name: "Same as create", desc: "No new copy. But 'Draft' on a live recipe quietly unpublishes it, and nothing says so." },
+            {
+              id: "c",
+              name: "Like the first, but Save is off until something changes",
+              desc: "Common, but Primer advises against it: a disabled button can't be focused or explain itself. Saving with no changes is harmless here.",
+            },
+          ],
+        },
+        {
+          key: "leave",
+          title: "Leaving with unsaved changes",
+          scen: "leave",
+          why: "Moving around /admin can't lose edits: Next hides the page instead of unmounting it. A reload or a closed tab can.",
+          opts: [
+            {
+              id: "a",
+              rec: true,
+              name: "“Discard changes” button + browser prompt on reload",
+              desc: "Edits are smaller than a whole new recipe, so the browser's own 'Leave site?' prompt is enough. In Discard's dialog the safe choice (Keep editing) is the prominent one.",
+            },
+            {
+              id: "b",
+              name: "Autosave edits per recipe, restore on return",
+              desc: "Reuses the autosave work. But a restored edit can be older than the database: publish from Manage, restore an old edit, save, and it is unpublished again.",
+            },
+            { id: "c", name: "Nothing", desc: "A reload throws the edits away without a word." },
+          ],
+        },
+        {
+          key: "after",
+          title: "Where a save takes you",
+          scen: "after",
+          why: "Create redirects to the preview page.",
+          opts: [
+            {
+              id: "a",
+              rec: true,
+              name: "The preview page, with “Changes saved” and an Edit button",
+              desc: "Same rule as create. You see the result the way a visitor will, and Edit is right there for the next fix.",
+            },
+            { id: "b", name: "Back to the Manage list", desc: "Good for fixing several recipes in a row, but you don't see what you changed." },
+            {
+              id: "c",
+              name: "Stay in the editor",
+              desc: "Safe on edit, because the id is known so a second save can't insert a duplicate. But you never see the rendered result, and the editor has to reset itself in place.",
+            },
+          ],
+        },
+      ];
+
+      /* --------------------------------------------------------------- state */
+
+      const STORE = "recipe-edit-ui-picks:v1";
+      const state = { scenario: "manage", sub: "discard", picks: {}, notes: {} };
+      CHOICES.forEach((c) => (state.picks[c.key] = c.opts.find((o) => o.rec).id));
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+        if (saved) {
+          Object.assign(state.picks, saved.picks || {});
+          Object.assign(state.notes, saved.notes || {});
+        }
+      } catch {}
+      function persist() {
+        try {
+          localStorage.setItem(STORE, JSON.stringify({ picks: state.picks, notes: state.notes }));
+        } catch {}
+      }
+      const P = (k) => state.picks[k];
+
+      /* --------------------------------------------------------------- icons */
+
+      const PATHS = {
+        pen: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z"/>',
+        eye: '<path d="M2 12.3a1 1 0 0 1 0-.7 10.8 10.8 0 0 1 20 0 1 1 0 0 1 0 .7 10.8 10.8 0 0 1-20 0"/><circle cx="12" cy="12" r="3"/>',
+        eyeoff:
+          '<path d="M10.7 5.1A10.7 10.7 0 0 1 22 11.6a1 1 0 0 1 0 .7 10.8 10.8 0 0 1-1.4 2.5"/><path d="M14.1 14.2a3 3 0 0 1-4.2-4.2"/><path d="M17.5 17.5A10.8 10.8 0 0 1 2 12.3a1 1 0 0 1 0-.7 10.8 10.8 0 0 1 4.4-5.1"/><path d="m2 2 20 20"/>',
+        ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+        trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>',
+        link: '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>',
+        alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+        redirect: '<polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/>',
+        lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
+        back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+        undo: '<path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/>',
+        chev: '<path d="m9 18 6-6-6-6"/>',
+        info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+        uten: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+        list: '<path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+        chef: '<path d="M17 21a1 1 0 0 0 1-1v-5.4c0-.5.3-.8.7-1a4 4 0 0 0-2.1-7.6 5 5 0 0 0-9.2 0 4 4 0 0 0-2.1 7.6c.4.2.7.5.7 1V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>',
+        reload: '<path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/>',
+      };
+      const ic = (n, s = "") => `<svg class="i ${s}" viewBox="0 0 24 24">${PATHS[n]}</svg>`;
+
+      /* ------------------------------------------------------------ controls */
+
+      function renderControls() {
+        const el = document.getElementById("controls");
+        el.innerHTML =
+          CHOICES.map((c, i) => {
+            const active = c.scen === state.scenario ? "active" : "";
+            return `<fieldset class="${active}">
+              <legend><span class="tag">${i + 1}</span>${c.title}<button class="show" data-show="${c.scen}">show</button></legend>
+              <p class="why">${c.why}</p>
+              ${c.opts
+                .map(
+                  (o) => `<label class="opt"><input type="radio" name="${c.key}" value="${o.id}" ${P(c.key) === o.id ? "checked" : ""}/>
+                  <span class="name">${o.name}${o.rec ? '<span class="rec">suggested</span>' : ""}</span><span class="desc">${o.desc}</span></label>`
+                )
+                .join("")}
+              <textarea class="note" data-note="${c.key}" placeholder="Your note: tweak the wording, change the behaviour…">${state.notes[c.key] || ""}</textarea>
+            </fieldset>`;
+          }).join("") +
+          `<fieldset><legend>Your picks: copy and paste these into the chat</legend>
+            <div class="picks" id="picks"></div>
+            <div class="row"><button class="small-btn" id="copy">Copy</button><button class="small-btn" id="reset">Back to suggestions</button><span class="muted" id="copied"></span></div>
+          </fieldset>`;
+
+        el.querySelectorAll("input[type=radio]").forEach((r) =>
+          r.addEventListener("change", () => {
+            state.picks[r.name] = r.value;
+            const c = CHOICES.find((x) => x.key === r.name);
+            state.scenario = c.scen;
+            persist();
+            renderAll();
+          })
+        );
+        el.querySelectorAll("textarea.note").forEach((t) =>
+          t.addEventListener("input", () => {
+            state.notes[t.dataset.note] = t.value;
+            persist();
+            renderPicks();
+          })
+        );
+        el.querySelectorAll("button.show").forEach((b) =>
+          b.addEventListener("click", (e) => {
+            e.preventDefault();
+            state.scenario = b.dataset.show;
+            renderAll();
+          })
+        );
+        document.getElementById("copy").addEventListener("click", async () => {
+          const text = picksText();
+          try {
+            await navigator.clipboard.writeText(text);
+            document.getElementById("copied").textContent = "Copied.";
+          } catch {
+            const r = document.createRange();
+            r.selectNodeContents(document.getElementById("picks"));
+            const s = getSelection();
+            s.removeAllRanges();
+            s.addRange(r);
+            document.getElementById("copied").textContent = "Selected. Press Ctrl+C.";
+          }
+        });
+        document.getElementById("reset").addEventListener("click", () => {
+          CHOICES.forEach((c) => (state.picks[c.key] = c.opts.find((o) => o.rec).id));
+          persist();
+          renderAll();
+        });
+        renderPicks();
+      }
+
+      function picksText() {
+        return (
+          "Recipe edit: UI picks\n" +
+          CHOICES.map((c, i) => {
+            const o = c.opts.find((x) => x.id === P(c.key));
+            const note = (state.notes[c.key] || "").trim();
+            return `${i + 1}. ${c.title}: ${o.name}${o.rec ? " (suggested)" : ""}${note ? `\n   note: ${note.replace(/\n/g, "\n   ")}` : ""}`;
+          }).join("\n")
+        );
+      }
+      function renderPicks() {
+        document.getElementById("picks").textContent = picksText();
+      }
+
+      function renderScen() {
+        document.getElementById("scen").innerHTML = SCENARIOS.map((s) => `<button data-s="${s.id}" class="${s.id === state.scenario ? "on" : ""}">${s.label}</button>`).join("");
+        document.querySelectorAll("#scen button").forEach((b) =>
+          b.addEventListener("click", () => {
+            state.scenario = b.dataset.s;
+            renderAll();
+          })
+        );
+      }
+
+      /* ------------------------------------------------------------ pieces */
+
+      function sidebar(active) {
+        const it = (label, on) => `<div class="it ${on ? "on" : ""}">${label}</div>`;
+        return `<div class="hd">Admin</div><div class="grp">Recipes</div>${it("Manage Recipes", active === "manage")}${it("Create Recipes", active === "create")}<div class="grp">Tags</div>${it("Manage Tags", false)}`;
+      }
+
+      function editHeader({ dirty = true, savedNow = false } = {}) {
+        const h = P("header");
+        const discard = P("leave") === "a" ? `<button class="btn ghost" id="discardBtn">${ic("undo")}Discard changes</button>` : "";
+        const dirtyMark = P("changes") === "a" && dirty ? `<span class="dirty">Unsaved changes</span>` : "";
+        const right = `<div class="right">${dirtyMark}${dirty ? discard : ""}</div>`;
+        const savedLine = savedNow ? "Saved just now" : "Last saved 12 Dec";
+        if (h === "a") {
+          return `<div class="head"><div><h2>Editing “${OLD_TITLE}” <span class="badge pub">Published</span></h2>
+            <p class="sub"><span>${savedLine} · changes go live when you save</span><a>${ic("ext", "s")}View on site</a></p></div>${right}</div>`;
+        }
+        if (h === "b") {
+          return `<div class="head"><div><h2>Edit recipe</h2><p class="sub">Change a recipe on the site.</p></div>${right}</div>`;
+        }
+        return `<div class="head"><div><div class="crumb"><a>Manage Recipes</a>${ic("chev", "s")}<a>${OLD_TITLE}</a>${ic("chev", "s")}<span>Edit</span></div><h2>Edit recipe</h2></div>${right}</div>`;
+      }
+
+      function stepper(current, changed) {
+        const steps = [
+          ["Details", "info"],
+          ["Ingredients", "uten"],
+          ["Steps", "list"],
+          ["Review & Save", "chef"],
+        ];
+        return `<div class="card stepper">${steps
+          .map(([t, icon], i) => {
+            const isReview = i === 3;
+            const isCur = i === current;
+            const done = !isReview;
+            const chg = P("changes") === "a" && changed.includes(i);
+            const status = chg ? `<span class="s chg">Changed</span>` : `<span class="s">${isReview ? "Ready" : "Complete"}</span>`;
+            return `<div class="st ${done ? "done" : ""} ${isCur ? "cur" : ""}"><span class="ico">${ic(icon)}${chg ? '<i class="chg"></i>' : ""}</span>
+              <span><span class="t">${t}${done ? ic("check", "s") : ""}</span>${status}</span></div>`;
+          })
+          .join("")}</div>`;
+      }
+
+      function ctxBar() {
+        if (P("changes") !== "c") return "";
+        return `<div class="ctxbar"><span class="dirty">Unsaved changes</span><span class="grow"></span><button class="btn ghost sm">Discard</button><button class="btn primary sm">${ic("save", "s")}Save changes</button></div>`;
+      }
+
+      function addressLine(renamed = true) {
+        const a = P("address");
+        if (!renamed) return `<div class="addr"><div class="l">${ic("link", "s")}<code>/recipes/${OLD_SLUG}</code><span>· the address, taken from the title</span></div></div>`;
+        if (a === "a")
+          return `<div class="addr"><div class="l">${ic("link", "s")}<code>/recipes/${NEW_SLUG}</code><span>· the address, taken from the title</span></div>
+            <div class="l redir">${ic("redirect", "s")}<span>The old address <code>/recipes/${OLD_SLUG}</code> will redirect here</span></div></div>`;
+        if (a === "b")
+          return `<div class="addr warn"><div class="l">${ic("alert", "s")}<code>/recipes/${NEW_SLUG}</code></div>
+            <div class="l"><span>This recipe is live. Saving moves it, and <code><s>/recipes/${OLD_SLUG}</s></code> stops working for anyone who has the old link.</span></div></div>`;
+        return `<div class="addr"><div class="l">${ic("lock", "s")}<code>/recipes/${OLD_SLUG}</code><span>· fixed since it was published. The title can change freely.</span></div></div>`;
+      }
+
+      function detailsPanel(renamed = true) {
+        const title = renamed ? NEW_TITLE : OLD_TITLE;
+        return `<div class="card panel"><h3>Details</h3><p class="pd">The basics of your recipe.</p>
+          <div class="dgrid">
+            <div><div class="lbl">Title <span class="req">*</span></div>
+              <div class="inp ${renamed && P("changes") !== "b" ? "changed" : ""}"><span>${title}</span><span class="cnt">${title.length}/100</span></div>
+              ${addressLine(renamed)}</div>
+            <div><div class="lbl">Cover photo</div>
+              <div class="cover"><div class="thumb"></div><div><div class="nm">Cover photo · saved</div>
+                <div class="ac"><button class="btn sm">Replace</button><button class="btn sm ghost">Remove</button></div></div></div>
+              <div class="tiny">Remove only clears it here. The file is cleaned up later, after you save.</div></div>
+          </div>
+          <div style="margin-top:14px"><div class="lbl">Short description</div><div class="inp"><span>Zoete bakbanaan, langzaam gestoofd in kokos en piment.</span><span class="cnt">56/160</span></div></div>
+          <div class="row3">
+            <div><div class="lbl">Difficulty</div><div class="inp"><span>Medium</span></div></div>
+            <div><div class="lbl">Prep time</div><div class="inp"><span>15</span><span class="cnt">minutes</span></div></div>
+            <div><div class="lbl">Cook time</div><div class="inp"><span>45</span><span class="cnt">minutes</span></div></div>
+          </div>
+          <div class="pnav"><button class="btn primary">Next: Ingredients</button></div></div>`;
+      }
+
+      function rail(renamed = true) {
+        return `<div class="card rail"><div class="k">Live preview</div><div class="img"></div><h4>${renamed ? NEW_TITLE : OLD_TITLE}</h4><p>Medium · 15 + 45 min · serves 4</p></div>`;
+      }
+
+      function article({ editLinks = false, renamed = true } = {}) {
+        const el = (label) => (editLinks ? `<span class="editlink">${ic("pen", "s")}Edit ${label}</span>` : "");
+        return `<div class="card article"><div class="band"><h3>${renamed ? NEW_TITLE : OLD_TITLE} ${el("details")}</h3><p>Zoete bakbanaan, langzaam gestoofd in kokos en piment.</p></div>
+          <div class="body"><div class="img"></div><div>
+            <h5>Ingredients · serves 4 ${el("ingredients")}</h5><ul><li>3 rijpe bakbananen</li><li>400 ml kokosmelk</li><li>1 madame jeanette</li><li>2 tl piment</li></ul>
+            <h5>Method ${el("steps")}</h5><ol><li>Schil de bananen en snijd ze schuin.</li><li>Bak ze goudbruin in een hete pan.</li><li>Stoof 30 minuten in de kokosmelk.</li></ol>
+          </div></div></div>`;
+      }
+
+      function saveBar() {
+        const s = P("save");
+        const a = P("address");
+        const slug = a === "c" ? OLD_SLUG : NEW_SLUG;
+        const seg = s === "b" ? `<span>Draft</span><span class="on">Publish now</span>` : `<span>Draft</span><span class="on">Live</span>`;
+        const label = s === "b" ? "Save recipe" : "Save changes";
+        const addrPill =
+          a === "a" ? `<span class="pill info">${ic("redirect", "s")}old address redirects</span>` : a === "b" ? `<span class="pill warn">${ic("alert", "s")}old address stops working</span>` : "";
+        let note = "";
+        if (s === "a" || s === "c") note = `<div class="barnote">${ic("info", "s")}Live now. Choosing <b>&nbsp;Draft&nbsp;</b> takes it off /recipes when you save.</div>`;
+        return `<div class="card"><div class="bar">
+            <button class="btn ghost">${ic("back")}Back</button><span class="sep"></span>
+            <div class="to"><div class="k">Saves to</div><div class="v">/recipes/${slug}</div></div>${addrPill}
+            <span class="seg">${seg}</span><button class="btn primary">${ic("save")}${label}</button></div>${note}</div>`;
+      }
+
+      /* ------------------------------------------------------------ screens */
+
+      function manageScreen() {
+        const e = P("entry");
+        const rows = [
+          [OLD_TITLE, true, "12 Dec"],
+          ["Roti kip", true, "9 Dec"],
+          ["Pom", false, "2 Dec"],
+          ["Moksi alesi", true, "28 Nov"],
+        ];
+        const body = rows
+          .map(([t, pub, d], i) => {
+            const first = i === 0;
+            const pen = e === "d" ? "" : `<span class="ib ${first ? "hl" : ""}">${ic("pen")}${first ? '<span class="tip">Edit</span>' : ""}</span>`;
+            const hint = e === "d" && first ? `<span class="rowhint">Click to edit · the ▸ still expands</span>` : "";
+            return `<tr class="${e === "d" ? "clicky" : ""} ${e === "d" && first ? "hover" : ""}"><td style="width:28px;color:var(--muted-fg)">${ic("chev", "s")}</td><td style="position:relative;font-weight:600">${hint}${t}</td>
+              <td><span class="badge ${pub ? "pub" : "draft"}">${pub ? "Published" : "Draft"}</span></td><td style="color:var(--muted-fg)">${d}</td>
+              <td><div class="acts">${pen}<span class="ib">${ic(pub ? "eyeoff" : "eye")}</span><span class="ib">${ic("ext")}</span><span class="ib">${ic("trash")}</span></div></td></tr>`;
+          })
+          .join("");
+        const publicInset =
+          e === "c"
+            ? `<div class="inset"><div class="k">And on the public page, while you are signed in</div>
+              <div class="pubhead"><h4>${OLD_TITLE}</h4><button class="btn sm">${ic("pen", "s")}Edit this recipe</button></div></div>`
+            : "";
+        const previewInset =
+          e === "a"
+            ? `<div class="inset"><div class="k">And on /admin/preview/…, where a save lands (see screen 5)</div>
+              <div class="pubhead" style="background:color-mix(in oklch, var(--fg) 5%, transparent)"><span class="badge pub">Published</span><h4 style="font-size:13px;font-weight:400;color:var(--muted-fg)">This is live on the site.</h4><button class="btn sm ring">${ic("pen", "s")}Edit</button><button class="btn sm">View public page</button></div></div>`
+            : "";
+        return `<div class="head"><div><h2>Manage Recipes</h2><p class="sub">Every recipe, drafts included.</p></div></div>
+          <div class="card"><table><thead><tr><th></th><th>Title</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>${body}</tbody></table></div>${previewInset}${publicInset}`;
+      }
+
+      function detailsScreen() {
+        const shape = P("shape");
+        if (shape === "b") {
+          return `${editHeader()}${ctxBar()}${detailsPanel()}
+            <div class="card sect"><h3>Ingredients <span class="muted">· serves 4</span></h3><ul><li>3 rijpe bakbananen</li><li>400 ml kokosmelk</li><li>1 madame jeanette</li><li>2 tl piment</li></ul></div>
+            <div class="card sect"><h3>Steps</h3><ol><li>Schil de bananen en snijd ze schuin.</li><li>Bak ze goudbruin in een hete pan.</li><li>Stoof 30 minuten in de kokosmelk.</li></ol></div>
+            ${saveBar()}`;
+        }
+        const banner =
+          P("changes") === "c" ? "" : `<div class="banner easy">${ic("check")}<span class="grow">All three sections are complete.</span><button class="btn sm">Review &amp; Save</button></div>`;
+        const arrived = shape === "c" ? `<div class="banner info">${ic("info")}<span class="grow">You got here by clicking <b>Edit details</b> on the overview (screen 3).</span></div>` : "";
+        return `${editHeader()}${stepper(0, [0])}${ctxBar()}${arrived}${banner}<div class="grid2">${detailsPanel()}${rail()}</div>`;
+      }
+
+      function reviewScreen() {
+        const shape = P("shape");
+        const before =
+          P("save") === "c"
+            ? `<div class="inset" style="margin-top:0;margin-bottom:12px"><div class="k">Before anything has changed</div><button class="btn primary" disabled>${ic("save")}Save changes</button> <span class="muted">· greyed out, no focus, no explanation</span></div>`
+            : "";
+        if (shape === "b") {
+          return `${editHeader()}<div class="banner info">${ic("info")}<span class="grow">The long page has no separate Review. Its save bar sits at the bottom of screen 2.</span></div>${before}${saveBar()}${article()}`;
+        }
+        const opens = shape === "c" ? `<div class="banner info">${ic("info")}<span class="grow">This overview is where edit opens. Each <b>Edit</b> link jumps to its step.</span></div>` : "";
+        return `${editHeader()}${stepper(3, [0])}${opens}${before}${saveBar()}${article({ editLinks: shape === "c" })}`;
+      }
+
+      function leaveScreen() {
+        const l = P("leave");
+        if (l === "a") {
+          const sw = `<div class="subsw"><button data-sub="discard" class="${state.sub === "discard" ? "on" : ""}">Click “Discard changes”</button><button data-sub="reload" class="${state.sub === "reload" ? "on" : ""}">Press reload</button></div>`;
+          return `${sw}${editHeader()}${stepper(0, [0])}<div class="grid2">${detailsPanel()}${rail()}</div>`;
+        }
+        if (l === "b") return `${editHeader()}${stepper(0, [0])}<div class="grid2">${detailsPanel()}${rail()}</div>`;
+        return `${editHeader({ dirty: false })}${stepper(0, [])}<div class="grid2">${detailsPanel(false)}${rail(false)}</div>`;
+      }
+
+      function afterScreen() {
+        const h = P("after");
+        const slug = P("address") === "c" ? OLD_SLUG : NEW_SLUG;
+        const title = NEW_TITLE;
+        if (h === "a") {
+          const edit = ["a", "c"].includes(P("entry")) ? `<button class="btn sm">${ic("pen", "s")}Edit</button>` : "";
+          return `<div class="strip"><span class="badge pub">Published</span><span>This is live on the site.</span><span class="r">${edit}<button class="btn sm">View public page</button></span></div>${article({ renamed: true })}`;
+        }
+        if (h === "b") {
+          const rows = [
+            [title, true, "just now"],
+            ["Roti kip", true, "9 Dec"],
+            ["Pom", false, "2 Dec"],
+          ];
+          return `<div class="head"><div><h2>Manage Recipes</h2><p class="sub">Every recipe, drafts included.</p></div></div><div class="card"><table><thead><tr><th></th><th>Title</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>${rows
+            .map(
+              ([t, p, d], i) =>
+                `<tr class="${i === 0 ? "hover" : ""}"><td style="width:28px;color:var(--muted-fg)">${ic("chev", "s")}</td><td style="font-weight:600">${t}</td><td><span class="badge ${p ? "pub" : "draft"}">${p ? "Published" : "Draft"}</span></td><td style="color:var(--muted-fg)">${d}</td><td><div class="acts"><span class="ib">${ic("pen")}</span><span class="ib">${ic("eyeoff")}</span><span class="ib">${ic("ext")}</span><span class="ib">${ic("trash")}</span></div></td></tr>`
+            )
+            .join("")}</tbody></table></div>`;
+        }
+        return `${editHeader({ dirty: false, savedNow: true }).replace(OLD_TITLE, NEW_TITLE)}${stepper(0, [])}<div class="grid2">${detailsPanel(true).replace(' changed"', '"')}${rail()}</div>`;
+      }
+
+      /* ------------------------------------------------------------ chrome */
+
+      function urlFor() {
+        const s = state.scenario;
+        const slug = P("address") === "c" ? OLD_SLUG : NEW_SLUG;
+        if (s === "manage") return "/admin/manage";
+        if (s === "after") return P("after") === "a" ? `/admin/preview/${slug}` : P("after") === "b" ? "/admin/manage" : "/admin/edit/12";
+        return "/admin/edit/12";
+      }
+
+      function floatLayer() {
+        const s = state.scenario;
+        if (s === "leave") {
+          const l = P("leave");
+          if (l === "a" && state.sub === "discard")
+            return `<div class="overlay"><div class="dialog"><div class="media">${ic("undo")}</div><h4>Discard your changes?</h4>
+              <p>Your edits to Details are thrown away. The saved recipe stays exactly as it is on the site.</p>
+              <div class="ft"><button class="btn danger-text">Discard changes</button><button class="btn primary">Keep editing</button></div></div></div>`;
+          if (l === "a" && state.sub === "reload")
+            return `<div class="native"><h4>Leave site?</h4><p>Changes that you made may not be saved.</p><div class="ft"><button class="nb p">Leave</button><button class="nb">Cancel</button></div></div>`;
+          if (l === "b")
+            return `<div class="toast">${ic("undo")}<div><div>Restored your unsaved edits to “${OLD_TITLE}”</div><div class="sub">From 14:32, before the reload.</div></div><button class="btn sm">Discard</button></div>`;
+          return `<div class="toast">${ic("reload")}<div><div>Page reloaded</div><div class="sub">The title is back to “${OLD_TITLE}”. Nothing said so.</div></div></div>`;
+        }
+        if (s === "after") {
+          const extra =
+            P("address") === "a" ? `<div class="sub">/recipes/${OLD_SLUG} now redirects here.</div>` : P("address") === "b" ? `<div class="sub">The old address no longer works.</div>` : "";
+          return `<div class="toast ok">${ic("check")}<div><div>Changes to “${NEW_TITLE}” saved.</div>${extra}</div></div>`;
+        }
+        return "";
+      }
+
+      /* ------------------------------------------------------------ explanation */
+
+      function explain() {
+        const s = state.scenario;
+        const li = [];
+        const warn = (t) => li.push(`<li class="warnli">${t}</li>`);
+        if (s === "manage") {
+          const e = P("entry");
+          li.push("The <b>✎</b> is the button that exists today, disabled with “The edit form isn't built yet”. Turning it on is a <code>&lt;Link&gt;</code> to <code>/admin/edit/[id]</code>.");
+          li.push(
+            "The route uses the <b>id, not the slug</b>: the slug can change during the edit itself, and an id-keyed URL never goes stale. It lives under <code>app/admin/</code>, so the existing AdminGate covers it."
+          );
+          if (e === "c")
+            warn(
+              "The public page is cached and cookie-free on purpose (<code>public-client.ts</code>). Showing an admin-only link there means reading the session, which is request data and needs its own Suspense island."
+            );
+          if (e === "d") warn("The row's click already toggles the detail panel. Making it navigate means moving that job somewhere else.");
+        }
+        if (s === "details") {
+          li.push(
+            "<b>The sidebar keeps “Manage Recipes” highlighted</b> on <code>/admin/edit/…</code>, because that's where you came from. Today it matches the exact path, so it would need a <code>startsWith</code>."
+          );
+          li.push("The ✓ marks are still each step's own <code>safeParse</code>. A saved recipe passes all three, so in edit mode the stepper is effectively tabs.");
+          li.push(
+            "The cover photo shows as a saved photo. <b>Replace</b> uploads the new one; neither Replace nor Remove deletes the old file any more (your call), so walking away can never break the live recipe."
+          );
+          if (P("changes") === "c")
+            warn("A second save bar means a second <code>&lt;form&gt;</code> or a button outside the Review form. That is exactly what the 'only Review has a form' rule prevents.");
+          if (P("address") === "a") li.push("The redirect needs the slug-history table and trigger from the back-end research. The address line then has nothing to warn about.");
+          if (P("address") === "c") warn("Freezing reverses decision 9 of the create-wizard plan. The draft would need to carry the saved slug instead of deriving it from the title.");
+          if (P("shape") === "b") warn("A long page means a third layout of the same three panels, beside the wizard and Review.");
+        }
+        if (s === "review") {
+          li.push("The publish toggle reads its starting value from the saved recipe, so a live recipe opens on <b>Live</b>.");
+          if (P("save") === "b") warn("“Draft” on a live recipe unpublishes it on save, with no line saying so.");
+          if (P("save") === "c") warn("A disabled Save can't take focus or show a tooltip. The ReviewPanel already needs a wrapper span for the tooltip on its disabled state.");
+          if (P("shape") === "c") li.push("Overview first: the article is the recipe exactly as saved, and each <b>Edit</b> link calls the same <code>go(step)</code> the stepper uses.");
+        }
+        if (s === "leave") {
+          li.push(
+            "Clicking another /admin link doesn't lose anything: Next 16 hides the page with React's <code>&lt;Activity&gt;</code> instead of unmounting it. Only a reload or a closed tab loses edits."
+          );
+          if (P("leave") === "a") li.push("The browser only shows its prompt when the edit has changes, and its wording can't be changed. In Discard's dialog, the prominent button is the safe one.");
+          if (P("leave") === "b")
+            warn("Create's autosave uses one storage key. Edit would need one key per recipe, and a restored edit can be older than the database (a publish toggled from Manage comes back reverted).");
+          if (P("leave") === "c") warn("Nothing warns. Half an hour of retyping a method is gone.");
+        }
+        if (s === "after") {
+          li.push('<code>saveRecipe</code> already calls <code>updateTag("recipes")</code> before redirecting, so the page you land on shows the fresh version.');
+          if (P("after") === "c") warn("Staying means resetting the 'loaded' baseline after a save, or the dot and the leave prompt keep warning about changes that are already saved.");
+          if (P("after") === "a" && !["a", "c"].includes(P("entry"))) li.push("With the ✎ only on the manage row, this page has no Edit button.");
+        }
+        document.getElementById("explain").innerHTML = `<h3>What this screen shows</h3><ul>${li.join("")}</ul>`;
+      }
+
+      /* ------------------------------------------------------------ render */
+
+      function renderMock() {
+        const s = state.scenario;
+        document.getElementById("url").innerHTML = `${ic("lock", "s")}<span>localhost:3000<b>${urlFor()}</b></span>`;
+        const sideActive = s === "manage" || (s === "after" && P("after") === "b") ? "manage" : s === "after" && P("after") === "a" ? "" : "manage";
+        document.getElementById("side").innerHTML = sidebar(sideActive);
+        const screens = { manage: manageScreen, details: detailsScreen, review: reviewScreen, leave: leaveScreen, after: afterScreen };
+        document.getElementById("mock").innerHTML = screens[s]();
+        document.getElementById("float").innerHTML = floatLayer();
+        document.querySelectorAll(".subsw button").forEach((b) =>
+          b.addEventListener("click", () => {
+            state.sub = b.dataset.sub;
+            renderMock();
+          })
+        );
+        const d = document.getElementById("discardBtn");
+        if (d)
+          d.addEventListener("click", () => {
+            state.scenario = "leave";
+            state.sub = "discard";
+            renderAll();
+          });
+        explain();
+      }
+
+      function renderAll() {
+        renderControls();
+        renderScen();
+        renderMock();
+      }
+
+      renderAll();
+    </script>
+  </body>
+</html>

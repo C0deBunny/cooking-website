@@ -90,8 +90,9 @@ Edit `seed-data.json`. Each recipe is the `save_recipe()` payload with two diffe
   `{ "url": …, "credit": … }`. The script downloads, converts and uploads it, then writes the
   resulting path. `credit` is never sent anywhere; it records the attribution the license asks for.
 
-`notes` is not read: it is always sent as `null`, as the wizard sends it, because editing the recipe
-in the wizard would erase it anyway.
+`notes` is not read: it is always sent as `null`, as the wizard sends it on create. The wizard has no
+notes field; on edit it passes the saved notes back untouched, so a seeded note would survive an edit
+— there is just nowhere in the UI to write one yet.
 
 ### What keeps it in step with the app — and what doesn't
 
@@ -201,8 +202,11 @@ npx supabase db query --remote --read-only "select recipe_id, sum(views) from pu
   a partial unique index limiting each recipe to one `is_primary` row.
 - None of those constraints is deferrable. Today that bites nothing: `save_recipe()` replaces all
   three child tables wholesale, so no update ever swaps two positions in place. It would bite an
-  editor that patches rows in place — see issue 1 in [known-issues.md](known-issues.md) for the
-  mechanism and the fix options.
+  editor that patches rows in place, because Postgres checks a non-deferrable unique constraint after
+  every row, so swapping positions 2 and 3 fails halfway even inside one statement. If that editor
+  is ever built, the cheapest fix is one migration making the constraints
+  `deferrable initially deferred` (checked at commit instead). The scalable one is gapped or
+  fractional positions, so an insert never touches its neighbours.
 - `difficulty` is a Postgres enum, which `db:types` emits as `"easy" | "medium" | "hard"`.
 - `updated_at` is maintained by a trigger, not by the app.
 

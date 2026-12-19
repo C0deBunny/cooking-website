@@ -27,8 +27,12 @@ import { detailsSchema, publishToggleSchema, recipeIdSchema, recipeSchema, slugT
  * that means "don't know", and "don't know" must never disable the Save button: it would lock the
  * user out of saving on a condition they can neither see nor clear. The unique index and the 23505
  * branch below are what actually enforce uniqueness. This only saves a wasted trip through Review.
+ *
+ * `exceptId` is the edit wizard's own recipe, so its current slug does not read as taken by itself.
+ * An `exceptId` that isn't a recipe id is one more failure, and answers `false` like the rest —
+ * never "check without the exception", which would flag every untouched title on edit.
  */
-export async function checkSlugTaken(slug: string): Promise<boolean> {
+export async function checkSlugTaken(slug: string, exceptId?: number): Promise<boolean> {
   // getCurrentUser, not requireUser: this runs on a keystroke, and requireUser redirects — an
   // expired session would throw the user out of a half-filled wizard from a background poll.
   // Answering "free" to a signed-out caller is also what keeps draft addresses unprobeable.
@@ -42,8 +46,12 @@ export async function checkSlugTaken(slug: string): Promise<boolean> {
 
   if (!parsed.success) return false;
 
+  const parsedId = recipeIdSchema.optional().safeParse(exceptId);
+
+  if (!parsedId.success) return false;
+
   try {
-    return await isSlugTaken(parsed.data);
+    return await isSlugTaken(parsed.data, parsedId.data);
   } catch {
     return false;
   }
@@ -120,14 +128,17 @@ export async function saveRecipe(_prevState: RecipeFormState, formData: FormData
   }
 
   // updateTag, not revalidateTag: this is a form submission, so the value has to be fresh on
-  // this same response for the preview below to show what was just written.
+  // this same response for the preview below to show what was just written. On an edit that renames
+  // the recipe it also does the redirect's job: the old slug's cached page dies, and so does
+  // getSlugRedirect's cached "no redirect" for it, so the old URL redirects from this save onwards.
   updateTag("recipes");
 
   // ⚠ Registered **before** the redirect, and that is not a style choice: redirect() throws, so a
   // line below it never runs and there is no error anywhere to say the sweep was never scheduled.
   //
   // A save is one of the two events that can have leaked a file — an abandoned wizard tab in
-  // another window, and later a replaced image — so it is the event that collects. after() runs
+  // another window, or a photo an edit replaced or removed, which the wizard deliberately leaves in
+  // the bucket until a save stops referencing it — so it is the event that collects. after() runs
   // this once the response is flushed, in this request's auth context, which is why no
   // service-role key is involved. It never throws and never blocks; see lib/images/sweep.ts.
   after(sweepOrphans);

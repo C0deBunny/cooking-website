@@ -1,5 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* Not unused, though nothing here names it: it defines the data-open:, data-closed:, data-active:,
+   data-horizontal: and data-vertical: variants every component in components/ui/ is written in.
+   Without it Tailwind reads data-horizontal: as a bare [data-horizontal] attribute that radix never
+   sets, so those classes silently match nothing — Separator drew 0px and dialogs lost their
+   animations from 2026-03-14, when this line was deleted as unused, until 2026-12-18. */
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 

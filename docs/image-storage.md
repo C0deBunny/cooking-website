@@ -31,7 +31,8 @@ shape can change without a data migration. Preserve it.
 
 - `lib/supabase/storage.ts` — the bucket name, the path builder, the validation pattern, and a pure
   `publicImageUrl(path)`.
-- `app/admin/_components/recipe-wizard/upload.ts` — decode, crop, compress, upload, remove.
+- `app/admin/_components/recipe-wizard/upload.ts` — decode, crop, compress, upload. It removed files
+  too until 2026-12-19; the wizard now deletes nothing (question 7).
 - `app/admin/_components/recipe-wizard/CropDialog.tsx` — the 1:1 crop picker.
 - `lib/recipes/actions.ts` — `deleteRecipe` removes a recipe's files; `saveRecipe` and
   `deleteRecipe` each schedule the orphan sweep in `after()`.
@@ -101,9 +102,18 @@ pipeline — and nothing else enforces that pipeline, which lives in one client-
 `[storage.image_transformation]` is Pro-plan only, so server-side resizing was never an option;
 `next/image` handles the rest at render time.
 
-**7. Orphan cleanup.** Built on 2026-08-09, in `lib/images/sweep.ts` — the ✕ control deletes its
-file immediately, which narrowed the leak to "closed the tab", and this collects what is left.
+**7. Orphan cleanup.** Built on 2026-08-09, in `lib/images/sweep.ts`.
 [Known issue 4](known-issues.md) is closed; the reasoning is `docs/plans/orphan-image-sweep/`.
+
+**Since 2026-12-19 the sweep and `deleteRecipe` are the only two things in the app that remove a
+file.** (`scripts/seed.mjs` also removes bucket objects — the old photos after its delete-all, and
+its own uploads when a run fails — but it is a test-data tool, not a path the site runs.) The
+wizard's ✕ used to delete its file immediately and replace removed the previous one, which narrowed
+the leak to "closed the tab". Both went when recipes became editable (recipe-edit decision 2): on
+edit, the path being dropped is one the live recipe still shows until the save, so an immediate
+delete followed by an abandoned edit leaves visitors a broken image. Start over had already stopped
+deleting, for the same reason. A replaced or removed photo now waits for the sweep — at least seven
+days — and the anti-join below is what guarantees it is never one a saved recipe still uses.
 
 `sweepOrphans()` is scheduled with `after()` at the end of `saveRecipe` and `deleteRecipe` — the two
 events that can have caused a leak. Running after the response is flushed means the owner waits for
@@ -113,7 +123,7 @@ stand between the bucket and a delete, and each fails toward keeping a file: ful
 `IMAGE_PATH_PATTERN` gate → a seven-day age floor → a `security invoker` anti-join in Postgres. What
 survives is capped at 25 per run, oldest first.
 
-Three things are load-bearing and easy to undo:
+Four things are load-bearing and easy to undo:
 
 - **It must never become a server action.** Every export from a `"use server"` file compiles to a
   public HTTP endpoint, and this one deletes files. That is why it sits in a plain module rather
@@ -124,6 +134,10 @@ Three things are load-bearing and easy to undo:
   `recipe_steps`. A row the caller cannot see is a reference the function does not find, and it
   answers "unreferenced" — so a narrowed SELECT policy turns the sweep on live photos. The warning
   is in the migration, where whoever narrows a policy will be.
+- **Stored wizard drafts depend on the age floor.** A draft autosaved to `localStorage` is not a
+  reference the sweep can see, so its photos are safe only while they are younger than the floor.
+  `DRAFT_MAX_AGE_MS` in `recipe-wizard/persist.ts` (six days, counted from when the draft was
+  started) sits below `MIN_AGE_MS` (seven) for exactly that reason. Lower one, lower the other.
 
 **The residual cost**, which is why `CLAUDE.md` no longer calls orphaned files an accepted permanent
 cost but does not call them solved either: an orphan lives at least seven days; nothing is collected
@@ -148,9 +162,10 @@ order is the whole design:
 Rows before files is the counterintuitive part. It fixes which way a half-failure falls: _files
 orphaned, rows gone_ is harmless and is what the sweep exists for, while _files gone, rows still
 referencing them_ is a live recipe rendering broken images at visitors. **Every failure falls toward
-wasted bytes, never toward a broken reference** — the same rule governs the wizard's ✕ (which clears
-the draft field even when the remove fails) and its replace control (which uploads the new file
-before removing the old).
+wasted bytes, never toward a broken reference** — and the same rule is why the wizard deletes no
+file at all: not on ✕, not on replace, not on Start over. A path in a draft can be one a saved
+recipe still references — on edit it nearly always is — and only the sweep's anti-join can tell the
+two apart.
 
 ## `select` on `storage.objects` is required, not defensive
 
@@ -164,7 +179,7 @@ The bucket being public serves object _bytes_ over `/object/public/…`. It gran
   it carries `returning`.
 
 Probed on a throwaway table: with a permissive delete policy and **no** select policy, the delete
-affects **zero rows**. So without the grant the ✕ removes neither the row nor the file, and
+affects **zero rows**. So without the grant a remove deletes neither the row nor the file, and
 `.remove()` still returns `{ data: [], error: null }` — and since a storage failure is deliberately
 silent, nothing would ever say so. The orphan sweep's `.list()` needs the same grant.
 
@@ -184,7 +199,11 @@ the file survives is this policy having regressed.
 **The sweep's probe, same shape and same failure mode.** It is the only evidence the sweep works at
 all, so run it before trusting a change to it — and re-run it whenever a regression is suspected:
 
-1. Upload a photo through the wizard and close the tab, leaving one file nothing references.
+1. Upload a photo through the wizard and close the tab, leaving one file nothing references. Then
+   delete the `recipe-wizard:draft` entry under DevTools → Application → Local Storage — the
+   wizard autosaves, so the next visit would restore that photo and step 3's save would reference
+   it. Start over in the wizard does the same job: it clears the stored draft and leaves the file
+   for the sweep. So does removing the photo with its ✕, which since 2026-12-19 leaves the file.
 2. Temporarily set `MIN_AGE_MS` to `0` in `lib/images/sweep.ts`. Without this there is nothing to
    see for a week, which is most of why the floor is a named constant.
 3. Save any recipe, and read the `[orphan-sweep]` line in the server log.
@@ -193,7 +212,7 @@ all, so run it before trusting a change to it — and re-run it whenever a regre
 5. Restore the constant.
 
 A line reading `removed 0/1` is the `select` policy on `storage.objects` having regressed: same
-cause as the ✕ control's probe above, which is why the sweep logs the returned count against the
+cause as the delete probe above, which is why the sweep logs the returned count against the
 requested one rather than just announcing what it asked for.
 
 > ⚠ **There is no local stack — `npm run dev` sweeps the production bucket.** True of all storage
@@ -222,5 +241,16 @@ scope — and the _policies_ are visible only under `npm run db:diff:storage`, w
 because the default pg-delta engine prints `No schema changes found` over storage drift it cannot
 see.
 
-Full detail and the by-hand bucket query: [known issue 5](known-issues.md). `CLAUDE.md`'s "never
-change structure in the dashboard" rule carries extra weight here for exactly that reason.
+Check the bucket by hand instead:
+
+```
+npx supabase db query --remote --read-only "select id, public, file_size_limit, allowed_mime_types from storage.buckets where id = 'recipe-images'"
+```
+
+Expected: `public = true`, `file_size_limit = 2097152`, `allowed_mime_types = {image/webp}`.
+
+Switching the whole project to migra (`[experimental.pgdelta] enabled = false`) would let one diff
+command cover both schemas, but it would downgrade every future diff to fix one schema's blind
+spot, and pg-delta is where the CLI is heading. If storage ever grows a second bucket, the thing to
+build is a `scripts/check-storage.mjs` that checks both layers. `CLAUDE.md`'s "never change
+structure in the dashboard" rule carries extra weight here for exactly that reason.

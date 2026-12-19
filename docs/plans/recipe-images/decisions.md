@@ -141,6 +141,10 @@
   a `.list()`; neither works on `delete`/`insert` policies alone. Without the `select` grant this
   decision's central claim — that the leak is only "closed the tab" — would have been false and nothing
   would have said so.
+- **Amended 2026-12-19: the ✕ no longer deletes.** The sweep shipped (orphan-image-sweep), and once
+  recipes became editable an immediate delete could remove a file the live recipe still shows. The ✕
+  now only clears the field and leaves the file to the sweep's seven-day floor.
+  [recipe-edit decision 2](../recipe-edit/decisions.md).
 
 ## 9. One `ImageField` component serving both placements
 
@@ -441,6 +445,11 @@ except where a supersession note says so.
   ruled lines filling the extra height, rather than by inventing an image. The 2026-08-08 amendment
   still holds in substance: without an edit path the pre-image recipes stay cover-less, which now
   means permanently text-only. [recipe-box-cards decision 15](../recipe-box-cards/decisions.md).
+- **Amended 2026-12-19: the edit path exists.** `/admin/edit/[id]` opens a saved recipe in the
+  wizard, so a pre-image recipe can be given a cover, and the state shrinks again — one edit at a
+  time. No live URL has to move to get there: an edit keeps the address unless the title changes,
+  and then the old one redirects.
+  [Known issue 7](../../known-issues.md) is closed; [recipe-edit](../recipe-edit/plan.md).
 
 ## 24. Replace uploads the new file before it removes the old one
 
@@ -458,6 +467,12 @@ except where a supersession note says so.
   first means the commonest correction has a window where the photo is gone for good.
 - **Why not remember the crop rectangle:** it is only meaningful for the same photo, and a different
   photo has different dimensions, so it needs clamping or it throws — for a saving of one drag.
+- **Amended 2026-12-19: replace no longer removes the old file.** It uploads the new one and swaps
+  the path; the old file is left to the sweep. On edit the old file is the one the live recipe shows
+  until the save, so removing it early would leave visitors a broken image if the edit were
+  abandoned. The ordering argument above still holds — upload first, so a failed upload keeps the
+  photo.
+  [recipe-edit decision 2](../recipe-edit/decisions.md).
 
 ## 25. Upload failures reuse the existing alert block
 

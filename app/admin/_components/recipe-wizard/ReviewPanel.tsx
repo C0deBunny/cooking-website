@@ -1,5 +1,5 @@
 // import lib
-import { ArrowLeft, CircleAlert, Save, TriangleAlert } from "lucide-react";
+import { ArrowLeft, CircleAlert, CornerDownRight, Info, Save, TriangleAlert } from "lucide-react";
 import { slugTakenMessage } from "@/lib/recipes/schema";
 import { slugify } from "@/lib/utils";
 
@@ -12,14 +12,17 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 // import types
 import type { Draft } from "./draft";
-import type { RecipeFormState, RecipeInput } from "@/lib/recipes/schema";
 import type { RecipeView } from "@/types/recipes";
 
 type Props = {
   draft: Draft;
-  payload: RecipeInput;
+
+  /** The payload, already serialised — submitted as-is, and what `saveError` was checked against. */
+  payloadJson: string;
   preview: RecipeView;
-  state: RecipeFormState;
+
+  /** The last save's error, only while the payload on screen is the one it refused. */
+  saveError: string | null;
   slugTaken: boolean;
 
   /** Any photo still uploading. Blocks the save, because the payload would omit it. */
@@ -30,6 +33,14 @@ type Props = {
 
   formAction: (formData: FormData) => void;
   isPending: boolean;
+
+  /**
+   * Set in edit mode only (docs/plans/recipe-edit/). `wasPublished` is the *loaded* recipe's
+   * status, not the toggle's; `redirectsFrom` is the published slug a rename is leaving, or null —
+   * `RecipeWizard` derives it once for this panel, Details and the save toast.
+   */
+  edit?: { wasPublished: boolean; redirectsFrom: string | null };
+
   onPatch: (patch: Partial<Draft>) => void;
   onBack: () => void;
   onBackToDetails: () => void;
@@ -57,6 +68,13 @@ type Props = {
  * "save this as a draft", and a save-and-stay would have to thread the returned id back into the
  * draft or the second click would insert a second recipe (decision 13).
  *
+ * **On edit the bar reads `Draft ▏Live` and `Save changes`** (decision 10 of
+ * docs/plans/recipe-edit/). The labels say what the recipe will *be*: "Publish now" on a recipe
+ * that is already live describes nothing, and "Draft" there silently unpublishes it — so a live
+ * recipe switched to Draft gets one line under the bar saying it comes off /recipes. Save stays
+ * enabled with nothing changed, on purpose: a disabled button cannot take focus or explain itself,
+ * and saving an unchanged recipe is harmless.
+ *
  * **There is no completeness checklist here, on purpose.** It used to restate the Stepper's three
  * ✓ marks a second time while the article below restated the content a third; `Stepper.tsx` has
  * always claimed to be "the only place completeness is shown" and deleting the list is what made
@@ -64,22 +82,29 @@ type Props = {
  * `stepsSchema` both carry `.min(1)` and Review is locked until all three parse, so the article
  * can never be empty here. The list is the count. Don't reintroduce it — see
  * `docs/plans/review-publish-revamp/decisions.md`, decisions 2 and 6.
+ *
+ * Edit mode is the one way round that lock: Review is never locked there (decision 7 of
+ * docs/plans/recipe-edit/), so a section emptied during an edit reaches this panel unparsed. The
+ * stepper still shows it without its ✓, and Save gets the schema's own message back from the
+ * server — the same words, from the same `recipeSchema`, that a ✓ would have been checking.
  */
-export default function ReviewPanel({ draft, payload, preview, state, slugTaken, uploading, failedPhotos, formAction, isPending, onPatch, onBack, onBackToDetails }: Props) {
+export default function ReviewPanel({ draft, payloadJson, preview, saveError, slugTaken, uploading, failedPhotos, formAction, isPending, edit, onPatch, onBack, onBackToDetails }: Props) {
   const slug = slugify(draft.title);
 
   // The bar's reason to exist. It absorbs the old publish switch's helper text and upgrades it:
   // the toggle's consequence becomes something you see rather than something a sentence describes.
   //
   // The label reads `Saves to`, never "permanent address" — the slug follows the title *forever,
-  // including on edit*, where a rename changes the live URL and `updateTag("recipes")` 404s the old
-  // one immediately. "Permanent" would assert the opposite of the one thing about slugs that
-  // actually bites (decision 3).
+  // including on edit*, where a rename changes the live URL. The old one no longer 404s — the
+  // slug-history table redirects it, which the pill beside this says (decision 4 of
+  // docs/plans/recipe-edit/) — but the address itself still moves, and "Permanent" would assert
+  // the opposite of the one thing about slugs that actually bites (decision 3).
   const destination = `${draft.published ? "/recipes" : "/admin/preview"}/${slug || "…"}`;
 
-  // A collision the live check caught has no `state.error` behind it — nothing has been submitted
-  // yet. Both paths report it through the same helper so the wording cannot drift.
-  const error = state.error ?? (slugTaken ? slugTakenMessage(slug) : null);
+  // A collision the live check caught has no `saveError` behind it — nothing has been submitted
+  // yet. Both paths report it through the same helper so the wording cannot drift. `saveError` can
+  // outrank the live check only because it is already null once the refused payload is edited.
+  const error = saveError ?? (slugTaken ? slugTakenMessage(slug) : null);
 
   // Where the failed-photo alert's button goes, read off the draft rather than off `failedPhotos`'
   // written labels — the cover field lives on Details and every step photo on Method, so one fixed
@@ -121,15 +146,24 @@ export default function ReviewPanel({ draft, payload, preview, state, slugTaken,
               Back
             </Button>
 
-            {/* `border-l` and an explicit height, copying the navbar's dividers — `Separator`'s own
-                `data-vertical:w-px` targets a `data-vertical` attribute that radix never sets, so a
-                vertical separator with no border renders 0px wide. */}
-            <Separator orientation="vertical" className="h-8 border-l border-border" />
+            <Separator orientation="vertical" className="h-8" />
 
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Saves to</p>
               <p className="truncate font-mono text-sm font-semibold">{destination}</p>
             </div>
+
+            {/* Edit only, and only while the rename will really leave a working redirect behind —
+                see `redirectsFrom`. A neutral pill, not amber: nothing here needs fixing. */}
+            {edit?.redirectsFrom ? (
+              <p
+                title={`/recipes/${edit.redirectsFrom} redirects to the new address`}
+                className="flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground"
+              >
+                <CornerDownRight className="size-3.5 shrink-0" />
+                Old address redirects
+              </p>
+            ) : null}
 
             {/* The count only, with no anchor to the detail below — deliberately inert. The obvious
                 improvement, scrolling to the alert, has to clear *two* stacked sticky elements (the
@@ -148,7 +182,7 @@ export default function ReviewPanel({ draft, payload, preview, state, slugTaken,
 
             {/* The form starts here and wraps nothing but the toggle, the payload and Save. */}
             <form action={formAction} className="flex items-center gap-3">
-              <input type="hidden" name="payload" value={JSON.stringify(payload)} />
+              <input type="hidden" name="payload" value={payloadJson} />
 
               {/* A segmented pair rather than a `Switch`: a lone switch's state is only readable if
                   you already know which way is "on", and this is the last screen before a live URL
@@ -175,7 +209,7 @@ export default function ReviewPanel({ draft, payload, preview, state, slugTaken,
                   Draft
                 </ToggleGroupItem>
                 <ToggleGroupItem value="publish" className="text-muted-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-sm">
-                  Publish now
+                  {edit ? "Live" : "Publish now"}
                 </ToggleGroupItem>
               </ToggleGroup>
 
@@ -191,7 +225,7 @@ export default function ReviewPanel({ draft, payload, preview, state, slugTaken,
                   (decision 10). */}
               <Button type="submit" disabled={isPending || slugTaken || uploading}>
                 {isPending || uploading ? <Spinner /> : <Save />}
-                {isPending ? "Saving…" : uploading ? "Waiting for a photo…" : "Save recipe"}
+                {isPending ? "Saving…" : uploading ? "Waiting for a photo…" : edit ? "Save changes" : "Save recipe"}
               </Button>
             </form>
           </div>
@@ -216,6 +250,19 @@ export default function ReviewPanel({ draft, payload, preview, state, slugTaken,
                 </Button>
               ) : null}
             </div>
+          ) : null}
+
+          {/* Edit only: the one consequence the toggle cannot show by itself. On create, Draft is
+              the safe default; on a live recipe it is an unpublish, and the `Saves to` line only
+              says so to someone who reads paths. One fixed-height line, so it rides in the sticky
+              block like the alert above. */}
+          {edit?.wasPublished && !draft.published ? (
+            <p role="status" className="flex items-center gap-2 border-t border-border bg-foreground/5 px-4 py-2 text-sm text-muted-foreground">
+              <Info className="size-4 shrink-0" />
+              <span>
+                Live now. Saving as <b className="text-foreground">Draft</b> takes it off /recipes.
+              </span>
+            </p>
           ) : null}
         </div>
       </div>

@@ -1,7 +1,7 @@
 # Rendering & caching
 
-Why this project is full of `Suspense` boundaries, and how cache invalidation works. Everything here
-follows from one line in `next.config.ts`:
+Why this project is full of `Suspense` boundaries, how cache invalidation works, and why a page you
+leave keeps its state. Everything here follows from one line in `next.config.ts`:
 
 ```ts
 cacheComponents: true;
@@ -50,13 +50,13 @@ Under `cacheComponents`, reading request data in something that would otherwise 
 recipe pages — the last one is not request data at all, but fails the same way and is fixed the same
 way:
 
-| What                                         | Where it bit                                                                                                     |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Cookie reads                                 | a bare `await requireUser()` at the top of `app/admin/layout.tsx`                                                |
-| `await params` in a page body                | `app/recipes/[slug]/page.tsx` — deliberately **not** `async`; it passes the promise to a Suspended child         |
-| A server action bound to `<form action={…}>` | `app/admin/create/page.tsx`                                                                                      |
-| `usePathname()` in a client component        | `AdminSidebar`                                                                                                   |
-| `crypto.randomUUID()` while rendering        | `recipe-wizard/draft.ts` — `newStep()`, reached from `RecipeWizard`'s `useState(() => emptyDraft())` initialiser |
+| What                                         | Where it bit                                                                                                                                        |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cookie reads                                 | a bare `await requireUser()` at the top of `app/admin/layout.tsx`                                                                                   |
+| `await params` in a page body                | `app/recipes/[slug]/page.tsx` — deliberately **not** `async`; it passes the promise to a Suspended child                                            |
+| A server action bound to `<form action={…}>` | `app/admin/create/page.tsx`                                                                                                                         |
+| `usePathname()` in a client component        | `AdminSidebar`                                                                                                                                      |
+| `crypto.randomUUID()` while rendering        | `recipe-wizard/draft.ts` — `newStep()`, reached from `RecipeWizard`'s `useState(() => emptyDraft())` initialiser (until the autosave's client gate) |
 
 Three of those are worth expanding, because the cause is not where the symptom is:
 
@@ -76,17 +76,60 @@ Three of those are worth expanding, because the cause is not where the symptom i
   it", and that sentence is the entire rule: **a `Suspense` frame above the caller is the only thing
   that forgives the call.** There is no way to opt an individual call out.
 
-  This is the create page's _second_ reason for its boundary, independent of the server action.
-  `emptyDraft()` mints an id for the first step, so the wizard's root calls `randomUUID()` the moment
-  it renders. Narrowing the boundary down to the Review panel that actually submits — which looks
-  like the tidier place for it — fails the build on this instead, pointing at `RecipeWizard`, a file
-  with no request data in it at all.
+  This was the create page's _second_ reason for its boundary, independent of the server action.
+  `emptyDraft()` mints an id for the first step, so the wizard's root called `randomUUID()` the
+  moment it rendered. Narrowing the boundary down to the Review panel that actually submits — which
+  looks like the tidier place for it — failed the build on this instead, pointing at
+  `RecipeWizard`, a file with no request data in it at all.
+
+  **Since the draft autosave, neither reason is reached while prerendering.** `RecipeWizard` renders
+  `WizardSkeleton` until a `useSyncExternalStore` check says it is in the browser, so the server and
+  hydration passes never reach `emptyDraft()` or `useActionState`. The boundary is kept as a
+  backstop: without it, that client gate would silently become the thing keeping the build green.
 
 **There is no route-level escape hatch.** `export const dynamic = "force-dynamic"` is rejected
 outright with "not compatible with `nextConfig.cacheComponents`". `Suspense` is the mechanism.
 
 When a build fails this way, `next build --debug-prerender` names the component and line; the default
 trace usually doesn't.
+
+## Pages you leave are hidden, not unmounted
+
+The same flag changes what client navigation does. Under `cacheComponents`, Next hides the page you
+navigate away from with React's `<Activity>` (`display: none`, DOM kept) instead of unmounting it,
+for up to three routes before the oldest is evicted. `useState`, input values and scroll position
+all survive in-app navigation — a sidebar link, Back/Forward — and only a hard load starts fresh.
+That is why the recipe wizard's draft already survived leaving the page before it had any autosave;
+`localStorage` only had to cover reloads. Verified in the browser on 2026-12-18.
+
+Three consequences matter in this repo, all around the recipe wizard:
+
+- **A redirecting server action remounts, it does not just hide.** Next delivers the redirect as a
+  rejected action; `RedirectErrorBoundary` catches it and remounts the calling subtree inside the
+  page's Activity (`server-action-reducer.js`: "the error boundary will remount the tree"). So
+  resetting state after a redirecting submit must not rely on hide-vs-remount ordering — a fresh
+  copy can read `localStorage` before the old copy's cleanup has cleared it. The wizard clears
+  persistent state in the action wrapper instead, at the moment it sees the success redirect
+  (matched on the error's `digest`, destination `/admin/preview/…`), before rethrowing. A
+  `useLayoutEffect` cleanup gated on a `saved` ref still resets the in-memory draft, for an instance
+  that is hidden rather than remounted. And a redirect is not proof of success — `requireUser()`
+  redirects to `/` on a dead session — so match the destination, not the fact of a redirect.
+- **Effects re-run every time a hidden page is revealed**, not only on mount (and Strict Mode adds a
+  run in dev). An empty dependency array does not make an effect once-only; anything that must
+  happen once, like the wizard's "draft restored" toast, needs a ref guard. Cleanups run on hide, too.
+- **Initial state from server data goes stale on reveal.** `app/admin/edit/[id]/page.tsx` loads a
+  recipe and hands it to the wizard, whose `useState` reads it once. Save, then come back through
+  Back or the sidebar, and Activity reveals the old instance still holding the pre-save draft — even
+  when the server sends the new row (the save's `updateTag` purges the client router cache, so it
+  does). New props never reach a `useState` initialiser. The fix is `key={recipe.updated_at}`: a changed row
+  is a different key, so React remounts instead of revealing. Any new page that seeds client state
+  from a row needs the same key, on whatever column changes on write.
+
+Hidden pages also stay in the DOM, so a browser script's selector can match an element on a page
+that isn't showing. Prefer role-based locators, which skip hidden content.
+
+Details and patterns: `node_modules/next/dist/docs/app/guides/preserving-ui-state.md`. The wizard's
+use of it: [docs/plans/wizard-draft-autosave/](plans/wizard-draft-autosave/plan.md).
 
 ## The `/admin` prerender trade-off
 

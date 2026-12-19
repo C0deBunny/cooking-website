@@ -3,6 +3,12 @@
 Things found and deliberately not fixed yet. Each entry records what is wrong, why it was deferred,
 and what fixing it would take — so a later session doesn't have to rediscover it.
 
+**Numbers are permanent IDs.** Code comments and other docs cite entries by number, so an entry is
+never renumbered. Resolved entries keep their struck heading as a record. Entries 1 and 5 were
+dropped on 2026-12-18 as not worth tracking, and their numbers stay unused. Their substance now
+lives in [database-workflow.md](database-workflow.md) (non-deferrable ordering constraints) and
+[image-storage.md](image-storage.md) (storage drift and the by-hand bucket query).
+
 Companion to [database-workflow.md](database-workflow.md).
 
 Two larger topics have their own docs rather than an entry here:
@@ -10,76 +16,58 @@ Two larger topics have their own docs rather than an entry here:
 sweep — built, with its residual risks) and [permission-model.md](permission-model.md) (the two-role
 model, and what a rebuild would take).
 
-## 1. Reordering collides on the unique constraint — now a gallery editor problem only
-
-- **Found:** 2026-08-01, while diagramming the schema
-- **Status:** **resolved for all three child tables.** `save_recipe()` replaces a recipe's steps,
-  ingredients and images wholesale on every save, so their positions are rewritten from array order
-  and the old rows are gone before the new ones land — there is never an interleaved swap to
-  collide. Images joined that list on 2026-08-08 with the recipe-images work; until then they were
-  the outstanding case. What is left below describes a hypothetical gallery editor that patches
-  rows in place, which nothing does.
-- **Where:** `supabase/migrations/20260801122716_initial_schema.sql` for steps and ingredients;
-  `20260801145317_recipe_content_fields.sql` for the image constraint;
-  `20260808140818_save_recipe_images.sql` for the images block that resolved it
-
-Both constraints are non-deferrable, so Postgres checks them after **every row** of an `update`, not
-at the end of the statement. Swapping two positions therefore fails halfway through:
-
-```sql
--- step 2 and step 3 trade places
-update recipe_steps set step_number = 3 where id = 10;  -- ok? no —
--- fails: step 3 still belongs to id 11 at this instant
-```
-
-The same applies to shifting a block of rows up or down by one, which is what a drag-and-drop reorder
-actually emits. It is not a race condition and not a Supabase quirk — a single statement updating
-several rows hits it too, because the constraint is evaluated per row.
-
-**Options when this becomes in scope:**
-
-- `deferrable initially deferred` on the two constraints — the check moves to commit time, so any
-  intermediate state is legal inside a transaction. Cheapest fix, one migration. Note that Postgres
-  cannot use a deferrable unique constraint to back a foreign key, which does not matter here since
-  nothing references those columns.
-- Two-pass update — move the affected rows to negative or offset positions, then into place. No
-  migration, but every write path has to remember to do it.
-- Fractional or gapped ordering (`numeric` positions, or integers spaced by 100) so an insert between
-  two rows never needs to touch its neighbours. Changes the column type and needs an occasional
-  renumber, but it is the shape that scales to real drag-and-drop.
-
-Worth settling as part of the schema redesign rather than patching later — the choice affects the
-column type, so it is cheaper to decide before there is data.
-
-## 2. One refresh empties the recipe wizard
+## 2. ~~One refresh empties the recipe wizard~~ — RESOLVED
 
 - **Found:** 2026-08-01, designing `/admin/create` — a scope cut, not a discovery
-- **Status:** accepted and deliberate. Decisions 13 and 14 of
-  `docs/plans/admin-create-wizard/decisions.md`
-- **Where:** `app/admin/_components/recipe-wizard/RecipeWizard.tsx`
+- **Resolved:** 2026-12-18, by `docs/plans/wizard-draft-autosave/`
+- **Status:** **fixed for reloads in the same browser.** The draft is mirrored to `localStorage` as
+  it is typed and restored automatically, with a toast, the next time the wizard opens.
+- **Where:** `app/admin/_components/recipe-wizard/persist.ts`, `RecipeWizard.tsx`,
+  `StartOverDialog.tsx`
 
-The draft lives in `useState` and nothing else. There is no autosave, no `beforeunload` warning,
-and no `localStorage` mirror, and there is no Save Draft button either — a recipe is written once,
-on the last step, and the publish switch there is what decides draft versus live.
+Kept as a record. The draft lived in `useState` and nothing else — no autosave, no `beforeunload`,
+no Save Draft button — so a refresh or a closed tab threw away four steps of typing. Decisions 13
+and 14 of `docs/plans/admin-create-wizard/decisions.md` made that a deliberate scope cut.
 
-So one accidental refresh, one closed tab, or one click on a sidebar link discards four steps of
-typing with no warning and no recovery. That is meaningfully worse than the single-page form it
-replaced, which lost the same data but only ever held one screen of it.
+**This entry also claimed a sidebar click lost the draft. That stopped being true** when the app
+moved to Next 16's `cacheComponents`: a page you leave is hidden by React's `<Activity>`, not
+unmounted, so its state survives in-app navigation. Verified in the browser on 2026-12-18 — the
+draft survived sidebar links, Back/Forward and visits to four other routes. The real gap was page
+reloads only. See [rendering-and-caching.md](rendering-and-caching.md).
 
-Why it is not fixed: each option carries a cost that was not worth paying for a screen used a few
-times a month by one person.
+**What shipped:** one versioned, zod-validated `localStorage` entry, written on every change and
+read once on load, with restored values run through the keystroke sanitisers. It is cleared on
+three events only: a successful save — recognised by the action wrapper seeing the redirect to
+`/admin/preview/`, so a dead session's redirect to `/` or a failed action keeps the draft — Start
+over (a header button behind a confirm dialog, which leaves the draft's photos to the orphan sweep
+rather than deleting them), and expiry. The browser's "Leave site?" prompt is armed only while a
+photo uploads.
 
-- **`localStorage` with a "restore draft?" prompt** — the cheap fix, and the one to reach for
-  first if this starts biting. Needs a rule for when the stored draft is stale, and a second one
-  for what happens when a restore is offered on top of a wizard the user has already started
-  filling in.
-- **A `beforeunload` warning** — catches the refresh and the closed tab, but not an in-app
-  navigation, which is the likelier way to lose it. Browsers also ignore it until the page has
-  been interacted with.
-- **A real Save Draft button** — the trap is the id. A recipe has no id until its first save, so a
-  button that saves and stays has to thread the returned id back into the draft; miss that and the
-  second click inserts a second recipe, or trips 23505 on the slug. That is why `saveRecipe`
-  redirects rather than returning.
+**The residual limits:**
+
+- **Per browser only.** No database table, so a draft does not follow you to another device or
+  browser, and clearing site data loses it.
+- **It expires six days after the draft was started**, not last edited, because the orphan sweep
+  deletes unreferenced photos at seven days and a stored draft is not a reference. A recipe drafted
+  on and off for over a week loses its draft, with a toast saying so. Expiry is checked on read, so
+  a wizard left open past six days keeps its draft and only warns, on each reveal, that its photos
+  may have been cleaned up.
+- **One key shared by every tab.** Two wizard tabs both restore the same draft and the last one to
+  change wins.
+- **A save whose response is lost leaves its draft behind.** It restores next time, and the slug
+  check flags the title as taken. The same happens if a Next upgrade changes the redirect `digest`
+  format the clearing matches on — it fails toward a leftover draft, never a lost one.
+- **A photo mid-upload at reload is dropped.** The upload died with the page, so a busy (or failed)
+  photo restores as no photo, and a toast names it so it can be added again.
+
+**Rejected on the way**, for the record: a "restore draft?" prompt (restoring before anything can be
+typed removes the question of what a restore does to a wizard already in use); `beforeunload` alone
+(saves nothing); `sessionStorage` (dies with the tab); a database draft (a new table and grants for
+cross-device drafts the desktop-only admin cannot use yet). A real Save Draft button stays rejected
+for its id trap — a recipe has no id until its first save, so a button that saves and stays has to
+thread the returned id back into the draft, or the second click inserts a second recipe or trips
+23505 on the slug. That is why `saveRecipe` redirects rather than returning. Decisions 1–12 of
+`docs/plans/wizard-draft-autosave/decisions.md`.
 
 ## 3. ~~`recipe_images.sort_order` is not unique per recipe~~ — RESOLVED
 
@@ -89,8 +77,9 @@ times a month by one person.
   `constraint recipe_images_recipe_id_sort_order_key unique (recipe_id, sort_order)`.
 - **Where:** `recipe_images`
 
-Kept as a record because the fix moved the problem rather than ending it: gaining the constraint is
-exactly what pulled `recipe_images` into issue 1 above. See that entry for the live problem.
+Kept as a record. Gaining the constraint put images under the same non-deferrable ordering
+constraint as steps and ingredients, which `save_recipe()`'s wholesale replace makes harmless — see
+[database-workflow.md](database-workflow.md).
 
 **The original gap**, for context: `recipe_steps` and `recipe_ingredients` were each unique on
 `(recipe_id, <ordering column>)` from the start, while `recipe_images` was unique on
@@ -126,10 +115,11 @@ reconciled the bucket against the rows, and there are three ways a file ends up 
 nothing:
 
 - **An abandoned wizard session.** Upload a photo, close the tab, and the object stays. The ✕
-  control deletes its file immediately, so this narrows to "closed the tab" — a handful of files a
-  year for a single-owner site.
-- **A replaced image, once an edit path exists.** `save_recipe()` replaces `recipe_images`
-  wholesale, and Postgres has no idea the bucket exists.
+  control deleted its file immediately, so this narrowed to "closed the tab" — a handful of files a
+  year for a single-owner site. (Since 2026-12-19 the ✕ deletes nothing and leaves the file to the
+  sweep; see `docs/plans/recipe-edit/` decision 2.)
+- **A replaced image, once an edit path exists** (it has since 2026-12-19). `save_recipe()`
+  replaces `recipe_images` wholesale, and Postgres has no idea the bucket exists.
 - **A storage failure during a delete.** `deleteRecipe` removes files best-effort and never fails
   on it, deliberately: the recipe genuinely was deleted, so reporting otherwise would be false.
   Nothing surfaces the leak.
@@ -158,37 +148,6 @@ itself: it is `security invoker`, so it is only correct while `authenticated` ca
 **every** row of `recipe_images` and `recipe_steps`. Narrow either SELECT policy and unreadable rows
 start reporting as unreferenced.
 
-## 5. Storage drift is invisible to the default diff engine, and the bucket row to every engine
-
-- **Found:** 2026-08-08, comparing the engines rather than assuming
-- **Status:** partially mitigated by `npm run db:diff:storage`; the bucket row cannot be covered
-- **Where:** `package.json`, `supabase/migrations/20260808140816_recipe_images_storage.sql`
-
-`CLAUDE.md` says never to change structure in the dashboard because drift is invisible. The four
-recipe tables have `npm run db:diff` as a backstop. Storage has two gaps behind that rule:
-
-- **The policies** on `storage.objects` are diffable, but only under the non-default engine.
-  `supabase db diff --remote --schema storage` on the default **pg-delta** engine prints
-  `No schema changes found` over a planted policy — it does not merely omit storage, it actively
-  reassures. The same command with `--use-migra` reports the drift correctly. That is what
-  `npm run db:diff:storage` runs, and why it uses a different engine than the `db:diff` beside it.
-- **The bucket is a row**, not schema — `storage.buckets` holds data — so no diff engine will ever
-  see it whatever the scope. `No schema changes found` can print while the bucket is missing,
-  public when it should not be, or wide open on MIME.
-
-Check the bucket by hand instead:
-
-```
-npx supabase db query --remote --read-only "select id, public, file_size_limit, allowed_mime_types from storage.buckets where id = 'recipe-images'"
-```
-
-Expected: `public = true`, `file_size_limit = 2097152`, `allowed_mime_types = {image/webp}`.
-
-Switching the project to migra wholesale (`[experimental.pgdelta] enabled = false`) would let one
-command cover both schemas, at the cost of downgrading every future diff to fix one schema's blind
-spot — and pg-delta is where the CLI is heading. A `scripts/check-storage.mjs` covering both layers
-is the thing to build if storage ever grows a second bucket.
-
 ## 6. `/admin` does not work on a phone, including the photo screens
 
 - **Found:** 2026-08-06, designing the recipe-images work
@@ -207,56 +166,80 @@ it is fine for a site updated a few times a month; it is not an oversight.
 Making the wizard responsive would mean a narrow layout for `DetailsPanel`'s two-column row, a
 `Sheet` or drawer for the preview, and revisiting `Dialog` for the cropper. All additive.
 
-## 7. An existing recipe cannot gain a cover photo
+## 7. ~~An existing recipe cannot gain a cover photo~~ — RESOLVED
 
 - **Found:** 2026-08-08, re-checking decision 23's assumption that pre-image recipes shrink over time
-- **Status:** accepted. Amendment to decision 23 of `docs/plans/recipe-images/decisions.md`; the
-  look it describes changed 2026-12-17 with decision 15 of `docs/plans/recipe-box-cards/decisions.md`
-- **Where:** `app/admin/` — there is no edit route
+- **Resolved:** 2026-12-19, by `docs/plans/recipe-edit/`
+- **Status:** **fixed.** A saved recipe opens in the same four-step wizard at `/admin/edit/[id]` —
+  from the ✎ on a manage row or the Edit button on the preview page — and Save writes back over the
+  same recipe through `save_recipe()`'s update branch. A pre-image recipe gains its first cover by
+  being edited.
+- **Where:** `app/admin/edit/[id]/page.tsx`; `recipe-wizard/RecipeWizard.tsx` and `draft.ts`
+  (`fromRecipe()`); `supabase/migrations/20261218232626_recipe_slug_history.sql`
 
-The wizard is create-only. `app/admin/` holds create, manage, preview and tags, and the only write
-actions are `saveRecipe`, `togglePublished` and `deleteRecipe` — so the recipes that existed before
-photos did cannot receive one without being deleted and retyped, which would change live URLs.
+Kept as a record. The wizard was create-only. `app/admin/` held create, manage, preview and tags,
+and the only write actions were `saveRecipe`, `togglePublished` and `deleteRecipe` — so the recipes
+that existed before photos did could not receive one without being deleted and retyped, which would
+have changed live URLs.
 
-The consequence is that those recipes are **permanently cover-less** on `/recipes`, and the grid
-stays mixed indefinitely. Since 2026-12-17 a cover-less recipe renders as a **text-only card**: no
+The consequence was that those recipes were **permanently cover-less** on `/recipes`, and the grid
+stayed mixed indefinitely. Since 2026-12-17 a cover-less recipe renders as a **text-only card**: no
 image block at all, a larger handwritten title and the description on ruled lines. Grid rows
 stretch, so a text-only card beside a photo card takes the same height and the ruled lines fill it.
 That replaced the slug-tinted letter tile (`tileColor`, now deleted) that was the look here from
-2026-08-08. Either way it was accepted knowingly: a cover-only edit affordance would reverse the
-recipe-images plan's create-only non-goal, and the cover-less card is designed to look like a
-finished card rather than like a gap.
+2026-08-08. Either way it was accepted knowingly: a cover-only edit affordance would have reversed
+the recipe-images plan's create-only non-goal, and the cover-less card is designed to look like a
+finished card rather than like a gap. **That card is still how a cover-less recipe renders** — the
+grid stays mixed until each old recipe is actually given a cover.
 
-The draft shape the wizard uses is the shape an edit would hydrate into, so a real edit path is
-wiring rather than a rewrite — including for images, where a saved `recipe_steps.id` drops into the
-same `StepDraft.id` field the uploads already write back through.
+This entry predicted that the draft shape made a real edit path wiring rather than a rewrite. It
+held: apart from the slug history, edit was UI-only.
 
-## 8. `Separator` renders 0px unless the caller supplies a border
+**What shipped:** a full edit, not a cover-only affordance — one wizard in two modes, with every step
+open, a dot on each step whose part of the payload changed, "Discard changes", and the browser's
+"Leave site?" prompt while anything is changed. The URL cost above is gone too: the address still
+follows the title, but `recipe_slug_history` records every slug a recipe gives up and
+`/recipes/[slug]` redirects an old one to the current address. And the wizard no longer deletes any
+photo file — on edit, the file being dropped is one the live recipe still shows until the save.
+
+**The residual limits:**
+
+- **No lock against two tabs.** Open the editor, flip the publish switch on Manage in another tab,
+  then save the edit, and the switch flips back. recipe-edit decision 3 says how to fix it if it
+  bites — a `version int` column, never `updated_at`.
+- **No autosave for edits.** In-app navigation keeps an edit (Activity), but a crash or a closed tab
+  past the "Leave site?" prompt loses it. Create's autosave is untouched, and edit mode never touches
+  its stored draft.
+- **Child row ids change on every save**, because `save_recipe()` still replaces ingredients, steps
+  and images wholesale. Nothing references them today.
+- **A replaced or removed photo stays in the bucket for at least seven days**, until the sweep's age
+  floor passes and a later save or delete runs it.
+
+Decisions 1–13 of `docs/plans/recipe-edit/decisions.md`.
+
+## 8. ~~`Separator` renders 0px unless the caller supplies a border~~ — RESOLVED
 
 - **Found:** 2026-08-10, measuring the publish bar's divider during the review-and-publish revamp
-- **Status:** open, unfixed. One-line fix in a generated file, so it needs a decision first
-- **Where:** `components/ui/separator.tsx`; visible consequence in
-  `app/admin/_components/recipe-wizard/RecipeArticleCompact.tsx` (the wizard's preview rail) and
-  `/dev`
+- **Resolved:** 2026-12-18, by restoring `@import "shadcn/tailwind.css"` in `app/globals.css`
+- **Status:** **fixed**, and the cause was wider than this entry's title.
+- **Where:** `app/globals.css`; the workarounds removed from
+  `components/feature/layout/navbar/Navigators.tsx` and `recipe-wizard/ReviewPanel.tsx`
 
-The component's classes are `data-horizontal:h-px data-horizontal:w-full data-vertical:w-px
-data-vertical:self-stretch`, and **radix sets `data-orientation`, never `data-horizontal`.** Tailwind
-reads `data-horizontal:` as the bare attribute selector `[data-horizontal]`, so none of those four
-utilities ever match: every `<Separator>` gets `height: 0` (horizontal) or `width: 0` (vertical) and
-paints nothing. Measured in the browser at the time — the article's `<Separator className="my-12" />`
-rules were 720px × **0px**. The navbar's dividers and the publish bar's look fine only because they
-add `border-l border-border` themselves, which is the workaround.
+`Separator`'s classes are `data-horizontal:h-px data-vertical:w-px …`. Without a definition,
+Tailwind reads `data-horizontal:` as the bare attribute selector `[data-horizontal]`, which radix
+never sets (it sets `data-orientation`), so every `<Separator>` got `height: 0` or `width: 0` and
+painted nothing. Callers worked around it by adding `border-l border-border` themselves.
 
-**Since 2026-09-11 the public page is out of it.** The detail-page overhaul rebuilt
-`components/shared/RecipeArticle.tsx` without any `Separator`; the old article moved to
-`RecipeArticleCompact.tsx`, which renders only in the wizard's preview rail and keeps one invisible
-`my-12` rule. So the fix no longer changes anything a visitor sees.
-
-The fix is `data-[orientation=horizontal]:` / `data-[orientation=vertical]:`, which is what current
-shadcn ships. What still holds it back: `components/ui/` is regenerated rather than hand-edited (see
-`CLAUDE.md`), so the durable fix is a `shadcn` re-add rather than a patch, and a re-add can drift
-other classes in the file. The design-call reason that used to apply — it would add three rules to
-the public page — went away with the overhaul; what remains is one rule appearing in the admin rail.
+This entry first blamed the generated file and proposed a `shadcn` re-add. The file was fine.
+`shadcn/tailwind.css` defines `data-horizontal`, `data-vertical`, `data-open`, `data-closed`,
+`data-active` and friends as custom variants mapped onto radix's real attributes, and every component
+in `components/ui/` is written against them. `shadcn init` adds the import. It was deleted on
+2026-03-14 as "unused" (commit `177f9a4`), when the `shadcn` package was not installed and the import
+could not resolve. So `Separator` was the visible symptom of something broader: dialog, select and
+tooltip open/close animations and tabs/toggle-group orientation styles were dead too, and
+`components/ui/sidebar.tsx` was hand-patched to omit `data-active="false"` for the same reason.
+That patch is now unnecessary but harmless. The comment in `globals.css` exists so the line is
+not "cleaned up" a second time.
 
 ## 9. ~~Live permissions had drifted from the migrations~~ — RESOLVED
 
@@ -288,7 +271,7 @@ not:
 
 **Why neither surfaced on its own:** nothing compares the live catalog to the migrations unless
 someone runs `npm run db:diff` / `npm run db:diff:storage`, and the default engine does not see grants
-or storage drift at all (issue 5). The by-hand checks are the `pg_policies` query in
+or storage drift at all (see the drift section of [image-storage.md](image-storage.md)). The by-hand checks are the `pg_policies` query in
 [image-storage.md](image-storage.md) and the `relacl` query in [permission-model.md](permission-model.md).
 
 **Left alone, deliberately:** `public.rls_auto_enable()` and its event trigger `ensure_rls`, which

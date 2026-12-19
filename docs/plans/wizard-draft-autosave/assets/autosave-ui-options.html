@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wizard autosave — UI options</title>
+    <style>
+      :root {
+        color-scheme: light;
+        /* The app's own light tokens from app/globals.css :root, so the mock reads like the real wizard. */
+        --bg: oklch(0.98 0.016 73.684);
+        --fg: oklch(0.147 0.004 49.25);
+        --card: oklch(1 0 0);
+        --pop: oklch(1 0 0);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-fg: oklch(0.9851 0 0);
+        --muted: oklch(0.9702 0 0);
+        --muted-fg: oklch(0.5555 0 0);
+        --border: oklch(0.9219 0 0);
+        --destructive: oklch(0.637 0.237 25.331);
+        --sidebar: oklch(0.965 0.014 73.684);
+        --sidebar-accent: oklch(0.945 0.012 73.684);
+        --easy: oklch(0.45 0.13 150);
+        --easy-bg: oklch(0.93 0.06 150);
+        --med: oklch(0.52 0.14 55);
+        --med-bg: oklch(0.94 0.06 65);
+        --info: oklch(0.45 0.12 245);
+        --info-bg: oklch(0.94 0.035 245);
+        /* Outside the mock */
+        --page: oklch(0.94 0.008 75);
+        --panel: oklch(0.99 0.004 75);
+        --chrome: oklch(0.93 0 0);
+        --chrome-fg: oklch(0.3 0 0);
+        --chrome-btn: oklch(0.5 0.17 255);
+        --chrome-field: oklch(1 0 0);
+        --chrome-dot: oklch(0.78 0 0);
+        --chrome-dlg: oklch(1 0 0);
+        --chrome-dlg-muted: oklch(0.42 0 0);
+        --chrome-line: oklch(0.88 0 0);
+        --overlay: oklch(0 0 0 / 0.35);
+        --shadow: oklch(0.3 0.02 75 / 0.18);
+        font-family: "Alan Sans", ui-sans-serif, system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--fg);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      .top {
+        padding: 22px 28px 6px;
+        max-width: 1500px;
+        margin: 0 auto;
+      }
+      .top h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+      }
+      .top p {
+        margin: 0;
+        color: var(--muted-fg);
+        max-width: 1000px;
+      }
+      .top .facts {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .chip {
+        font-size: 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px 10px;
+        color: var(--muted-fg);
+      }
+      .chip b {
+        color: var(--fg);
+        font-weight: 600;
+      }
+
+      .wrap {
+        display: grid;
+        grid-template-columns: 390px minmax(0, 1fr);
+        gap: 24px;
+        padding: 18px 28px 40px;
+        max-width: 1500px;
+        margin: 0 auto;
+        align-items: start;
+      }
+
+      /* ---------- controls ---------- */
+      .controls {
+        display: grid;
+        gap: 14px;
+        position: sticky;
+        top: 14px;
+        max-height: calc(100vh - 28px);
+        overflow: auto;
+        padding-right: 4px;
+      }
+      fieldset {
+        margin: 0;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--panel);
+        padding: 12px 12px 10px;
+      }
+      legend {
+        padding: 0 6px;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      legend .tag {
+        display: inline-grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        background: var(--primary);
+        color: var(--primary-fg);
+        font-size: 11px;
+        margin-right: 6px;
+      }
+      .why {
+        margin: 0 0 8px;
+        font-size: 12px;
+        color: var(--muted-fg);
+      }
+      .opt {
+        display: grid;
+        grid-template-columns: 18px 1fr;
+        gap: 2px 8px;
+        padding: 7px 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .opt:hover {
+        background: var(--muted);
+      }
+      .opt:has(input:checked) {
+        border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+        background: color-mix(in oklch, var(--primary) 9%, transparent);
+      }
+      .opt input {
+        margin: 3px 0 0;
+        accent-color: var(--primary);
+      }
+      .opt .name {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .opt .desc {
+        grid-column: 2;
+        font-size: 12px;
+        color: var(--muted-fg);
+      }
+      .rec {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--easy);
+        background: var(--easy-bg);
+        border-radius: 4px;
+        padding: 1px 5px;
+        margin-left: 4px;
+        vertical-align: 1px;
+      }
+      .scen {
+        display: grid;
+        gap: 6px;
+      }
+      .scen button {
+        text-align: left;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 8px;
+        padding: 7px 10px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .scen button:hover {
+        border-color: var(--primary);
+      }
+      .scen button small {
+        display: block;
+        color: var(--muted-fg);
+        font-size: 11.5px;
+      }
+      .picks {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+        background: var(--card);
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        user-select: all;
+      }
+
+      /* ---------- mock browser ---------- */
+      .browser {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--bg);
+        position: relative;
+        box-shadow: 0 20px 60px var(--shadow);
+      }
+      .urlbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        background: var(--chrome);
+        color: var(--chrome-fg);
+        font-size: 12.5px;
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+      }
+      .dots i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--chrome-dot);
+        display: block;
+      }
+      .url {
+        flex: 1;
+        background: var(--chrome-field);
+        border-radius: 999px;
+        padding: 4px 12px;
+        color: var(--chrome-fg);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .reload-ico {
+        width: 14px;
+        height: 14px;
+        opacity: 0.8;
+      }
+      .reload-ico.spin {
+        animation: spin 0.6s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+      }
+      .nav .logo {
+        font-weight: 700;
+        margin-right: 8px;
+      }
+      .nav .sep {
+        width: 1px;
+        height: 18px;
+        background: var(--border);
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 172px minmax(0, 1fr);
+        min-height: 640px;
+        position: relative;
+      }
+      .side {
+        background: var(--sidebar);
+        border-right: 1px solid var(--border);
+        padding: 14px 0;
+        font-size: 13px;
+      }
+      .side div {
+        padding: 8px 14px;
+        color: var(--muted-fg);
+      }
+      .side .on {
+        color: var(--fg);
+        font-weight: 600;
+        background: var(--sidebar-accent);
+        box-shadow: inset 3px 0 var(--primary);
+      }
+      main.mock {
+        padding: 22px 24px 28px;
+        position: relative;
+        min-width: 0;
+      }
+      .head {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .head h2 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: -0.01em;
+      }
+      .head .sub {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: var(--muted-fg);
+      }
+      .head .sub a {
+        color: var(--fg);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        cursor: pointer;
+      }
+      .head .right {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .status {
+        font-size: 12px;
+        color: var(--muted-fg);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .status svg {
+        width: 14px;
+        height: 14px;
+      }
+      .btn {
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 8px;
+        padding: 6px 11px;
+        font-size: 13px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: var(--muted);
+      }
+      .btn.ghost {
+        border-color: transparent;
+        background: transparent;
+        color: var(--muted-fg);
+      }
+      .btn.ghost:hover {
+        color: var(--fg);
+        background: var(--muted);
+      }
+      .btn.primary {
+        background: var(--primary);
+        color: var(--primary-fg);
+        border-color: var(--primary);
+        font-weight: 600;
+      }
+      .btn.danger {
+        background: var(--destructive);
+        border-color: var(--destructive);
+        color: white;
+        font-weight: 600;
+      }
+      .btn.armed {
+        color: var(--destructive);
+        border-color: color-mix(in oklch, var(--destructive) 60%, transparent);
+        background: color-mix(in oklch, var(--destructive) 12%, transparent);
+      }
+      .btn.sm {
+        padding: 4px 9px;
+        font-size: 12px;
+      }
+
+      .banner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 13px;
+        margin-bottom: 14px;
+        border: 1px solid;
+      }
+      .banner svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+      .banner .grow {
+        flex: 1;
+      }
+      .banner.info {
+        color: var(--info);
+        background: var(--info-bg);
+        border-color: color-mix(in oklch, var(--info) 30%, transparent);
+      }
+      .banner.easy {
+        color: var(--easy);
+        background: var(--easy-bg);
+        border-color: color-mix(in oklch, var(--easy) 30%, transparent);
+      }
+      .banner.med {
+        color: var(--med);
+        background: var(--med-bg);
+        border-color: color-mix(in oklch, var(--med) 30%, transparent);
+      }
+      .banner .x {
+        background: none;
+        border: 0;
+        cursor: pointer;
+        opacity: 0.7;
+        padding: 2px;
+        display: grid;
+      }
+      .banner .x:hover {
+        opacity: 1;
+      }
+      .banner .btn {
+        color: var(--fg);
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+      }
+      .stepper {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        position: relative;
+      }
+      .st {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .st .ic {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--border);
+        background: var(--muted);
+        flex-shrink: 0;
+      }
+      .st.done .ic {
+        background: var(--easy-bg);
+        border-color: color-mix(in oklch, var(--easy) 40%, transparent);
+        color: var(--easy);
+      }
+      .st.cur .ic {
+        background: var(--primary);
+        color: var(--primary-fg);
+        border-color: var(--primary);
+      }
+      .st .ic svg {
+        width: 15px;
+        height: 15px;
+      }
+      .st b {
+        display: block;
+        font-size: 13px;
+      }
+      .st span {
+        font-size: 12px;
+        color: var(--muted-fg);
+      }
+      .stepper .corner {
+        position: absolute;
+        right: 12px;
+        bottom: -9px;
+        background: var(--bg);
+        padding: 0 6px;
+      }
+
+      .panels {
+        display: grid;
+        grid-template-columns: minmax(0, 1.85fr) minmax(0, 0.95fr);
+        gap: 14px;
+        align-items: start;
+      }
+      .panel {
+        padding: 18px;
+        display: grid;
+        gap: 12px;
+      }
+      .panel h3 {
+        margin: 0;
+        font-size: 15px;
+      }
+      label.f {
+        display: grid;
+        gap: 5px;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .inp {
+        width: 100%;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-weight: 400;
+        font-size: 13.5px;
+        outline: none;
+      }
+      .inp:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 25%, transparent);
+      }
+      textarea.inp {
+        resize: none;
+        height: 62px;
+      }
+      .row3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .cover {
+        height: 104px;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        color: var(--muted-fg);
+        font-size: 12.5px;
+        position: relative;
+        overflow: hidden;
+      }
+      .cover.done {
+        border-style: solid;
+        background: linear-gradient(135deg, oklch(0.78 0.12 65), oklch(0.62 0.13 40));
+        color: white;
+        text-shadow: 0 1px 2px oklch(0 0 0 / 0.3);
+      }
+      .cover.busy {
+        border-style: solid;
+        background: var(--muted);
+      }
+      .cover .spinner {
+        width: 22px;
+        height: 22px;
+        border: 2.5px solid var(--border);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto 6px;
+      }
+      .preview {
+        padding: 14px;
+        display: grid;
+        gap: 8px;
+      }
+      .preview .ph {
+        height: 92px;
+        border-radius: 10px;
+        background: var(--muted);
+      }
+      .preview .ph.done {
+        background: linear-gradient(135deg, oklch(0.78 0.12 65), oklch(0.62 0.13 40));
+      }
+      .preview .t {
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .preview .t.empty {
+        color: var(--muted-fg);
+        font-style: italic;
+        font-weight: 500;
+      }
+      .preview .l {
+        height: 8px;
+        border-radius: 4px;
+        background: var(--muted);
+      }
+      .preview small {
+        color: var(--muted-fg);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      /* toasts (sonner-ish, bottom-right of the app area) */
+      .toasts {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        display: grid;
+        gap: 8px;
+        z-index: 5;
+        width: 330px;
+      }
+      .toast {
+        background: var(--pop);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 11px 12px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        box-shadow: 0 10px 30px var(--shadow);
+        font-size: 13px;
+        position: relative;
+        overflow: hidden;
+        animation: tin 0.2s ease-out;
+      }
+      .toast .grow {
+        flex: 1;
+      }
+      .toast .grow small {
+        display: block;
+        color: var(--muted-fg);
+        font-size: 12px;
+      }
+      .toast .bar {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 2px;
+        background: var(--primary);
+        animation: shrink linear forwards;
+      }
+      @keyframes shrink {
+        from {
+          width: 100%;
+        }
+        to {
+          width: 0;
+        }
+      }
+      @keyframes tin {
+        from {
+          transform: translateY(8px);
+          opacity: 0;
+        }
+      }
+
+      /* in-app dialog */
+      .ovl {
+        position: absolute;
+        inset: 0;
+        background: var(--overlay);
+        display: none;
+        place-items: center;
+        z-index: 10;
+      }
+      .ovl.show {
+        display: grid;
+      }
+      .dlg {
+        background: var(--pop);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        width: 400px;
+        box-shadow: 0 20px 60px var(--shadow);
+        animation: tin 0.15s ease-out;
+      }
+      .dlg h4 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+      .dlg p {
+        margin: 0 0 6px;
+        color: var(--muted-fg);
+        font-size: 13px;
+      }
+      .dlg ul {
+        margin: 6px 0 14px;
+        padding-left: 18px;
+        color: var(--muted-fg);
+        font-size: 13px;
+      }
+      .dlg .acts {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      /* browser-native beforeunload dialog */
+      .native {
+        position: absolute;
+        top: 44px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 420px;
+        background: var(--chrome-dlg);
+        color: var(--chrome-fg);
+        border: 1px solid var(--chrome-line);
+        border-radius: 10px;
+        padding: 18px 20px 14px;
+        box-shadow: 0 12px 40px var(--shadow);
+        z-index: 20;
+        display: none;
+        font-family: system-ui, sans-serif;
+      }
+      .native.show {
+        display: block;
+        animation: tin 0.15s ease-out;
+      }
+      .native h4 {
+        margin: 0 0 8px;
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .native p {
+        margin: 0 0 16px;
+        font-size: 13px;
+        color: var(--chrome-dlg-muted);
+      }
+      .native .acts {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .native button {
+        border-radius: 999px;
+        padding: 6px 16px;
+        font-size: 13px;
+        cursor: pointer;
+        border: 1px solid var(--chrome-line);
+        background: transparent;
+        color: var(--chrome-btn);
+      }
+      .native button.fill {
+        background: var(--chrome-btn);
+        color: white;
+        border-color: var(--chrome-btn);
+      }
+      .native .cap {
+        margin-top: 10px;
+        font-size: 11px;
+        color: var(--chrome-dlg-muted);
+        border-top: 1px solid var(--chrome-line);
+        padding-top: 8px;
+      }
+
+      .flash {
+        position: absolute;
+        inset: 0;
+        background: var(--bg);
+        z-index: 15;
+        display: none;
+        place-items: center;
+        color: var(--muted-fg);
+        font-size: 13px;
+      }
+      .flash.show {
+        display: grid;
+      }
+
+      .hint {
+        margin: 10px 2px 0;
+        font-size: 12px;
+        color: var(--muted-fg);
+      }
+      .log {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--muted-fg);
+        min-height: 18px;
+      }
+      .log b {
+        color: var(--fg);
+      }
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <h1>Recipe wizard autosave: the UI options</h1>
+      <p>
+        Pick one variant per part on the left, then play a scenario to feel it. What's already decided (not shown as a choice): the draft autosaves to <code>localStorage</code> a moment after every
+        change, it restores <b>automatically</b> on load (no "restore?" question), it expires 6 days after it was <i>started</i> (the photo sweep deletes unused files at 7 days), and a successful save
+        clears it. Type in the Title field to see autosave tick.
+      </p>
+      <div class="facts">
+        <span class="chip"><b>Covers:</b> refresh · closed tab · crash · browser restart</span>
+        <span class="chip"><b>Already covered by Next 16:</b> sidebar links, Back/Forward</span>
+        <span class="chip"><b>Not covered:</b> a different browser or device</span>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <aside class="controls">
+        <fieldset>
+          <legend><span class="tag">A</span>"Draft restored" notice</legend>
+          <p class="why">Shown once after a draft comes back, so a filled-in wizard is never a mystery. Also used for the "too old" and "photo didn't finish" messages.</p>
+          <label class="opt"
+            ><input type="radio" name="A" value="banner" checked /><span class="name">Banner above the stepper<span class="rec">Recommended</span></span
+            ><span class="desc">Same family as the existing lock / "all filled in" banners. Stays until dismissed or you start typing elsewhere. Can't be missed.</span></label
+          >
+          <label class="opt"
+            ><input type="radio" name="A" value="toast" /><span class="name">Toast, bottom-right</span
+            ><span class="desc">Uses the Toaster the app already has. Fades after 6s, and so does its Start over button.</span></label
+          >
+          <label class="opt"
+            ><input type="radio" name="A" value="inline" /><span class="name">Quiet line under the heading</span
+            ><span class="desc">Replaces "Add a recipe to the site." Calmest, but easy to overlook.</span></label
+          >
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="tag">B</span>Autosave indicator</legend>
+          <p class="why">Tells you the draft is safe <i>while</i> you type. Note: "saved" here means saved in this browser, not to the site.</p>
+          <label class="opt"
+            ><input type="radio" name="B" value="header" checked /><span class="name">Text beside the heading<span class="rec">Recommended</span></span
+            ><span class="desc">"Saving…" → "Draft kept on this device". Where people look for it (Google Docs-style).</span></label
+          >
+          <label class="opt"
+            ><input type="radio" name="B" value="stepper" /><span class="name">Tag on the stepper card</span><span class="desc">Smaller, sits on the card's bottom edge with a timestamp.</span></label
+          >
+          <label class="opt"
+            ><input type="radio" name="B" value="none" /><span class="name">Nothing</span
+            ><span class="desc">Fully silent; the notice in A is the only trace. Risk: "saved" vs "published" confusion is avoided, but so is reassurance.</span></label
+          >
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="tag">C</span>"Start over"</legend>
+          <p class="why">With autosave, every visit brings the draft back, so Start over is the <i>only</i> way to get an empty wizard. It sits in the header whenever there's a draft.</p>
+          <label class="opt"
+            ><input type="radio" name="C" value="dialog" checked /><span class="name">Confirm dialog<span class="rec">Recommended</span></span
+            ><span class="desc">Says exactly what goes (counts + photos). Same AlertDialog the Manage page uses for delete.</span></label
+          >
+          <label class="opt"
+            ><input type="radio" name="C" value="undo" /><span class="name">Clear at once, with Undo</span
+            ><span class="desc">Fastest. A toast offers Undo for 8s; photos are only deleted once that window closes.</span></label
+          >
+          <label class="opt"
+            ><input type="radio" name="C" value="twice" /><span class="name">Click twice</span
+            ><span class="desc">Button turns red: "Click again to clear". No dialog, but easy to double-click by accident.</span></label
+          >
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="tag">D</span>"Leave site?" browser warning</legend>
+          <p class="why">Browser-drawn; the text can't be changed. Autosave makes it unnecessary except for a photo still uploading, which can't survive a reload.</p>
+          <label class="opt"
+            ><input type="radio" name="D" value="upload" checked /><span class="name">Only while a photo uploads<span class="rec">Recommended</span></span
+            ><span class="desc">Seconds at a time. Catches the one thing autosave can't save.</span></label
+          >
+          <label class="opt"
+            ><input type="radio" name="D" value="always" /><span class="name">Whenever there's a draft</span
+            ><span class="desc">The classic. Nags on every refresh even though nothing would be lost. Try it.</span></label
+          >
+          <label class="opt"
+            ><input type="radio" name="D" value="never" /><span class="name">Never</span><span class="desc">The interrupted photo just isn't restored; the notice says so.</span></label
+          >
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="tag">E</span>When a draft is too old (6+ days)</legend>
+          <p class="why">It's dropped either way, because its photos may already be swept. The question is whether you're told.</p>
+          <label class="opt"
+            ><input type="radio" name="E" value="notice" checked /><span class="name">Say so, once<span class="rec">Recommended</span></span
+            ><span class="desc">"Your draft from 9 Dec was too old to bring back." Shown in the A style you picked.</span></label
+          >
+          <label class="opt"
+            ><input type="radio" name="E" value="silent" /><span class="name">Silently start empty</span><span class="desc">Cleanest, but a draft you remember just… isn't there.</span></label
+          >
+        </fieldset>
+
+        <fieldset>
+          <legend>▶ Play a scenario</legend>
+          <div class="scen">
+            <button data-s="refresh">Refresh the page<small>The everyday case</small></button>
+            <button data-s="later">Close the tab, come back 2 hours later</button>
+            <button data-s="upload">Refresh while the cover photo uploads<small>Where D matters</small></button>
+            <button data-s="old">Come back 9 days later<small>Where E matters</small></button>
+            <button data-s="startover">Click "Start over"<small>Where C matters</small></button>
+            <button data-s="save">Publish the recipe, then open Create again<small>The draft must be gone afterwards</small></button>
+            <button data-s="sample">↺ Reset the mock to a filled-in draft</button>
+          </div>
+          <div class="log" id="log"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your picks: paste this back to me</legend>
+          <div class="picks" id="picks"></div>
+        </fieldset>
+      </aside>
+
+      <section>
+        <div class="browser" id="browser">
+          <div class="urlbar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <svg class="reload-ico" id="reloadIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+            <div class="url">localhost:3000<span style="opacity: 0.6" id="path">/admin/create</span></div>
+          </div>
+          <div class="nav">
+            <span class="logo">Chique's Swiet Mofo</span><span class="sep"></span><span>Home</span><span class="sep"></span><span>Recipes</span><span class="sep"></span><span>Admin</span>
+          </div>
+          <div class="app">
+            <nav class="side">
+              <div>Manage Recipes</div>
+              <div class="on">Create Recipes</div>
+              <div>Manage Tags</div>
+            </nav>
+            <main class="mock" id="mock">
+              <div class="head">
+                <div>
+                  <h2>Recipe Creator</h2>
+                  <p class="sub" id="sub">Add a recipe to the site.</p>
+                </div>
+                <div class="right">
+                  <span class="status" id="statusHeader"></span>
+                  <button class="btn ghost sm" id="startOverBtn">Start over</button>
+                </div>
+              </div>
+
+              <div id="noticeSlot"></div>
+
+              <div class="card stepper" id="stepper">
+                <div class="st" data-i="0">
+                  <div class="ic"></div>
+                  <div><b>Details</b><span>Title, cover, times</span></div>
+                </div>
+                <div class="st" data-i="1">
+                  <div class="ic"></div>
+                  <div><b>Ingredients</b><span id="ingCount"></span></div>
+                </div>
+                <div class="st" data-i="2">
+                  <div class="ic"></div>
+                  <div><b>Steps</b><span id="stepCount"></span></div>
+                </div>
+                <div class="st" data-i="3">
+                  <div class="ic"></div>
+                  <div><b>Review &amp; Publish</b><span>Save to the site</span></div>
+                </div>
+                <span class="status corner hidden" id="statusStepper"></span>
+              </div>
+
+              <div id="progressSlot"></div>
+
+              <div class="panels">
+                <div class="card panel">
+                  <h3>Details</h3>
+                  <label class="f">Title<input class="inp" id="title" autocomplete="off" /></label>
+                  <label class="f">Description<textarea class="inp" id="desc"></textarea></label>
+                  <div class="row3">
+                    <label class="f">Prep (min)<input class="inp" id="prep" /></label>
+                    <label class="f">Cook (min)<input class="inp" id="cook" /></label>
+                    <label class="f">Servings<input class="inp" id="serv" /></label>
+                  </div>
+                  <div class="f" style="display: grid; gap: 5px; font-size: 12.5px; font-weight: 600">
+                    Cover photo
+                    <div class="cover" id="cover"></div>
+                  </div>
+                </div>
+                <div class="card preview">
+                  <small>Live preview</small>
+                  <div class="ph" id="pvPh"></div>
+                  <div class="t" id="pvT"></div>
+                  <div class="l" style="width: 90%"></div>
+                  <div class="l" style="width: 70%"></div>
+                  <div class="l" style="width: 80%"></div>
+                </div>
+              </div>
+
+              <div class="toasts" id="toasts"></div>
+
+              <div class="ovl" id="dlgOvl">
+                <div class="dlg">
+                  <h4>Start over?</h4>
+                  <p>This clears the draft you're working on:</p>
+                  <ul id="dlgList"></ul>
+                  <p>It can't be undone.</p>
+                  <div class="acts"><button class="btn" id="dlgCancel">Keep editing</button><button class="btn danger" id="dlgOk">Start over</button></div>
+                </div>
+              </div>
+            </main>
+          </div>
+
+          <div class="native" id="native">
+            <h4 id="nativeTitle">Reload site?</h4>
+            <p>Changes that you made may not be saved.</p>
+            <div class="acts"><button class="fill" id="nativeLeave">Reload</button><button id="nativeCancel">Cancel</button></div>
+            <div class="cap">↑ Drawn by the browser, not the app. Its wording can't be customised.</div>
+          </div>
+
+          <div class="flash" id="flash"><span id="flashText">Loading…</span></div>
+        </div>
+        <p class="hint">The mock uses the app's real light-theme colours. Layout is simplified: the real Details panel has more fields, and the preview is the real article.</p>
+      </section>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const pick = (n) => document.querySelector(`input[name=${n}]:checked`).value;
+      const ICON = {
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>',
+        history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+        x: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+        lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+        dot: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>',
+        warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>',
+      };
+      const SAMPLE = { title: "Pom", desc: "Surinamese oven dish of grated pomtajer, chicken and citrus.", prep: "40", cook: "90", serv: "8", ing: 9, steps: 6, stepPhotos: 2, cover: "done" };
+      const EMPTY = { title: "", desc: "", prep: "", cook: "", serv: "", ing: 0, steps: 0, stepPhotos: 0, cover: null };
+
+      let S = { ...SAMPLE, status: "saved", savedAt: new Date(), notice: null, armedUntil: 0 };
+      let saveTimer,
+        armTimer,
+        uploadTimer,
+        undoSnapshot = null;
+
+      const isEmpty = () => !S.title && !S.desc && !S.prep && !S.cook && !S.serv && !S.ing && !S.steps && !S.cover;
+      const hhmm = (d) => d.toTimeString().slice(0, 5);
+      function log(html) {
+        $("log").innerHTML = html;
+      }
+
+      /* ---------------- render ---------------- */
+      function render() {
+        const A = pick("A"),
+          B = pick("B");
+        for (const k of ["title", "desc", "prep", "cook", "serv"]) if (document.activeElement !== $(k)) $(k).value = S[k];
+
+        // B — indicator
+        let statusHtml = "";
+        if (!isEmpty())
+          statusHtml = S.status === "saving" ? `${ICON.clock}<span>Saving…</span>` : `${ICON.check}<span>Draft kept on this device${B === "stepper" ? " · " + hhmm(S.savedAt) : ""}</span>`;
+        $("statusHeader").innerHTML = B === "header" ? statusHtml : "";
+        $("statusStepper").innerHTML = statusHtml;
+        $("statusStepper").classList.toggle("hidden", B !== "stepper" || !statusHtml);
+
+        // Start over button (always there when a draft exists)
+        const sob = $("startOverBtn");
+        sob.classList.toggle("hidden", isEmpty());
+        const armed = Date.now() < S.armedUntil;
+        sob.textContent = armed ? "Click again to clear" : "Start over";
+        sob.className = "btn sm " + (armed ? "armed" : "ghost") + (isEmpty() ? " hidden" : "");
+
+        // A — notice (banner / inline). Toasts are pushed imperatively.
+        const n = S.notice;
+        $("noticeSlot").innerHTML = "";
+        $("sub").innerHTML = "Add a recipe to the site.";
+        if (n && A === "banner") {
+          const cls = n.kind === "expired" || n.dropped ? "med" : "info";
+          const icon = n.kind === "expired" || n.dropped ? ICON.warn : ICON.history;
+          $("noticeSlot").innerHTML =
+            `<div class="banner ${cls}">${icon}<span class="grow">${noticeText(n)}</span>${n.kind === "restored" ? '<button class="btn sm" data-act="startover">Start over</button>' : ""}<button class="x" data-act="dismiss" title="Dismiss">${ICON.x}</button></div>`;
+        }
+        if (n && A === "inline") {
+          $("sub").innerHTML = `${noticeText(n)}${n.kind === "restored" ? ' · <a data-act="startover">Start over</a>' : ""}`;
+        }
+
+        // stepper
+        const done = [!!S.title, S.ing > 0, S.steps > 0];
+        document.querySelectorAll(".st").forEach((el, i) => {
+          el.classList.toggle("done", i < 3 && done[i]);
+          el.classList.toggle("cur", i === 0);
+          el.querySelector(".ic").innerHTML = i < 3 && done[i] ? ICON.check : `<b style="font-size:12px">${i + 1}</b>`;
+        });
+        $("ingCount").textContent = S.ing ? `${S.ing} ingredients` : "None yet";
+        $("stepCount").textContent = S.steps ? `${S.steps} steps` : "None yet";
+
+        const all = done.every(Boolean);
+        $("progressSlot").innerHTML = all
+          ? `<div class="banner easy">${ICON.check}<span class="grow">All three sections are filled in.</span><button class="btn sm primary">Go to Review &amp; Publish</button></div>`
+          : `<div class="banner med">${ICON.lock}<span class="grow">Review &amp; Publish unlocks once <b>${["Details", "Ingredients", "Steps"].filter((_, i) => !done[i]).join(", ")}</b> ${done.filter((d) => !d).length > 1 ? "are" : "is"} complete.</span></div>`;
+
+        // cover + preview
+        const c = $("cover");
+        c.className = "cover" + (S.cover ? " " + S.cover : "");
+        c.innerHTML = S.cover === "done" ? "pom-cover.webp" : S.cover === "busy" ? '<div><div class="spinner"></div>Uploading…</div>' : "Click to add a cover photo";
+        $("pvPh").className = "ph" + (S.cover === "done" ? " done" : "");
+        $("pvT").textContent = S.title || "Untitled recipe";
+        $("pvT").className = "t" + (S.title ? "" : " empty");
+
+        $("picks").textContent = `A ${A} · B ${B} · C ${pick("C")} · D ${pick("D")} · E ${pick("E")}`;
+      }
+
+      function noticeText(n) {
+        if (n.kind === "expired") return `Your draft from ${n.date} was too old to bring back: its photos may already be cleaned up. Starting fresh.`;
+        let t = `<b>Picked up where you left off</b> (draft saved ${n.ago}).`;
+        if (n.dropped) t += " The cover photo was still uploading and didn't make it. Add it again.";
+        return t;
+      }
+
+      function toast(html, { ms = 6000, action, onAction, onEnd } = {}) {
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.innerHTML = `<div class="grow">${html}</div>${action ? `<button class="btn sm">${action}</button>` : ""}<div class="bar" style="animation-duration:${ms}ms"></div>`;
+        $("toasts").appendChild(el);
+        let gone = false;
+        const close = (viaAction) => {
+          if (gone) return;
+          gone = true;
+          el.remove();
+          if (!viaAction && onEnd) onEnd();
+        };
+        if (action)
+          el.querySelector("button").onclick = () => {
+            onAction && onAction();
+            close(true);
+          };
+        setTimeout(() => close(false), ms);
+      }
+      function clearToasts() {
+        $("toasts").innerHTML = "";
+      }
+
+      function showNotice(n) {
+        S.notice = n;
+        if (pick("A") === "toast") {
+          S.notice = null;
+          toast(noticeText(n), n.kind === "restored" ? { action: "Start over", onAction: startOver } : {});
+        }
+        render();
+      }
+
+      /* ---------------- autosave ---------------- */
+      function touched() {
+        S.status = "saving";
+        render();
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          S.status = "saved";
+          S.savedAt = new Date();
+          render();
+        }, 700);
+      }
+      for (const k of ["title", "desc", "prep", "cook", "serv"]) {
+        $(k).addEventListener("input", (e) => {
+          let v = e.target.value;
+          if (k !== "title" && k !== "desc") {
+            v = v.replace(/\D/g, "");
+            e.target.value = v;
+          }
+          S[k] = v;
+          if (S.notice && S.notice.kind === "restored" && pick("A") === "banner") S.notice = null; // typing acknowledges the banner
+          touched();
+        });
+      }
+      $("cover").onclick = () => {
+        if (S.cover === "busy") return;
+        S.cover = "busy";
+        render();
+        clearTimeout(uploadTimer);
+        uploadTimer = setTimeout(() => {
+          if (S.cover === "busy") {
+            S.cover = "done";
+            touched();
+          }
+        }, 2200);
+      };
+
+      /* ---------------- reload / leave ---------------- */
+      function wantsWarning() {
+        const D = pick("D");
+        if (D === "never") return false;
+        if (D === "upload") return S.cover === "busy";
+        return !isEmpty();
+      }
+      function leave(kind, after) {
+        if (wantsWarning()) {
+          $("nativeTitle").textContent = kind === "reload" ? "Reload site?" : "Leave site?";
+          $("nativeLeave").textContent = kind === "reload" ? "Reload" : "Leave";
+          $("native").classList.add("show");
+          $("nativeLeave").onclick = () => {
+            $("native").classList.remove("show");
+            after();
+          };
+          $("nativeCancel").onclick = () => {
+            $("native").classList.remove("show");
+            log(
+              S.cover === "busy"
+                ? "You stayed. The upload finishes in a moment, and then nothing can be lost."
+                : "You stayed. (With autosave on, leaving would have lost nothing. This prompt was pure friction.)"
+            );
+          };
+          return;
+        }
+        after();
+      }
+      function reloadMock(text, then) {
+        clearToasts();
+        $("dlgOvl").classList.remove("show");
+        $("reloadIco").classList.add("spin");
+        $("flash").classList.add("show");
+        $("flashText").textContent = text;
+        setTimeout(() => {
+          $("flash").classList.remove("show");
+          $("reloadIco").classList.remove("spin");
+          then();
+        }, 700);
+      }
+      function restoreFlow(ago) {
+        const had = !isEmpty();
+        const dropped = S.cover === "busy";
+        clearTimeout(uploadTimer);
+        reloadMock("Reloading… then restoring the draft from localStorage", () => {
+          if (!had) {
+            S.notice = null;
+            render();
+            log("Nothing was saved, so there was nothing to restore: an empty wizard.");
+            return;
+          }
+          if (dropped) S.cover = null; // a busy upload can't survive a reload; restore normalises it to "no photo"
+          S.status = "saved";
+          showNotice({ kind: "restored", ago, dropped });
+          log(dropped ? "Restored, minus the photo that was mid-upload. Its half-finished file (if any) is collected by the sweep later." : "Restored, exactly as you left it.");
+        });
+      }
+
+      /* ---------------- start over ---------------- */
+      function clearDraft() {
+        Object.assign(S, EMPTY, { notice: null, status: "saved", armedUntil: 0 });
+        clearTimeout(uploadTimer);
+        render();
+      }
+      function startOver() {
+        if (isEmpty()) return;
+        const C = pick("C");
+        if (C === "dialog") {
+          const photos = (S.cover === "done" ? 1 : 0) + S.stepPhotos;
+          $("dlgList").innerHTML =
+            `<li>"${S.title || "Untitled recipe"}" and its details</li><li>${S.ing} ingredients and ${S.steps} steps</li><li>${photos} uploaded photo${photos === 1 ? "" : "s"}</li>`;
+          $("dlgOvl").classList.add("show");
+          return;
+        }
+        if (C === "undo") {
+          undoSnapshot = { ...S };
+          clearDraft();
+          clearToasts();
+          toast("<b>Draft cleared.</b><small>Photos are deleted when this closes.</small>", {
+            ms: 8000,
+            action: "Undo",
+            onAction: () => {
+              Object.assign(S, undoSnapshot, { notice: null });
+              undoSnapshot = null;
+              render();
+              log("Undone: everything is back, photos included.");
+            },
+            onEnd: () => {
+              undoSnapshot = null;
+              log("Undo window closed: the draft's photos are removed from storage now.");
+            },
+          });
+          return;
+        }
+        // twice
+        if (Date.now() < S.armedUntil) {
+          clearDraft();
+          log("Cleared on the second click.");
+          return;
+        }
+        S.armedUntil = Date.now() + 3000;
+        render();
+        clearTimeout(armTimer);
+        armTimer = setTimeout(render, 3050);
+      }
+      $("startOverBtn").onclick = startOver;
+      $("dlgCancel").onclick = () => $("dlgOvl").classList.remove("show");
+      $("dlgOk").onclick = () => {
+        $("dlgOvl").classList.remove("show");
+        clearDraft();
+        log("Cleared. The draft's photos are removed from storage right away.");
+      };
+      document.addEventListener("click", (e) => {
+        const act = e.target.closest("[data-act]")?.dataset.act;
+        if (act === "startover") startOver();
+        if (act === "dismiss") {
+          S.notice = null;
+          render();
+        }
+      });
+
+      /* ---------------- scenarios ---------------- */
+      const SCEN = {
+        refresh: () => leave("reload", () => restoreFlow("a few seconds ago")),
+        later: () => leave("leave", () => restoreFlow("2 hours ago")),
+        upload: () => {
+          if (isEmpty()) Object.assign(S, SAMPLE);
+          clearTimeout(uploadTimer);
+          S.cover = "busy";
+          render();
+          log("Cover photo uploading… refreshing in a moment.");
+          uploadTimer = setTimeout(() => {
+            if (S.cover === "busy") {
+              S.cover = "done";
+              touched();
+            }
+          }, 4000);
+          setTimeout(() => leave("reload", () => restoreFlow("a few seconds ago")), 900);
+        },
+        old: () => {
+          const had = !isEmpty();
+          reloadMock("Nine days later… reading localStorage", () => {
+            Object.assign(S, EMPTY, { notice: null });
+            if (had && pick("E") === "notice") showNotice({ kind: "expired", date: "Wed 9 Dec" });
+            else render();
+            log(had ? "The draft was older than 6 days, so it was thrown away." : "There was no draft to expire.");
+          });
+        },
+        startover: () => {
+          if (isEmpty()) {
+            log("The draft is already empty. Reset the mock first.");
+            return;
+          }
+          startOver();
+        },
+        save: () => {
+          if (isEmpty()) {
+            log("Nothing to publish. Reset the mock first.");
+            return;
+          }
+          clearToasts();
+          $("path").textContent = "/admin/preview/pom";
+          reloadMock("Saved ✓ → redirected to /admin/preview/pom", () => {
+            Object.assign(S, EMPTY, { notice: null });
+            reloadMock("…clicked Create Recipes in the sidebar", () => {
+              $("path").textContent = "/admin/create";
+              render();
+              log("The successful save cleared both the stored draft and the hidden one Next kept alive, so Create starts empty. (Without this, the old recipe would still be filled in.)");
+            });
+          });
+        },
+        sample: () => {
+          clearToasts();
+          Object.assign(S, SAMPLE, { notice: null, status: "saved", savedAt: new Date() });
+          render();
+          log("");
+        },
+      };
+      document.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => SCEN[b.dataset.s]()));
+      document.querySelectorAll("input[type=radio]").forEach((r) => r.addEventListener("change", render));
+
+      render();
+    </script>
+  </body>
+</html>
