@@ -518,8 +518,8 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
   const reviewTitle = stepTitle(3, edit !== null);
 
   return (
-    // pt-6 and the h1's leading-8 line the title up with the rail's "Admin" row: see AdminPageHeader.
-    <div className="mx-auto w-full max-w-7xl px-6 pt-6 pb-8">
+    // The h1's leading-8 matches AdminPageHeader's title; the layout's shell supplies the frame and padding.
+    <div className="w-full">
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
         {edit ? (
           <>

@@ -37,7 +37,7 @@ async function PreviewContent({ params }: Props) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-4 border-b border-border bg-foreground/5 px-6 py-4">
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
         {/* Same variants the manage table uses, so a recipe's status reads identically in both places. */}
         <Badge variant={recipe.published ? "secondary" : "outline"}>{recipe.published ? "Published" : "Draft"}</Badge>
 
@@ -79,7 +79,7 @@ async function PreviewContent({ params }: Props) {
 function PreviewFallback() {
   return (
     <div className="w-full">
-      <div className="flex flex-wrap items-center gap-4 border-b border-border bg-foreground/5 px-6 py-4">
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
         <Skeleton className="h-6 w-24 rounded-full bg-foreground/8" />
         <Skeleton className="h-4 w-72 bg-foreground/8" />
       </div>

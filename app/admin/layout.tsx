@@ -7,7 +7,6 @@ import AdminSidebar from "./_components/AdminSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
-import PlainPage from "@/components/scrapbook/PlainPage";
 
 /**
  * One gate for everything under /admin. Put new owner-only routes below this segment rather
@@ -18,9 +17,21 @@ import PlainPage from "@/components/scrapbook/PlainPage";
  * being mounted: a Tooltip without a provider throws, and toast() without a Toaster silently
  * does nothing. Until now both existed only in app/dev/layout.tsx.
  *
+ * Admin sits on the same kraft album page as the public site, with no PlainPage opt-out: the
+ * owner's screens are plainer than the album but share its ground, so the navbar, the page and the
+ * footer read as one surface. Everything admin puts on that ground is a white card (the rail, the
+ * table, the wizard panels), and its inputs are white pills — exactly what /recipes already puts on
+ * kraft. /dev still opts out.
+ *
+ * The shell is the public pages' centred max-w-7xl px-6 frame, so the rail card's left edge lines
+ * up under the navbar's logo. Pages inside it add no horizontal padding or max-width of their own.
+ *
  * min-h-0 cancels SidebarProvider's own min-h-svh, which would otherwise push the footer a full
- * viewport down. Nothing here has to claim the height: <main> is a single-1fr-row grid, so this
- * shell is stretched to fill it — see app/layout.tsx.
+ * viewport down. min-w-0 is the same fix sideways: <main> is a grid, and a grid item will not
+ * shrink below its content's width, so on a narrow window the table widened the whole page.
+ * items-start keeps the rail card its own height instead of stretching to the
+ * content's: a full-height column has a bottom edge that has to line up with the footer, a card
+ * does not.
  *
  * The content region is a plain div rather than SidebarInset because that renders a <main>, and
  * <main> may not nest. It is also where Toaster is mounted — see the note there before hoisting it.
@@ -36,22 +47,20 @@ export default function AdminLayout({
         <AdminGate />
       </Suspense>
 
-      {/* Admin stays on the plain tokens, not the public site's kraft album page. */}
-      <PlainPage />
-
       {/* SidebarProvider spreads ...style after its own defaults, so overriding the width
           here beats fighting tailwind-merge over a w-* class on the rail itself. */}
-      <SidebarProvider className="min-h-0" style={{ "--sidebar-width": "14rem" } as React.CSSProperties}>
+      <SidebarProvider className="mx-auto min-h-0 min-w-0 max-w-7xl items-start gap-6 px-6 pt-8 pb-12" style={{ "--sidebar-width": "14rem" } as React.CSSProperties}>
         {/* AdminSidebar calls usePathname() to mark the active row. On a static route the pathname
             is known at build time, but on a dynamic one (/admin/preview/[slug]) it is request data
             — and with cacheComponents that fails the build unless it sits behind a boundary. The
-            fallback reserves the rail's width so the content doesn't jump when it resolves. */}
-        <Suspense fallback={<div className="w-(--sidebar-width) shrink-0 border-r border-sidebar-border bg-sidebar" />}>
+            fallback is the empty card at the rail's width, so the content doesn't jump when it resolves. */}
+        <Suspense fallback={<div className="h-64 w-(--sidebar-width) shrink-0 rounded-xl border border-border bg-card shadow-sm" />}>
           <AdminSidebar />
         </Suspense>
 
-        {/* flex column so a page can claim the region's height with flex-1 rather than a percentage */}
-        <div className="flex flex-1 flex-col">
+        {/* flex column so a page can claim the region's height with flex-1 rather than a percentage.
+            min-w-0 lets a wide table scroll inside its card instead of pushing the row wider. */}
+        <div className="flex min-w-0 flex-1 flex-col self-stretch">
           <TooltipProvider>{children}</TooltipProvider>
 
           {/* Mounted inside the shell, not as a sibling of it. sonner's <Toaster> renders an in-flow

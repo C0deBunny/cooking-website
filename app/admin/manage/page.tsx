@@ -20,7 +20,7 @@ import AdminPageHeader from "../_components/AdminPageHeader";
  */
 export default function ManageRecipesPage() {
   return (
-    <section className="mx-auto w-full max-w-7xl flex-1 px-6 pt-6 pb-12 text-foreground">
+    <section className="w-full flex-1 text-foreground">
       <AdminPageHeader
         title="Manage recipes"
         description="Every recipe, drafts included."

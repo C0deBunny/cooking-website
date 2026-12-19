@@ -7,6 +7,18 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-19 (admin onto the kraft)
+
+- Did: reversed the "admin stays plain" default at the owner's request — on plain cream, under the
+  torn kraft-era navbar and footer, admin read as a different site, and the full-height tinted rail
+  ended short of the footer. `app/admin/layout.tsx` no longer renders `<PlainPage />`; the shell is
+  the public `max-w-7xl px-6` frame; the rail is a sticky white card (`bg-card`, its own height) so
+  it has no bottom edge to align; pages dropped their own frame; the preview's status strip is a
+  card. No decoration: admin shares the ground, not the kit. `/dev` still opts out. Also fixed the
+  `/admin/manage` horizontal overflow noted below (`min-w-0` on the shell, a grid item of `<main>`).
+- Verified: Playwright on /admin/manage, /admin/create, /admin/tags, /admin/preview/[slug] at 1430,
+  /admin/manage dark and at 820 (no page overflow; the table scrolls in its card).
+
 ## 2026-12-19 (refinements)
 
 - Did: committed the first build (d684948). Fixed the background vanishing on public pages after a

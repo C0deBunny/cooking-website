@@ -3,15 +3,10 @@ import type { ReactNode } from "react";
 
 /**
  * The top of every admin page: title, one line of description, and the page's main action on the
- * right. No tinted band (refinements 06 B): the alignment is the design. Three things line up, and
- * all three are numbers kept in step by hand:
- *
- * - **Top:** pages start their content at `pt-6`, and the rail's "Admin" row in AdminSidebar sits
- *   at the same `pt-6`. Both rows are `h-8`/`leading-8` tall, so the title and "Admin" share a line.
- * - **Left:** the header and the table or wizard below it sit in the same `max-w-7xl px-6`
- *   container, so the title starts where the content does.
- * - **Logo:** under /admin the navbar's row goes full-width with the rail's `px-3`
- *   (`body:has([data-plain-page])` in app/globals.css), so the logo sits over the rail's icons.
+ * right. No tinted band (refinements 06 B). It sits straight on the album's kraft, like the
+ * public pages' text, at the top of the content column that app/admin/layout.tsx frames: the page
+ * adds no padding of its own, so the title starts where the table or wizard below it does, and its
+ * top lines up with the rail card's.
  *
  * The recipe wizard draws its own header (it changes with edit mode) but follows the same sizes.
  */
