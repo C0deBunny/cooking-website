@@ -57,8 +57,9 @@ way:
 | A server action bound to `<form action={…}>` | `app/admin/create/page.tsx`                                                                                                                         |
 | `usePathname()` in a client component        | `AdminSidebar`                                                                                                                                      |
 | `crypto.randomUUID()` while rendering        | `recipe-wizard/draft.ts` — `newStep()`, reached from `RecipeWizard`'s `useState(() => emptyDraft())` initialiser (until the autosave's client gate) |
+| `useSearchParams()` in a client component    | `app/recipes/_components/RecipeBrowser.tsx` — inside a `Suspense` whose fallback is the full recipe grid, see below                                 |
 
-Three of those are worth expanding, because the cause is not where the symptom is:
+Four of those are worth expanding, because the cause is not where the symptom is:
 
 - **The create page's boundary has to wrap the whole wizard**, even though the `<form>` is four
   levels down in the Review panel. `useActionState` is called at the wizard's root, where the draft
@@ -86,6 +87,25 @@ Three of those are worth expanding, because the cause is not where the symptom i
   `WizardSkeleton` until a `useSyncExternalStore` check says it is in the browser, so the server and
   hydration passes never reach `emptyDraft()` or `useActionState`. The boundary is kept as a
   backstop: without it, that client gate would silently become the thing keeping the build green.
+
+- **`useSearchParams()` passes the build with the wrong fallback, and then ships an empty page.**
+  The build only insists that a `Suspense` boundary exists; it says nothing about what the fallback
+  holds, and dev never suspends on it at all. On `/recipes` the fallback _is_ the static shell —
+  what every visitor receives first — so it must be the full unfiltered grid, never a spinner or a
+  skeleton copied from `app/admin/manage/page.tsx`. Check with `npm run build` and view-source on
+  `.next/server/app/recipes.html`, not in `npm run dev`. Two further consequences:
+  - **Where the boundary renders depends on the layout, not on the page.** Next's docs say a
+    `useSearchParams` boundary renders in the browser only — but only when the rest of the route
+    is prerendered. The navbar reads cookies, so every route here has request data somewhere, and
+    the boundary is rendered on the server per request with the real search params instead (a
+    postponed hole in the `.html`, no `BAILOUT_TO_CLIENT_SIDE_RENDERING`). So a component under it
+    must not read `window` or `localStorage` while rendering — it would throw on the server — and
+    were the layout ever to stop reading cookies, the fallback would become the page's only HTML.
+  - **Writing the URL back with `history.replaceState` needs a debounce.** Safari throws past 100
+    calls in 10 seconds, and Next's patched `replaceState` doubles each call. `RecipeBrowser` also
+    compares the address bar with the last string it _wrote_, not with its state, to tell its own
+    writes from someone else's navigation — `useSearchParams` reflects a `replaceState` only inside
+    a later transition, so comparing against it eats keystrokes.
 
 **There is no route-level escape hatch.** `export const dynamic = "force-dynamic"` is rejected
 outright with "not compatible with `nextConfig.cacheComponents`". `Suspense` is the mechanism.

@@ -247,6 +247,11 @@ leaves photos to the sweep; never delete a draft's paths, a saved recipe may sha
   that reaches one without a `Suspense` frame above it. `recipe-wizard/draft.ts` calls it; the
   wizard's client gate now keeps it (and `useActionState`) out of prerender, but the
   `/admin/create` boundary still wraps the whole wizard as a backstop — don't narrow it.
+- **`useSearchParams()` needs `Suspense` too, and the build doesn't check the fallback.** On
+  `/recipes` the fallback _is_ the static shell, so it must be the full unfiltered grid — a skeleton
+  passes the build and ships a page with no recipes. Dev never shows this; check with `npm run build`
+  and view-source. Because the navbar reads cookies, that boundary also renders on the server per
+  request, so nothing under it may touch `window` while rendering.
 - **There is no route-level escape hatch.** `export const dynamic = "force-dynamic"` is rejected
   under `cacheComponents`. When a build fails this way, `next build --debug-prerender` names the
   component; the default trace usually doesn't.

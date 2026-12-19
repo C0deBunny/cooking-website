@@ -1,6 +1,7 @@
 // import lib
 import { z } from "zod";
 import { IMAGE_PATH_PATTERN } from "@/lib/supabase/storage";
+import { Constants } from "@/types/database";
 
 // import types
 import type { RecipeDifficulty } from "@/types/recipes";
@@ -204,3 +205,59 @@ export const publishToggleSchema = z.object({
 export type RecipeMutationState = {
   error?: string;
 };
+
+/**
+ * The slider stops for the /recipes "Max time" filter, in minutes. Uneven on purpose: the short
+ * times most people filter by would otherwise be squeezed into one end of the track (decision 6 of
+ * docs/plans/recipes-search-filter). "Any" is not a stop — it is the absence of one, `null` below.
+ *
+ * Lives here rather than beside the slider because the URL schema has to reject a `max` that is not
+ * one of these, and a schema in lib/ must not import from a route's `_components/`.
+ */
+export const MAX_TIME_STOPS = [15, 30, 45, 60, 90, 120, 180] as const;
+
+export type MaxTimeStop = (typeof MAX_TIME_STOPS)[number];
+
+/**
+ * The longest search the /recipes URL keeps. The search box's `maxLength` reads this too, and the
+ * two must agree: a typed query the URL schema would shorten never matches its own URL, and the
+ * browser's URL sync would then cut the box back on every keystroke.
+ */
+export const MAX_QUERY_LENGTH = 100;
+
+/**
+ * The /recipes search and filter state, parsed out of the URL (`?q=…&difficulty=easy,medium&max=45`).
+ *
+ * **The URL is user input.** Anyone can hand-edit it or follow a stale link, so every field is
+ * parsed on its own and falls back to "no filter" through `.catch` rather than failing the whole
+ * object: `?max=abc&difficulty=easy` still filters by difficulty. Nothing here throws.
+ *
+ * - `q` is kept as typed (not trimmed — the search box is controlled from it) and capped at
+ *   `MAX_QUERY_LENGTH`. The cap counts UTF-16 units, so it can cut an emoji in half; the dangling
+ *   half-surrogate is dropped, or `encodeURIComponent` would throw on it when the URL is written back.
+ * - `difficulty` keeps only real enum values, deduped, in enum order — so `hard,EASY,spicy,easy`
+ *   becomes `["easy", "hard"]` and the URL written back is canonical.
+ * - `max` must be one of the stops, compared as a string so `45.0`, ` 45` and `4.5e1` are refused
+ *   rather than coerced into something the slider cannot show.
+ *
+ * Feed it plain strings or `undefined`: `{ q: params.get("q") ?? undefined, … }`.
+ */
+export const recipeFiltersSchema = z.object({
+  q: z
+    .string()
+    .transform((value) => value.slice(0, MAX_QUERY_LENGTH).replace(/[\uD800-\uDBFF]$/, ""))
+    .catch(""),
+  difficulty: z
+    .string()
+    .transform((value) => {
+      const wanted = value.split(",").map((part) => part.trim().toLowerCase());
+      return Constants.public.Enums.recipe_difficulty.filter((difficulty) => wanted.includes(difficulty));
+    })
+    .catch([]),
+  max: z
+    .string()
+    .transform((value) => MAX_TIME_STOPS.find((stop) => String(stop) === value) ?? null)
+    .catch(null),
+});
+
+export type RecipeFilters = z.output<typeof recipeFiltersSchema>;
