@@ -99,6 +99,9 @@ function subscribeToNothing() {
 const isBrowser = () => true;
 const isServer = () => false;
 
+/** What `saveRecipe` returned, plus the payload string it was answering — see `saveError`. */
+type WizardFormState = RecipeFormState & { submitted?: string };
+
 function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
   /* ---------------------------------------------------------------------------------------- *
    * Create or edit
@@ -173,9 +176,12 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
 
   // Here rather than in ReviewPanel so a returned error outlives that panel: a slug collision
   // sends the user back to Details, which unmounts Review and would take the message with it.
-  const [state, formAction, isPending] = useActionState<RecipeFormState, FormData>(async (previous, formData) => {
+  //
+  // A returned error comes back stamped with the exact payload string that was refused —
+  // `saveError` below uses it to show the error only while that is still what is on screen.
+  const [state, formAction, isPending] = useActionState<WizardFormState, FormData>(async (previous, formData) => {
     try {
-      return await saveRecipe(previous, formData);
+      return { ...(await saveRecipe(previous, formData)), submitted: String(formData.get("payload")) };
     } catch (error) {
       if (isRedirectTo(error, "/admin/preview/")) {
         if (edit) {
@@ -331,6 +337,19 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
   // recipe's id, which makes the save an update of that row, and its notes (see `toPayload`).
   const payload = useMemo(() => toPayload(draft, edit?.recipe), [draft, edit]);
   const preview = useMemo(() => toPreview(draft), [draft]);
+
+  // Serialised once, here: Review's hidden input submits this exact string, and the error check
+  // below compares against it, so "the payload that was refused" and "the payload on screen" are
+  // the same kind of value by construction rather than two stringifications that happen to agree.
+  const payloadJson = useMemo(() => JSON.stringify(payload), [payload]);
+
+  // The server's verdict on a submit holds for *that* payload only. `state` changes on the next
+  // submit and never otherwise, so without this a refused save's message stays under Save after
+  // the field it names is fixed, after Discard, and — because it outranks the live address check
+  // in ReviewPanel — in place of "already taken" when the title then collides. Any change to what
+  // would be submitted hides it; putting the refused recipe back brings it back, which is true.
+  // `state.takenSlug` needs no such guard: it already clears itself by comparing slugs.
+  const saveError = state.error !== undefined && state.submitted === payloadJson ? state.error : null;
 
   const complete = useMemo(() => [detailsSchema.safeParse(payload).success, ingredientsSchema.safeParse(payload).success, stepsSchema.safeParse(payload).success], [payload]);
 
@@ -613,9 +632,9 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
           {step === 3 ? (
             <ReviewPanel
               draft={draft}
-              payload={payload}
+              payloadJson={payloadJson}
               preview={preview}
-              state={state}
+              saveError={saveError}
               slugTaken={slugTaken}
               uploading={uploading}
               failedPhotos={failedPhotos}

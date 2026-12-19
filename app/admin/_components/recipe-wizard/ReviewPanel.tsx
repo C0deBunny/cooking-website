@@ -12,14 +12,17 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 // import types
 import type { Draft } from "./draft";
-import type { RecipeFormState, RecipeInput } from "@/lib/recipes/schema";
 import type { RecipeView } from "@/types/recipes";
 
 type Props = {
   draft: Draft;
-  payload: RecipeInput;
+
+  /** The payload, already serialised — submitted as-is, and what `saveError` was checked against. */
+  payloadJson: string;
   preview: RecipeView;
-  state: RecipeFormState;
+
+  /** The last save's error, only while the payload on screen is the one it refused. */
+  saveError: string | null;
   slugTaken: boolean;
 
   /** Any photo still uploading. Blocks the save, because the payload would omit it. */
@@ -85,7 +88,7 @@ type Props = {
  * stepper still shows it without its ✓, and Save gets the schema's own message back from the
  * server — the same words, from the same `recipeSchema`, that a ✓ would have been checking.
  */
-export default function ReviewPanel({ draft, payload, preview, state, slugTaken, uploading, failedPhotos, formAction, isPending, edit, onPatch, onBack, onBackToDetails }: Props) {
+export default function ReviewPanel({ draft, payloadJson, preview, saveError, slugTaken, uploading, failedPhotos, formAction, isPending, edit, onPatch, onBack, onBackToDetails }: Props) {
   const slug = slugify(draft.title);
 
   // The bar's reason to exist. It absorbs the old publish switch's helper text and upgrades it:
@@ -98,9 +101,10 @@ export default function ReviewPanel({ draft, payload, preview, state, slugTaken,
   // the opposite of the one thing about slugs that actually bites (decision 3).
   const destination = `${draft.published ? "/recipes" : "/admin/preview"}/${slug || "…"}`;
 
-  // A collision the live check caught has no `state.error` behind it — nothing has been submitted
-  // yet. Both paths report it through the same helper so the wording cannot drift.
-  const error = state.error ?? (slugTaken ? slugTakenMessage(slug) : null);
+  // A collision the live check caught has no `saveError` behind it — nothing has been submitted
+  // yet. Both paths report it through the same helper so the wording cannot drift. `saveError` can
+  // outrank the live check only because it is already null once the refused payload is edited.
+  const error = saveError ?? (slugTaken ? slugTakenMessage(slug) : null);
 
   // Where the failed-photo alert's button goes, read off the draft rather than off `failedPhotos`'
   // written labels — the cover field lives on Details and every step photo on Method, so one fixed
@@ -178,7 +182,7 @@ export default function ReviewPanel({ draft, payload, preview, state, slugTaken,
 
             {/* The form starts here and wraps nothing but the toggle, the payload and Save. */}
             <form action={formAction} className="flex items-center gap-3">
-              <input type="hidden" name="payload" value={JSON.stringify(payload)} />
+              <input type="hidden" name="payload" value={payloadJson} />
 
               {/* A segmented pair rather than a `Switch`: a lone switch's state is only readable if
                   you already know which way is "on", and this is the last screen before a live URL
