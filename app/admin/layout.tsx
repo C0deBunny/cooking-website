@@ -37,7 +37,9 @@ export default function AdminLayout({
 
       {/* SidebarProvider spreads ...style after its own defaults, so overriding the width
           here beats fighting tailwind-merge over a w-* class on the rail itself. */}
-      <SidebarProvider className="min-h-0" style={{ "--sidebar-width": "14rem" } as React.CSSProperties}>
+      {/* data-plain-page takes the public site's kraft album page off <body> while admin is
+          mounted: admin stays on the plain tokens. The rule is in app/globals.css. */}
+      <SidebarProvider data-plain-page className="min-h-0" style={{ "--sidebar-width": "14rem" } as React.CSSProperties}>
         {/* AdminSidebar calls usePathname() to mark the active row. On a static route the pathname
             is known at build time, but on a dynamic one (/admin/preview/[slug]) it is request data
             — and with cacheComponents that fails the build unless it sits behind a boundary. The

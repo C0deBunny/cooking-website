@@ -12,7 +12,10 @@ export default function DevLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <TooltipProvider>
-      {children}
+      {/* data-plain-page takes the public site's kraft album page off <body> (the rule is in
+          app/globals.css): the gallery shows components on the plain tokens they are built for.
+          TooltipProvider renders no element, so the marker needs this div. */}
+      <div data-plain-page>{children}</div>
       {/* Neither of these is mounted in the root layout. Scoping them here means the tooltip and
           toast specimens work without changing what every other route renders. */}
       <Toaster />

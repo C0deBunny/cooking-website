@@ -313,7 +313,12 @@ line it never registers, and nothing reports it.
   `cache()` so navbar, footer and pages share one `auth.getUser()` per request.
 - Tailwind v4 (CSS-first, no `tailwind.config`). Use the semantic tokens from `app/globals.css`
   (`bg-foreground/5`, `text-foreground`) rather than raw colors.
-- Page shell pattern: `<section>` wrapper → tinted header band → `max-w-7xl mx-auto px-6 py-12` body.
+- Page shell pattern: `<section>` wrapper → header → `max-w-7xl mx-auto px-6 py-12` body. On the
+  public pages a header band must tint with `transparent`, never end in `--background` — that paints
+  a cream slab over the kraft (`RECIPE_BAND_TINT`); `/recipes` drops the band for a `PaperStrip`
+  title. **The public pages are a scrapbook album:** the decoration kit is `components/scrapbook/`,
+  its rules are in [docs/plans/scrapbook-album-theme/](docs/plans/scrapbook-album-theme/plan.md),
+  and `/admin` and `/dev` opt out with `data-plain-page` (rule in `app/globals.css`).
 - Filenames are inconsistent (`heroSection.tsx` vs `RecipeCard.tsx`). Prefer PascalCase for new
   files; don't churn existing ones.
 

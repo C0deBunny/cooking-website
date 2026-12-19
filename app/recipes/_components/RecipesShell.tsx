@@ -1,6 +1,11 @@
 // import lib
 import { Search, SlidersHorizontal } from "lucide-react";
 
+// import components
+import PaperStrip from "@/components/scrapbook/PaperStrip";
+import Washi from "@/components/scrapbook/Washi";
+import { PenSquiggle } from "@/components/scrapbook/PenMarks";
+
 // import types
 import type { ReactNode } from "react";
 
@@ -12,16 +17,23 @@ import type { ReactNode } from "react";
  * static shell, and it must never touch `useSearchParams` — that is the very thing the boundary is
  * there to contain.
  *
- * Page-shell pattern: `<section>` → tinted header band → `max-w-7xl` body.
+ * Page-shell pattern, album edition: `<section>` → header on the album page itself (no tinted band;
+ * the kraft is the surface — scrapbook-album-theme) → `max-w-7xl` body. The title is a cut-out
+ * paper strip, taped down, with a pen squiggle under it. The decorations are server-rendered SVG
+ * and CSS, so they keep this file free of hooks.
  */
 export default function RecipesShell({ controls, children }: { controls: ReactNode; children: ReactNode }) {
   return (
     <section className="w-full text-foreground">
-      <div className="bg-foreground/5 w-full">
-        <div className="w-full max-w-7xl mx-auto px-6 py-8">
-          <h1 className="text-4xl font-bold text-center">Recipes</h1>
-          <div className="mx-auto mt-6 flex w-full max-w-2xl items-center gap-2">{controls}</div>
-        </div>
+      <div className="w-full max-w-7xl mx-auto px-6 pt-12 pb-4">
+        <h1 className="text-center">
+          <PaperStrip className="relative mx-auto -rotate-1 px-6 text-4xl">
+            <Washi pattern="mint" className="-top-3 -right-8 w-20 rotate-[24deg]" />
+            Recipes
+          </PaperStrip>
+        </h1>
+        <PenSquiggle className="mx-auto mt-3 w-40 text-album-pen" />
+        <div className="mx-auto mt-8 flex w-full max-w-2xl items-center gap-2">{controls}</div>
       </div>
 
       <div className="w-full max-w-7xl mx-auto px-6 py-12">{children}</div>

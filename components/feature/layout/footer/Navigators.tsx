@@ -13,7 +13,7 @@ export default async function Navigators() {
     <>
       <Link href="/" className="mr-6 flex items-center gap-2">
         <Image src="/logo.png" alt="Chique's Swiet Mofo" width={128} height={128} className="h-10 w-auto mr-1" />
-        <span className="text-lg font-semibold text-foreground leading-none">{`Chique's Swiet Mofo`}</span>
+        <span className="font-hand text-xl leading-none font-bold text-album-ink">{`Chique's Swiet Mofo`}</span>
       </Link>
 
       <div className="flex items-center gap-6">

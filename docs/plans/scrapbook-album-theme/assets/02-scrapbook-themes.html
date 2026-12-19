@@ -1,0 +1,2592 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scrapbook themes for Chique's Swiet Mofo</title>
+    <style>
+      /* ───────────── Gallery chrome (dark, neutral) ───────────── */
+      :root {
+        --g-bg: #111214;
+        --g-panel: #1a1b1f;
+        --g-line: #2b2d33;
+        --g-fg: #ececf0;
+        --g-muted: #9a9ca6;
+        --g-accent: #f2a541;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--g-bg);
+        color: var(--g-fg);
+        font:
+          15px/1.55 "Segoe UI",
+          system-ui,
+          sans-serif;
+        padding-bottom: 110px;
+      }
+      .top {
+        max-width: 1340px;
+        margin: 0 auto;
+        padding: 44px 28px 14px;
+      }
+      .top h1 {
+        font-size: 34px;
+        margin: 0 0 8px;
+        letter-spacing: -0.01em;
+      }
+      .top p {
+        color: var(--g-muted);
+        margin: 0 0 8px;
+        max-width: 96ch;
+      }
+      .top p b {
+        color: var(--g-fg);
+      }
+      .chips {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(17, 18, 20, 0.92);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--g-line);
+      }
+      .chips .in {
+        max-width: 1340px;
+        margin: 0 auto;
+        padding: 10px 28px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .chips a {
+        color: var(--g-fg);
+        text-decoration: none;
+        font-size: 13px;
+        padding: 5px 11px;
+        border: 1px solid var(--g-line);
+        border-radius: 999px;
+        display: inline-flex;
+        gap: 7px;
+        align-items: center;
+      }
+      .chips a:hover {
+        border-color: var(--g-muted);
+      }
+      .chips a i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .chips a.starred {
+        border-color: var(--g-accent);
+        color: var(--g-accent);
+      }
+      .theme {
+        max-width: 1340px;
+        margin: 0 auto;
+        padding: 50px 28px 20px;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 36px;
+        scroll-margin-top: 60px;
+      }
+      .info .num {
+        font:
+          700 13px Consolas,
+          monospace;
+        color: var(--g-muted);
+        letter-spacing: 0.1em;
+      }
+      .info h2 {
+        font-size: 28px;
+        margin: 2px 0 0;
+        letter-spacing: -0.01em;
+      }
+      .info .nl {
+        color: var(--g-muted);
+        font-style: italic;
+        margin: 0 0 6px;
+      }
+      .info .sub {
+        margin: 0 0 16px;
+        color: #cfd0d6;
+      }
+      .sw {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+      .sw div {
+        width: 50px;
+      }
+      .sw b {
+        display: block;
+        height: 40px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .sw span {
+        display: block;
+        font:
+          10.5px/1.3 Consolas,
+          monospace;
+        color: var(--g-muted);
+        margin-top: 4px;
+        word-break: break-all;
+      }
+      .info dl {
+        margin: 0;
+        display: grid;
+        gap: 12px;
+      }
+      .info dt {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--g-muted);
+      }
+      .info dd {
+        margin: 3px 0 0;
+        font-size: 14px;
+      }
+      .pieces {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 5px;
+      }
+      .pc {
+        background: none;
+        border: 1px dashed #4a4d56;
+        color: #d6d7dc;
+        font:
+          12.5px "Segoe UI",
+          sans-serif;
+        padding: 3px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .pc:hover {
+        border-color: var(--g-muted);
+      }
+      .pc.on {
+        border: 1px solid var(--g-accent);
+        color: var(--g-accent);
+        background: rgba(242, 165, 65, 0.08);
+      }
+      .effort {
+        display: inline-flex;
+        gap: 4px;
+        vertical-align: -1px;
+        margin-right: 6px;
+      }
+      .effort i {
+        width: 18px;
+        height: 8px;
+        border-radius: 2px;
+        background: var(--g-line);
+      }
+      .effort i.on {
+        background: var(--g-accent);
+      }
+      .star {
+        margin-top: 18px;
+        background: none;
+        border: 1px solid var(--g-line);
+        color: var(--g-fg);
+        padding: 8px 14px;
+        border-radius: 999px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .star:hover {
+        border-color: var(--g-muted);
+      }
+      .star.on {
+        border-color: var(--g-accent);
+        color: var(--g-accent);
+      }
+      .frame {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--g-line);
+        box-shadow: 0 30px 60px -30px #000;
+        align-self: start;
+      }
+      .chrome {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: #25262b;
+        padding: 9px 12px;
+      }
+      .chrome i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #45474f;
+      }
+      .chrome .url {
+        margin-left: 12px;
+        flex: 1;
+        max-width: 340px;
+        background: #17181b;
+        color: var(--g-muted);
+        font-size: 12px;
+        padding: 3px 12px;
+        border-radius: 6px;
+      }
+      .shortlist {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        background: #1d1e22;
+        border-top: 1px solid var(--g-line);
+        padding: 12px 28px;
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-wrap: wrap;
+      }
+      .shortlist b {
+        color: var(--g-accent);
+        font-weight: 600;
+      }
+      .shortlist button {
+        background: var(--g-accent);
+        color: #1a1205;
+        border: 0;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font:
+          600 13px "Segoe UI",
+          sans-serif;
+        cursor: pointer;
+      }
+      .shortlist button[disabled] {
+        opacity: 0.4;
+        cursor: default;
+      }
+      @media (max-width: 1140px) {
+        .theme {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ───────────── Mockup base: today's recipe card is the constant ───────────── */
+      .site {
+        --ink: #2e49a8;
+        --pen: "Segoe Print", "Ink Free", cursive;
+        --paper: #fdf8ec;
+        --frame: rgb(181 101 29/0.7);
+        --lbl: #b5651d;
+        --pmuted: #6b5f52;
+        --wobble: 255px 15px 225px 15px/15px 225px 15px 255px;
+        --easy: #256b3a;
+        --easy-bg: #d7efdc;
+        --med: #8a4b0f;
+        --med-bg: #fbe3c2;
+        --hard: #9b1c1c;
+        --hard-bg: #f9dcdc;
+        --shirt: #c2410c;
+        --pbg1: #e9dcc8;
+        --pbg2: #d6c3a6;
+        position: relative;
+        overflow: hidden;
+        font:
+          14px/1.5 "Segoe UI",
+          sans-serif;
+        color: var(--fg);
+        background: var(--bg);
+      }
+      .site * {
+        box-sizing: border-box;
+      }
+      .site a {
+        color: inherit;
+        text-decoration: none;
+        cursor: default;
+      }
+      .site h1,
+      .site h2,
+      .site p {
+        margin: 0;
+      }
+      .site .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 30px;
+        position: relative;
+        z-index: 5;
+      }
+      .navlinks {
+        display: flex;
+        gap: 18px;
+        font-size: 13px;
+        align-items: center;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 24px;
+        padding: 40px 32px 50px;
+        position: relative;
+        align-items: center;
+      }
+      .favs {
+        padding: 42px 32px 58px;
+        position: relative;
+      }
+      .sec-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 40px;
+        position: relative;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+      }
+
+      .rc {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        border-radius: 4px;
+        box-shadow: 0 8px 10px -2px rgb(0 0 0/0.18);
+      }
+      .rc:nth-child(1) {
+        rotate: -2deg;
+      }
+      .rc:nth-child(2) {
+        rotate: 1.5deg;
+      }
+      .rc:nth-child(3) {
+        rotate: -1deg;
+      }
+      .rc .paper {
+        position: relative;
+        flex: 1;
+        background: var(--paper);
+        border-radius: 4px;
+        padding: 12px;
+        color: var(--pmuted);
+      }
+      .rc .paper::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border: 3px double var(--frame);
+        border-radius: 4px;
+        pointer-events: none;
+      }
+      .rc .photo {
+        aspect-ratio: 1;
+        border-radius: 2px;
+      }
+      .rc .ruled {
+        margin-top: 8px;
+        padding: 0 5px;
+        background: repeating-linear-gradient(transparent 0 23px, rgb(200 175 140/0.7) 23px 24px, transparent 24px 30px);
+      }
+      .rc h3 {
+        font: 700 17px/30px var(--pen);
+        color: var(--ink);
+        margin: 0;
+      }
+      .rc .lbl {
+        font:
+          800 9px "Segoe UI",
+          sans-serif;
+        letter-spacing: 0.2em;
+        color: var(--lbl);
+        text-transform: uppercase;
+        margin-right: 7px;
+        vertical-align: 3px;
+      }
+      .rc p {
+        font-size: 12px;
+        line-height: 30px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .rc .meta {
+        display: flex;
+        gap: 14px;
+        font-size: 12px;
+        margin-top: 6px;
+        padding: 0 5px;
+      }
+      .rc .meta span {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+      }
+      .rc .tab {
+        position: absolute;
+        top: -21px;
+        right: 16px;
+        z-index: -1;
+        border-radius: 8px 8px 0 0;
+        border: 1px solid currentColor;
+        border-bottom: 0;
+        padding: 5px 10px 4px;
+        font:
+          800 9.5px/1.2 "Segoe UI",
+          sans-serif;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .tab.easy {
+        background: var(--easy-bg);
+        color: var(--easy);
+      }
+      .tab.medium {
+        background: var(--med-bg);
+        color: var(--med);
+      }
+      .tab.hard {
+        background: var(--hard-bg);
+        color: var(--hard);
+      }
+
+      /* Food "photos" and the portrait, drawn in CSS */
+      .photo {
+        position: relative;
+        overflow: hidden;
+        background-color: var(--photo-bg, #efe6d6);
+      }
+      .ph-pom {
+        background-image:
+          radial-gradient(circle at 36% 40%, #f6c75e 0 3.5%, transparent 4%), radial-gradient(circle at 58% 34%, #f6c75e 0 3%, transparent 3.5%),
+          radial-gradient(circle at 64% 60%, #9c4a18 0 4.5%, transparent 5%), radial-gradient(circle at 42% 63%, #9c4a18 0 3.5%, transparent 4%),
+          radial-gradient(circle at 50% 50%, #7da54a 0 2%, transparent 2.5%), linear-gradient(160deg, #e9a63d, #c2701c), linear-gradient(#f4f0e8, #ddd6c9);
+        background-size:
+          auto,
+          auto,
+          auto,
+          auto,
+          auto,
+          60% 46%,
+          70% 56%;
+        background-position:
+          0 0,
+          0 0,
+          0 0,
+          0 0,
+          0 0,
+          center,
+          center;
+        background-repeat: no-repeat;
+      }
+      .ph-saoto {
+        background-image:
+          radial-gradient(circle at 60% 40%, #f6c94a 0 3.5%, #fffaf0 4% 8%, transparent 8.5%), radial-gradient(circle at 40% 58%, #5da34a 0 2%, transparent 2.5%),
+          radial-gradient(circle at 46% 38%, #5da34a 0 1.6%, transparent 2%), radial-gradient(circle at 58% 62%, #5da34a 0 1.8%, transparent 2.3%),
+          radial-gradient(ellipse 14% 3% at 42% 46%, #f3ecd6 0 90%, transparent 100%), radial-gradient(ellipse 12% 2.6% at 55% 52%, #f3ecd6 0 90%, transparent 100%),
+          radial-gradient(circle at 50% 50%, #d9a441 0 25%, #b7802a 28%, #f4f0e8 29% 37%, #cfc7b8 38%, transparent 39.5%);
+      }
+      .ph-roti {
+        background-image:
+          radial-gradient(circle at 64% 54%, #7da54a 0 2%, transparent 2.5%), radial-gradient(circle at 60% 60%, #f0e0b0 0 2.5%, transparent 3%),
+          radial-gradient(circle at 66% 48%, #c9682a 0 13%, #a24f1d 15%, transparent 15.5%), radial-gradient(circle at 38% 44%, #b98a4e 0 1.2%, transparent 1.6%),
+          radial-gradient(circle at 44% 56%, #b98a4e 0 1%, transparent 1.4%), radial-gradient(circle at 34% 56%, #b98a4e 0 1.4%, transparent 1.8%),
+          radial-gradient(circle at 40% 50%, #ecd7a6 0 18%, #d9bb80 20%, transparent 20.5%), radial-gradient(circle at 50% 50%, #f4f0e8 0 35%, #cfc7b8 36%, transparent 37.5%);
+      }
+      .ph-portrait {
+        background:
+          radial-gradient(ellipse 12% 14.5% at 50% 43%, #8d5a3b 0 97%, transparent 100%),
+          linear-gradient(#77492f, #77492f) 50% 64%/8% 14% no-repeat,
+          radial-gradient(ellipse 36% 26% at 50% 100%, var(--shirt) 0 98%, transparent 100%),
+          radial-gradient(ellipse 18% 21% at 50% 39%, #24150e 0 97%, transparent 100%),
+          linear-gradient(170deg, var(--pbg1), var(--pbg2));
+      }
+
+      /* Shared craft pieces */
+      .stk-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        filter: drop-shadow(0 2px 2px rgb(0 0 0/0.28));
+      }
+      .washi {
+        position: absolute;
+        height: 24px;
+        width: 110px;
+        opacity: 0.88;
+        z-index: 3;
+        clip-path: polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%);
+      }
+      .w-pink {
+        background: repeating-linear-gradient(45deg, #f5a3b5 0 6px, #f9c6d1 6px 12px);
+      }
+      .w-mint {
+        background:
+          radial-gradient(circle, #fff 2px, transparent 2.5px) 0 0/10px 10px,
+          #9fd8c4;
+      }
+      .w-yellow {
+        background: repeating-linear-gradient(90deg, #f7d154 0 8px, #f9e08a 8px 16px);
+      }
+      .corners {
+        position: absolute;
+        inset: -4px;
+        z-index: 3;
+        pointer-events: none;
+        background:
+          linear-gradient(135deg, #262626 0 50%, transparent 50%) top left/24px 24px no-repeat,
+          linear-gradient(225deg, #262626 0 50%, transparent 50%) top right/24px 24px no-repeat,
+          linear-gradient(45deg, #262626 0 50%, transparent 50%) bottom left/24px 24px no-repeat,
+          linear-gradient(-45deg, #262626 0 50%, transparent 50%) bottom right/24px 24px no-repeat;
+      }
+      .clip {
+        position: absolute;
+        width: 20px;
+        z-index: 4;
+        top: -24px;
+        left: 24px;
+      }
+      .clip svg {
+        display: block;
+        width: 100%;
+      }
+      .dymo {
+        display: inline-block;
+        background: #1c1c1c;
+        color: #f1f1f1;
+        font:
+          700 12px/1 Consolas,
+          "Courier New",
+          monospace;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        padding: 7px 11px;
+        border-radius: 3px;
+        text-shadow:
+          0 1px 0 rgb(255 255 255/0.35),
+          0 -1px 0 rgb(0 0 0/0.7);
+        box-shadow:
+          0 1px 2px rgb(0 0 0/0.45),
+          inset 0 1px 0 rgb(255 255 255/0.12);
+      }
+      .dymo.red {
+        background: #c62f2f;
+      }
+      .dymo.blue {
+        background: #1d4e9e;
+      }
+      .dymo.big {
+        font-size: 14px;
+        padding: 11px 15px;
+      }
+      .postit {
+        position: absolute;
+        width: 150px;
+        padding: 14px 12px 16px;
+        background: linear-gradient(#fff3a6, #fde68a);
+        font: 14px/1.35 var(--pen);
+        color: #3b3b3b;
+        box-shadow: 0 10px 12px -8px rgb(0 0 0/0.45);
+        rotate: -5deg;
+        z-index: 3;
+      }
+      .staple {
+        position: absolute;
+        width: 28px;
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(#f3f3f3, #8a8a8a);
+        box-shadow: 0 1px 1px rgb(0 0 0/0.5);
+        z-index: 4;
+      }
+
+      /* ═══ A · Het Fotoalbum ═══ */
+      .t-album {
+        --bg: #c9a479;
+        --fg: #2a2018;
+      }
+      .t-album.site {
+        background:
+          radial-gradient(rgb(255 240 210/0.2) 1px, transparent 1.4px) 0 0/5px 5px,
+          radial-gradient(rgb(90 55 20/0.16) 1px, transparent 1.4px) 2px 3px/7px 7px,
+          #c9a479;
+      }
+      .a-navw {
+        filter: drop-shadow(0 3px 3px rgb(0 0 0/0.25));
+        position: relative;
+        z-index: 5;
+      }
+      .t-album .a-nav {
+        background: #fbf6ea;
+        padding: 14px 30px 22px;
+      }
+      .a-logo {
+        position: relative;
+        isolation: isolate;
+        font: 700 20px var(--pen);
+        color: var(--ink);
+        padding: 0 6px;
+      }
+      .a-logo .washi {
+        left: -6px;
+        right: -6px;
+        width: auto;
+        top: 8px;
+        height: 22px;
+        z-index: -1;
+        rotate: -2deg;
+      }
+      .a-links a {
+        font: 15px var(--pen);
+        color: var(--ink);
+        padding: 1px 10px;
+      }
+      .a-links a.on {
+        border: 2px solid var(--ink);
+        border-radius: var(--wobble);
+      }
+      .a-r {
+        font: 14px var(--pen);
+        color: var(--ink);
+      }
+      .a-typed {
+        display: inline-block;
+        background: #fffdf6;
+        font:
+          13px "Courier New",
+          monospace;
+        padding: 4px 10px;
+        rotate: -2deg;
+        box-shadow: 0 1px 3px rgb(0 0 0/0.3);
+      }
+      .a-h1 {
+        margin-top: 16px !important;
+      }
+      .a-h1 span {
+        display: block;
+        width: fit-content;
+        background: #fdf8ec;
+        font:
+          700 34px/1.15 Georgia,
+          serif;
+        padding: 6px 14px 8px;
+        box-shadow: 0 4px 6px -2px rgb(0 0 0/0.35);
+      }
+      .a-h1 span:first-child {
+        rotate: -1.5deg;
+      }
+      .a-h1 span:last-child {
+        rotate: 1deg;
+        margin: 6px 0 0 26px;
+      }
+      .a-h1 em {
+        font: 700 36px/1 var(--pen);
+        color: #c0392b;
+        font-style: normal;
+      }
+      .a-scrapw {
+        filter: drop-shadow(0 3px 3px rgb(0 0 0/0.28));
+        margin-top: 20px;
+        max-width: 340px;
+        rotate: 0.8deg;
+      }
+      .a-scrap {
+        background:
+          repeating-linear-gradient(transparent 0 25px, #c9dcf0 25px 26px) 0 9px,
+          #fffdf6;
+        padding: 9px 16px 12px;
+        font: 14px/26px var(--pen);
+        color: var(--ink);
+      }
+      .a-row {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-top: 22px;
+      }
+      .a-tagw {
+        filter: drop-shadow(0 3px 3px rgb(0 0 0/0.3));
+        rotate: -3deg;
+      }
+      .a-tag {
+        display: block;
+        background: radial-gradient(circle at 15px 50%, #c9a479 0 4px, #b0844e 4.5px 6.5px, transparent 7px), #f6e7c8;
+        clip-path: polygon(18px 0, 100% 0, 100% 100%, 18px 100%, 0 50%);
+        padding: 10px 20px 10px 32px;
+        font: 700 15px var(--pen);
+      }
+      .a-sticker {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        background: #f7d154;
+        border: 4px solid #fff;
+        box-shadow: 0 3px 6px rgb(0 0 0/0.3);
+        display: grid;
+        place-content: center;
+        text-align: center;
+        font: 700 19px/1 var(--pen);
+        rotate: 10deg;
+      }
+      .a-sticker small {
+        display: block;
+        font-size: 11px;
+        margin-top: 3px;
+      }
+      .a-photos {
+        position: relative;
+        min-height: 390px;
+      }
+      .a-pola {
+        position: absolute;
+        background: #fff;
+        padding: 10px 10px 0;
+        box-shadow: 0 12px 20px -8px rgb(0 0 0/0.5);
+      }
+      .a-pola .photo {
+        aspect-ratio: 1/1.06;
+      }
+      .a-pola > span:last-child {
+        display: block;
+        font: 15px/42px var(--pen);
+        color: var(--ink);
+        text-align: center;
+      }
+      .a-pola.front {
+        width: 226px;
+        right: 24px;
+        top: 28px;
+        rotate: 3deg;
+        z-index: 2;
+      }
+      .a-pola.back {
+        width: 160px;
+        left: 4px;
+        top: 130px;
+        rotate: -9deg;
+      }
+      .a-pola .washi {
+        top: -12px;
+        left: 50%;
+        translate: -50% 0;
+      }
+      .a-note {
+        position: absolute;
+        left: 0;
+        top: 14px;
+        font: 19px var(--pen);
+        color: #1f2f7a;
+        rotate: -8deg;
+        z-index: 3;
+      }
+      .a-note svg {
+        position: absolute;
+        left: 70px;
+        top: 16px;
+        width: 96px;
+        rotate: 4deg;
+      }
+      .a-yum {
+        position: absolute;
+        right: 2px;
+        bottom: 46px;
+        z-index: 3;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: #e2574c;
+        color: #fff;
+        border: 4px solid #fff;
+        display: grid;
+        place-items: center;
+        font: 700 18px var(--pen);
+        rotate: -12deg;
+        box-shadow: 0 3px 6px rgb(0 0 0/0.3);
+      }
+      .a-heart {
+        position: absolute;
+        left: 150px;
+        bottom: 22px;
+        width: 48px;
+        z-index: 3;
+        rotate: -12deg;
+      }
+      .a-ribbon {
+        position: relative;
+        height: 18px;
+        background: linear-gradient(#9e1f2e, #d9485a 38%, #f08795 50%, #d9485a 62%, #9e1f2e);
+        box-shadow: 0 2px 3px rgb(0 0 0/0.25);
+        z-index: 4;
+      }
+      .a-ribbon .bow {
+        position: absolute;
+        left: 50%;
+        top: -28px;
+        width: 100px;
+        translate: -50% 0;
+        filter: drop-shadow(0 3px 3px rgb(0 0 0/0.3));
+      }
+      .a-title {
+        font: 700 28px var(--pen);
+      }
+      .a-title svg {
+        display: block;
+        width: 100%;
+        height: 12px;
+        margin-top: -6px;
+      }
+      .a-more {
+        font: 15px var(--pen);
+      }
+      .t-album .rc .washi {
+        top: -12px;
+        left: 50%;
+        translate: -50% 0;
+        width: 96px;
+      }
+      .t-album .s1 {
+        position: absolute;
+        right: -16px;
+        bottom: -14px;
+        width: 46px;
+        z-index: 3;
+        rotate: 14deg;
+      }
+      .t-album .s3 {
+        position: absolute;
+        left: -16px;
+        bottom: 40px;
+        width: 46px;
+        z-index: 3;
+        rotate: -10deg;
+      }
+
+      /* ═══ B · De Receptenmap ═══ */
+      .t-binder {
+        --bg: #fffef8;
+        --fg: #1f2937;
+      }
+      .t-binder.site {
+        background:
+          linear-gradient(90deg, transparent 72px, #f2a0a0 72px 73.5px, transparent 73.5px),
+          repeating-linear-gradient(transparent 0 27px, #cfe0f2 27px 28px) 0 18px,
+          #fffef8;
+      }
+      .t-binder.site::before {
+        content: "";
+        position: absolute;
+        left: 20px;
+        top: 0;
+        bottom: 0;
+        width: 28px;
+        background: radial-gradient(circle, #4b5563 0 8px, #d1d5db 8.5px 11px, transparent 11.5px) 0 110px/28px 170px repeat-y;
+        z-index: 6;
+      }
+      .t-binder .b-nav {
+        background: #e9e2d4;
+        padding: 16px 30px 0 100px;
+        align-items: flex-end;
+        border-bottom: 1.5px solid #d2c7b3;
+      }
+      .b-logo {
+        margin-bottom: 12px;
+        rotate: -1deg;
+      }
+      .b-tabs {
+        display: flex;
+        gap: 4px;
+      }
+      .b-tab {
+        background: var(--c);
+        border: 1px solid rgb(0 0 0/0.14);
+        border-bottom: 0;
+        border-radius: 10px 10px 0 0;
+        padding: 7px 16px 6px;
+        font: 700 13px var(--pen);
+      }
+      .b-tab.on {
+        padding-bottom: 9px;
+        margin-bottom: -1.5px;
+      }
+      .t-binder .hero,
+      .t-binder .favs {
+        padding-left: 104px;
+      }
+      .b-h1 {
+        font: 700 38px/56px var(--pen);
+        color: var(--ink);
+        margin-top: 14px !important;
+      }
+      .b-h1 mark {
+        background: linear-gradient(100deg, transparent 2%, rgb(255 230 70/0.85) 4% 94%, transparent 97%);
+        color: inherit;
+        padding: 0 6px;
+      }
+      .b-typed {
+        font:
+          14px/28px "Courier New",
+          monospace;
+        max-width: 40ch;
+      }
+      .b-cta {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-top: 24px;
+      }
+      .b-pen {
+        font: 16px var(--pen);
+        color: var(--ink);
+        rotate: -3deg;
+      }
+      .b-right {
+        position: relative;
+        min-height: 380px;
+      }
+      .b-sleeve {
+        position: absolute;
+        right: 30px;
+        top: 26px;
+        width: 230px;
+        background: #fff;
+        padding: 10px 10px 12px;
+        rotate: 2deg;
+        box-shadow: 0 10px 18px -8px rgb(0 0 0/0.4);
+      }
+      .b-sleeve::after {
+        content: "";
+        position: absolute;
+        inset: -7px;
+        border: 1px solid rgb(140 165 190/0.55);
+        border-radius: 3px;
+        background: linear-gradient(118deg, transparent 28%, rgb(255 255 255/0.55) 36%, transparent 46%, transparent 62%, rgb(255 255 255/0.3) 66%, transparent 72%), rgb(215 232 245/0.16);
+        pointer-events: none;
+      }
+      .b-sleeve .photo {
+        aspect-ratio: 4/5;
+      }
+      .b-sleeve .clip {
+        top: -28px;
+        left: 36px;
+        width: 24px;
+      }
+      .b-sleeve .cap {
+        font: 14px var(--pen);
+        color: var(--ink);
+        text-align: center;
+        margin-top: 6px;
+      }
+      .b-right .postit {
+        left: -4px;
+        bottom: 10px;
+      }
+      .coffee {
+        position: absolute;
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        border: 7px solid rgb(146 96 50/0.16);
+        box-shadow: inset 0 0 0 2px rgb(146 96 50/0.1);
+        pointer-events: none;
+      }
+      .b-favs .sec-head {
+        border-bottom: 2px solid #9bcdb2;
+      }
+      .b-sectab {
+        display: inline-block;
+        background: #c4e7d4;
+        border: 1px solid rgb(0 0 0/0.14);
+        border-bottom: 0;
+        border-radius: 10px 10px 0 0;
+        padding: 6px 18px;
+        font: 700 17px var(--pen);
+        margin-bottom: -2px;
+      }
+      .b-favs .sec-head .dymo {
+        margin-bottom: 8px;
+      }
+      .b-note {
+        position: absolute;
+        left: -4px;
+        top: -50px;
+        font: 15px var(--pen);
+        color: #c62f2f;
+        rotate: -6deg;
+        white-space: nowrap;
+        z-index: 3;
+      }
+      .t-binder .postit.small {
+        width: 96px;
+        padding: 8px;
+        font-size: 12.5px;
+        right: -22px;
+        bottom: 26px;
+        rotate: 6deg;
+      }
+
+      /* ═══ C · Bloemen & Postzegels ═══ */
+      .t-flowers {
+        --bg: #f4eee3;
+        --fg: #4a3b33;
+        --ink: #4b3f8f;
+        --rose: #c06a74;
+        --gold: #b8954a;
+        --script: "Segoe Script", "Gabriola", cursive;
+        --paper: #fffaf1;
+        --shirt: #c06a74;
+        --pbg1: #efe3d3;
+        --pbg2: #dccab3;
+      }
+      .t-flowers.site {
+        background: repeating-linear-gradient(0deg, rgb(120 100 70/0.045) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(120 100 70/0.045) 0 1px, transparent 1px 3px), #f4eee3;
+      }
+      .t-flowers .c-nav {
+        border-bottom: 3px double var(--gold);
+      }
+      .c-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 700 21px var(--script);
+        color: var(--ink);
+      }
+      .c-logo svg {
+        width: 34px;
+        display: block;
+      }
+      .c-links a {
+        font:
+          12px Georgia,
+          serif;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #6b5a4e;
+        padding-bottom: 2px;
+      }
+      .c-links a.on {
+        color: var(--rose);
+        border-bottom: 1px solid var(--rose);
+      }
+      .c-r {
+        font:
+          13px Georgia,
+          serif;
+        color: #6b5a4e;
+      }
+      .c-eyebrow {
+        font: 20px var(--script);
+        color: var(--rose);
+      }
+      .c-h1 {
+        font:
+          700 40px/1.08 Georgia,
+          serif;
+        margin: 8px 0 14px !important;
+        color: #3d2f28;
+      }
+      .c-h1 span {
+        display: block;
+        font: 400 44px/1.3 var(--script);
+        color: var(--rose);
+      }
+      .c-lede {
+        font:
+          italic 15px/1.65 Georgia,
+          serif;
+        color: #6b5a4e;
+        max-width: 36ch;
+      }
+      .c-cta {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-top: 24px;
+      }
+      .c-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #fffaf2;
+        color: #3d2f28;
+        font:
+          15px Georgia,
+          serif;
+        letter-spacing: 0.04em;
+        padding: 9px 20px 9px 12px;
+        border: 1px solid var(--gold);
+        outline: 1px solid var(--gold);
+        outline-offset: 3px;
+        border-radius: 3px;
+      }
+      .c-label svg {
+        width: 36px;
+        display: block;
+      }
+      .c-stat {
+        font: 17px var(--script);
+        color: var(--ink);
+      }
+      .c-art {
+        position: relative;
+        min-height: 400px;
+      }
+      .c-doily {
+        position: absolute;
+        width: 350px;
+        left: 50%;
+        top: 50%;
+        translate: -50% -50%;
+        filter: drop-shadow(0 2px 3px rgb(0 0 0/0.1));
+      }
+      .c-doily svg,
+      .c-bow svg,
+      .c-daisy svg,
+      .c-leaf svg,
+      .c-fern svg,
+      .c-peek svg,
+      .c-title svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .c-oval {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        translate: -50% -54%;
+        width: 186px;
+        aspect-ratio: 4/5;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 5px solid #fff;
+        box-shadow:
+          0 0 0 1.5px var(--gold),
+          0 12px 22px -10px rgb(0 0 0/0.45);
+        z-index: 2;
+      }
+      .c-oval .photo {
+        height: 100%;
+      }
+      .c-bow {
+        position: absolute;
+        left: 50%;
+        top: 28px;
+        width: 104px;
+        translate: -50% 0;
+        z-index: 3;
+        filter: drop-shadow(0 2px 2px rgb(0 0 0/0.25));
+      }
+      .c-banner {
+        position: absolute;
+        left: 50%;
+        bottom: 50px;
+        translate: -50% 0;
+        z-index: 3;
+        background: var(--rose);
+        color: #fff;
+        font: 16px var(--script);
+        padding: 3px 34px;
+        clip-path: polygon(0 0, 100% 0, 93% 50%, 100% 100%, 0 100%, 7% 50%);
+      }
+      .c-daisy {
+        position: absolute;
+        left: 46px;
+        bottom: 34px;
+        width: 80px;
+        z-index: 3;
+        rotate: -22deg;
+      }
+      .c-leaf {
+        position: absolute;
+        right: 20px;
+        top: 80px;
+        width: 110px;
+        z-index: 1;
+        rotate: -35deg;
+      }
+      .c-fern {
+        position: absolute;
+        right: 62px;
+        bottom: 16px;
+        width: 48px;
+        z-index: 3;
+        rotate: 28deg;
+      }
+      .c-lace {
+        height: 26px;
+        background:
+          radial-gradient(circle at 12px 8px, #f4eee3 0 2.6px, transparent 3px) 0 0/24px 26px repeat-x,
+          radial-gradient(circle at 12px 8px, #fff 0 12px, transparent 12.5px) 0 0/24px 26px repeat-x,
+          linear-gradient(#fff, #fff) 0 0/100% 8px no-repeat;
+        filter: drop-shadow(0 1px 1px rgb(0 0 0/0.12));
+      }
+      .c-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 400 32px var(--script);
+        color: var(--ink);
+      }
+      .c-title svg {
+        width: 34px !important;
+      }
+      .c-more {
+        font:
+          12px Georgia,
+          serif;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--rose);
+      }
+      .stampw {
+        filter: drop-shadow(0 1px 1.5px rgb(0 0 0/0.3));
+      }
+      .stamp {
+        position: relative;
+        background: #fff;
+        padding: 9px;
+        -webkit-mask:
+          radial-gradient(circle, #0000 3.4px, #000 3.9px) -6px -6px/12px 12px round,
+          linear-gradient(#000 0 0) center/calc(100% - 12px) calc(100% - 12px) no-repeat;
+        mask:
+          radial-gradient(circle, #0000 3.4px, #000 3.9px) -6px -6px/12px 12px round,
+          linear-gradient(#000 0 0) center/calc(100% - 12px) calc(100% - 12px) no-repeat;
+      }
+      .stamp .val {
+        position: absolute;
+        top: 13px;
+        left: 14px;
+        font:
+          700 12px Georgia,
+          serif;
+        color: #fff;
+        text-shadow: 0 1px 2px rgb(0 0 0/0.7);
+        z-index: 2;
+      }
+      .postmark {
+        position: absolute;
+        top: 2px;
+        right: -22px;
+        width: 124px;
+        rotate: -12deg;
+        z-index: 3;
+        pointer-events: none;
+      }
+      .c-peek {
+        position: absolute;
+        z-index: -1;
+      }
+
+      /* ═══ D · Knip & Plak ═══ */
+      .t-collage {
+        --bg: #2f6e5b;
+        --fg: #1d1d1d;
+      }
+      .t-collage.site {
+        background:
+          linear-gradient(rgb(255 255 255/0.22) 1px, transparent 1px) 0 0/100px 100px,
+          linear-gradient(90deg, rgb(255 255 255/0.22) 1px, transparent 1px) 0 0/100px 100px,
+          linear-gradient(rgb(255 255 255/0.08) 1px, transparent 1px) 0 0/20px 20px,
+          linear-gradient(90deg, rgb(255 255 255/0.08) 1px, transparent 1px) 0 0/20px 20px,
+          linear-gradient(150deg, transparent 49.85%, rgb(255 255 255/0.14) 49.85% 50.15%, transparent 50.15%),
+          #2f6e5b;
+      }
+      .d-navw {
+        filter: drop-shadow(0 3px 3px rgb(0 0 0/0.35));
+        padding: 14px 22px 0;
+        position: relative;
+        z-index: 5;
+      }
+      .t-collage .d-nav {
+        background: #fbfaf6;
+        padding: 14px 26px 16px;
+      }
+      .d-logo {
+        font:
+          900 19px "Arial Black",
+          sans-serif;
+        letter-spacing: -0.02em;
+        color: #111;
+      }
+      .d-logo i {
+        font-style: normal;
+        color: #e4572e;
+      }
+      .d-links a {
+        display: inline-block;
+        padding: 3px 9px;
+        font:
+          700 12px "Segoe UI",
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        box-shadow: 0 1px 2px rgb(0 0 0/0.25);
+      }
+      .d-links a:nth-child(1) {
+        background: #f9c80e;
+        rotate: -3deg;
+      }
+      .d-links a:nth-child(2) {
+        background: #fff;
+        rotate: 2deg;
+      }
+      .d-links a:nth-child(3) {
+        background: #f7a6c1;
+        rotate: -1deg;
+      }
+      .d-r {
+        font: 14px var(--pen);
+        color: #111;
+      }
+      .d-copy {
+        position: relative;
+        isolation: isolate;
+        padding: 8px 0 4px;
+      }
+      .d-back {
+        position: absolute;
+        inset: -16px -6px -22px -22px;
+        background: #f9c80e;
+        z-index: -1;
+        rotate: -1.5deg;
+      }
+      .d-strip {
+        display: inline-block;
+        background: #111;
+        color: #fff;
+        font:
+          italic 700 34px/1.1 Georgia,
+          serif;
+        padding: 6px 14px 8px;
+        rotate: -2deg;
+        box-shadow: 0 3px 4px rgb(0 0 0/0.3);
+      }
+      .d-ransom {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        align-items: center;
+      }
+      .rl {
+        display: inline-block;
+        padding: 3px 5px;
+        line-height: 1;
+        box-shadow: 0 2px 3px rgb(0 0 0/0.3);
+      }
+      .rsp {
+        display: inline-block;
+        width: 14px;
+      }
+      .d-notew {
+        filter: drop-shadow(0 3px 3px rgb(0 0 0/0.3));
+        margin-top: 20px;
+        max-width: 330px;
+        rotate: 1.5deg;
+      }
+      .d-note {
+        background:
+          radial-gradient(circle at 11px 13px, #f9c80e 0 4px, transparent 4.5px) 0 8px/22px 26px repeat-y,
+          repeating-linear-gradient(transparent 0 25px, #bcd3ec 25px 26px) 0 8px,
+          #fff;
+        padding: 9px 18px 12px 30px;
+        font: 14px/26px var(--pen);
+        color: var(--ink);
+      }
+      .d-arroww {
+        filter: drop-shadow(0 3px 3px rgb(0 0 0/0.35));
+        display: inline-block;
+        margin-top: 22px;
+        rotate: -2deg;
+      }
+      .d-arrow {
+        display: block;
+        background: #e4572e;
+        color: #fff;
+        font:
+          900 15px "Arial Black",
+          sans-serif;
+        padding: 16px 52px 16px 18px;
+        clip-path: polygon(0 18%, calc(100% - 32px) 18%, calc(100% - 32px) 0, 100% 50%, calc(100% - 32px) 100%, calc(100% - 32px) 82%, 0 82%);
+      }
+      .d-right {
+        position: relative;
+        min-height: 390px;
+      }
+      .d-pink {
+        position: absolute;
+        right: 36px;
+        top: 30px;
+        width: 250px;
+        height: 310px;
+        background: #f7a6c1;
+        rotate: 7deg;
+      }
+      .d-photow {
+        position: absolute;
+        right: 58px;
+        top: 46px;
+        width: 224px;
+        filter: drop-shadow(0 8px 10px rgb(0 0 0/0.4));
+        rotate: -3deg;
+      }
+      .d-photo {
+        background: #fff;
+        padding: 9px;
+      }
+      .d-photo .photo {
+        aspect-ratio: 4/5;
+      }
+      .mtape {
+        position: absolute;
+        background: rgb(240 226 190/0.94);
+        font: 16px var(--pen);
+        color: var(--ink);
+        padding: 3px 16px;
+        z-index: 4;
+        clip-path: polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%);
+      }
+      .d-burst {
+        position: absolute;
+        left: 6px;
+        top: 40px;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        background: #fff;
+        color: #e4572e;
+        border: 3px dashed #e4572e;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        font:
+          900 15px/1.05 "Arial Black",
+          sans-serif;
+        rotate: -14deg;
+        z-index: 3;
+        box-shadow: 0 3px 6px rgb(0 0 0/0.35);
+      }
+      .d-cut {
+        position: relative;
+        margin: 0 32px;
+        border-top: 2.5px dashed rgb(255 255 255/0.75);
+      }
+      .d-cut span {
+        position: absolute;
+        left: 0;
+        top: -17px;
+        font-size: 24px;
+        color: #fff;
+        background: #2f6e5b;
+        padding: 0 6px;
+        line-height: 1;
+      }
+      .d-sectitle {
+        display: inline-block;
+        background: #fff;
+        color: #111;
+        font:
+          900 23px "Arial Black",
+          sans-serif;
+        padding: 6px 14px;
+        rotate: -1.5deg;
+        box-shadow: 0 3px 5px rgb(0 0 0/0.35);
+      }
+      .d-sectitle i {
+        font-style: normal;
+        background: #e4572e;
+        color: #fff;
+        padding: 0 6px;
+      }
+      .d-more {
+        font: 16px var(--pen);
+        color: #fff;
+      }
+      .t-collage .rc {
+        box-shadow: none;
+      }
+      .d-backing {
+        position: absolute;
+        inset: -10px;
+        z-index: -1;
+        background: var(--c);
+        rotate: var(--r);
+      }
+
+      /* ═══ E · Feest Stickerboek ═══ */
+      .t-party {
+        --bg: #fff7f0;
+        --fg: #3b2a3a;
+        --pink: #ff5d8f;
+        --mint: #2fb38f;
+        --sun: #ffc93c;
+        --sky: #3fa7ee;
+        --shirt: #ff5d8f;
+        --pbg1: #ffe3ec;
+        --pbg2: #ffc4d6;
+      }
+      .stk {
+        text-shadow:
+          3px 0 #fff,
+          -3px 0 #fff,
+          0 3px #fff,
+          0 -3px #fff,
+          2px 2px #fff,
+          -2px -2px #fff,
+          2px -2px #fff,
+          -2px 2px #fff,
+          0 6px 8px rgb(0 0 0/0.18);
+      }
+      .t-party .e-nav {
+        background:
+          linear-gradient(90deg, rgb(255 93 143/0.25) 50%, transparent 50%) 0 0/22px 22px,
+          linear-gradient(rgb(255 93 143/0.25) 50%, transparent 50%) 0 0/22px 22px,
+          #fff;
+        border-bottom: 4px solid #fff;
+        box-shadow: 0 3px 0 rgb(255 93 143/0.3);
+      }
+      .e-logo {
+        font:
+          900 22px "Segoe UI Black",
+          "Arial Black",
+          sans-serif;
+        color: var(--pink);
+      }
+      .e-links a {
+        background: #fff;
+        border: 2.5px solid var(--c);
+        font:
+          700 12.5px "Segoe UI",
+          sans-serif;
+        padding: 3px 12px;
+        border-radius: 999px;
+        box-shadow: 0 2px 0 var(--c);
+      }
+      .e-r {
+        font:
+          700 12.5px "Segoe UI",
+          sans-serif;
+      }
+      .e-bunt {
+        position: relative;
+        z-index: 4;
+        margin-bottom: -36px;
+      }
+      .e-bunt svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .e-badge {
+        display: inline-block;
+        background: var(--sun);
+        border: 4px solid #fff;
+        border-radius: 999px;
+        padding: 4px 14px;
+        font:
+          900 13px "Segoe UI Black",
+          sans-serif;
+        box-shadow: 0 3px 6px rgb(0 0 0/0.18);
+        rotate: -4deg;
+      }
+      .e-h1 {
+        font:
+          900 44px/1.14 "Segoe UI Black",
+          "Arial Black",
+          sans-serif;
+        margin: 16px 0 14px !important;
+        letter-spacing: -0.01em;
+      }
+      .e-h1 span {
+        display: inline-block;
+      }
+      .e-h1 .c1 {
+        color: var(--pink);
+        rotate: -2deg;
+      }
+      .e-h1 .c2 {
+        color: var(--sky);
+        rotate: 1deg;
+      }
+      .e-h1 .c3 {
+        color: var(--mint);
+        rotate: 1deg;
+      }
+      .e-h1 .c4 {
+        color: #ff8c42;
+        rotate: -3deg;
+      }
+      .e-lede {
+        color: #6a5866;
+        max-width: 36ch;
+        line-height: 1.6;
+      }
+      .e-cta {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        margin-top: 24px;
+      }
+      .e-btn {
+        background: var(--pink);
+        color: #fff;
+        border: 4px solid #fff;
+        border-radius: 999px;
+        padding: 10px 22px;
+        font:
+          900 14px "Segoe UI Black",
+          sans-serif;
+        box-shadow: 0 8px 16px -4px rgb(255 93 143/0.55);
+      }
+      .e-btn2 {
+        background: #fff;
+        border: 3px dashed var(--mint);
+        border-radius: 999px;
+        padding: 9px 18px;
+        font:
+          700 13px "Segoe UI",
+          sans-serif;
+      }
+      .e-right {
+        position: relative;
+        min-height: 390px;
+      }
+      .e-scallop {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        translate: -50% -50%;
+        width: 310px;
+        filter: drop-shadow(0 6px 10px rgb(0 0 0/0.15));
+      }
+      .e-scallop svg,
+      .e-ros svg,
+      .e-rosette svg,
+      .e-s svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .e-photo {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        translate: -50% -50%;
+        width: 236px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        overflow: hidden;
+      }
+      .e-photo .photo {
+        height: 100%;
+      }
+      .e-rosette {
+        position: absolute;
+        left: 4px;
+        bottom: -6px;
+        width: 98px;
+        rotate: -10deg;
+        z-index: 3;
+        filter: drop-shadow(0 3px 3px rgb(0 0 0/0.25));
+      }
+      .e-s {
+        position: absolute;
+        z-index: 3;
+      }
+      .e-band {
+        height: 22px;
+        background:
+          linear-gradient(90deg, rgb(47 179 143/0.3) 50%, transparent 50%) 0 0/22px 22px,
+          linear-gradient(rgb(47 179 143/0.3) 50%, transparent 50%) 0 0/22px 22px,
+          #fff;
+        border-block: 3px solid #fff;
+        box-shadow: 0 0 0 1px rgb(47 179 143/0.35);
+      }
+      .e-title {
+        font:
+          900 28px "Segoe UI Black",
+          sans-serif;
+        color: var(--pink);
+      }
+      .e-more {
+        background: #fff;
+        border: 2.5px solid var(--sky);
+        border-radius: 999px;
+        padding: 3px 12px;
+        font:
+          700 12.5px "Segoe UI",
+          sans-serif;
+        box-shadow: 0 2px 0 var(--sky);
+      }
+      .t-party .rc {
+        box-shadow:
+          0 0 0 6px #fff,
+          0 10px 18px -4px rgb(0 0 0/0.22);
+      }
+      .e-ros {
+        position: absolute;
+        left: -26px;
+        top: -34px;
+        width: 76px;
+        z-index: 3;
+        rotate: -14deg;
+        filter: drop-shadow(0 3px 3px rgb(0 0 0/0.25));
+      }
+      .e-burstw {
+        position: absolute;
+        left: -18px;
+        top: -20px;
+        z-index: 3;
+        filter: drop-shadow(0 0 0 #fff) drop-shadow(0 3px 3px rgb(0 0 0/0.25));
+      }
+      .burst {
+        width: 74px;
+        height: 74px;
+        display: grid;
+        place-items: center;
+        background: var(--sun);
+        color: #3b2a3a;
+        font:
+          900 11px "Segoe UI Black",
+          sans-serif;
+        rotate: -12deg;
+        clip-path: polygon(
+          50% 0%,
+          61% 15%,
+          79% 9%,
+          79% 27%,
+          96% 32%,
+          87% 50%,
+          96% 68%,
+          79% 73%,
+          79% 91%,
+          61% 85%,
+          50% 100%,
+          39% 85%,
+          21% 91%,
+          21% 73%,
+          4% 68%,
+          13% 50%,
+          4% 32%,
+          21% 27%,
+          21% 9%,
+          39% 15%
+        );
+      }
+
+      /* ═══ F · Naad & Lint ═══ */
+      .t-stitched {
+        --bg: #ede3d1;
+        --fg: #3a2f27;
+        --red: #b83a32;
+        --mustard: #d9a33a;
+        --denim: #4a6a8a;
+        --shirt: #4a6a8a;
+        --pbg1: #f3e9da;
+        --pbg2: #e3d4bd;
+        --gingham: linear-gradient(90deg, rgb(74 106 138/0.42) 50%, transparent 50%) 0 0/12px 12px, linear-gradient(rgb(74 106 138/0.42) 50%, transparent 50%) 0 0/12px 12px, #fff;
+      }
+      .t-stitched.site {
+        background: repeating-linear-gradient(0deg, rgb(110 90 60/0.06) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgb(110 90 60/0.05) 0 1px, transparent 1px 4px), #ede3d1;
+      }
+      .t-stitched .f-nav {
+        border-bottom: 2px dashed rgb(184 58 50/0.55);
+        margin: 0 18px;
+        padding: 16px 12px;
+      }
+      .f-labelw {
+        filter: drop-shadow(0 2px 2px rgb(0 0 0/0.25));
+      }
+      .f-label {
+        background: #fbf7ee;
+        padding: 7px 28px;
+        font: 700 17px var(--pen);
+        color: var(--red);
+        clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%);
+        outline: 1.5px dashed var(--red);
+        outline-offset: -5px;
+      }
+      .f-links a {
+        font:
+          600 13px "Segoe UI",
+          sans-serif;
+        padding: 2px 0;
+      }
+      .f-links a.on {
+        border-bottom: 2px dashed var(--red);
+      }
+      .f-r {
+        font:
+          13px "Segoe UI",
+          sans-serif;
+        margin-right: 96px;
+      }
+      .f-ribbons {
+        position: absolute;
+        top: 0;
+        right: 30px;
+        display: flex;
+        gap: 6px;
+        z-index: 6;
+      }
+      .f-ribbons i,
+      .f-bookmark {
+        display: block;
+        width: 18px;
+        height: var(--h);
+        background: repeating-linear-gradient(0deg, var(--c) 0 2px, var(--c2) 2px 3px);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%);
+      }
+      .f-eyebrow {
+        font: 16px var(--pen);
+        color: var(--red);
+        text-decoration: underline dashed 2px;
+        text-underline-offset: 7px;
+      }
+      .f-h1 {
+        font:
+          700 40px/1.1 Georgia,
+          serif;
+        margin: 16px 0 14px !important;
+      }
+      .f-h1 span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font: 700 38px var(--pen);
+        color: var(--red);
+      }
+      .f-h1 svg {
+        width: 42px;
+        display: block;
+      }
+      .f-lede {
+        color: #6b5a4c;
+        max-width: 36ch;
+        line-height: 1.6;
+      }
+      .f-cta {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        margin-top: 24px;
+      }
+      .f-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--red);
+        color: #fff;
+        padding: 12px 20px 12px 14px;
+        border-radius: 12px;
+        outline: 2px dashed rgb(255 255 255/0.75);
+        outline-offset: -6px;
+        font:
+          700 14px "Segoe UI",
+          sans-serif;
+        box-shadow: 0 6px 12px -6px rgb(0 0 0/0.5);
+      }
+      .f-btn svg {
+        width: 22px;
+        display: block;
+      }
+      .f-btn2 {
+        border: 2px dashed #3a2f27;
+        border-radius: 12px;
+        padding: 10px 16px;
+        font:
+          600 13px "Segoe UI",
+          sans-serif;
+      }
+      .f-right {
+        position: relative;
+        min-height: 400px;
+      }
+      .f-hoop {
+        position: absolute;
+        left: 50%;
+        top: 58px;
+        translate: -50% 0;
+        width: 270px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border: 13px solid #c8945a;
+        box-shadow:
+          inset 0 0 0 3px #a87440,
+          0 0 0 3px #a87440,
+          0 16px 26px -10px rgb(0 0 0/0.5);
+        overflow: hidden;
+        background: var(--gingham);
+      }
+      .f-hoop .photo {
+        position: absolute;
+        inset: 16px;
+        border-radius: 50%;
+      }
+      .f-hoop::after {
+        content: "";
+        position: absolute;
+        inset: 9px;
+        border-radius: 50%;
+        border: 2px dashed var(--red);
+        opacity: 0.8;
+      }
+      .f-clasp {
+        position: absolute;
+        left: 50%;
+        top: 40px;
+        translate: -50% 0;
+        width: 42px;
+        height: 28px;
+        background: linear-gradient(90deg, #a87440, #e0b07a 50%, #a87440);
+        border-radius: 5px;
+        z-index: 2;
+        box-shadow: 0 2px 3px rgb(0 0 0/0.3);
+      }
+      .f-clasp::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: -12px;
+        translate: -50% 0;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 40% 35%, #f1f1f1, #8b949e);
+      }
+      .f-b {
+        position: absolute;
+        z-index: 3;
+      }
+      .f-b svg,
+      .f-heart svg,
+      .f-thread svg,
+      .f-cbow svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .f-heart {
+        position: absolute;
+        left: 0;
+        top: 200px;
+        width: 70px;
+        rotate: -14deg;
+        z-index: 3;
+        filter: drop-shadow(0 2px 2px rgb(0 0 0/0.25));
+      }
+      .f-thread {
+        position: absolute;
+        right: -6px;
+        bottom: 4px;
+        width: 190px;
+        z-index: 3;
+      }
+      .f-tagw {
+        position: absolute;
+        left: 50%;
+        top: 306px;
+        translate: -50% 0;
+        z-index: 3;
+        filter: drop-shadow(0 2px 2px rgb(0 0 0/0.25));
+      }
+      .f-tag {
+        background: #fbf7ee;
+        padding: 5px 26px;
+        font: 700 15px var(--pen);
+        color: var(--red);
+        clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+        outline: 1.5px dashed var(--red);
+        outline-offset: -5px;
+      }
+      .f-ribbonband {
+        height: 14px;
+        background: repeating-linear-gradient(90deg, #b83a32 0 2px, #a5332c 2px 3px);
+        box-shadow: 0 1px 2px rgb(0 0 0/0.25);
+      }
+      .f-ricrac {
+        height: 16px;
+        margin-top: 6px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16'%3E%3Cpath d='M0 8 Q6 -2 12 8 T24 8' fill='none' stroke='%23d9a33a' stroke-width='5'/%3E%3C/svg%3E")
+          repeat-x 0 50%/24px 16px;
+      }
+      .f-title {
+        font: 700 28px var(--pen);
+        text-decoration: underline dashed 2.5px var(--red);
+        text-underline-offset: 10px;
+      }
+      .f-more {
+        font:
+          600 13px "Segoe UI",
+          sans-serif;
+        border-bottom: 2px dashed var(--red);
+      }
+      .t-stitched .rc {
+        outline: 2px dashed var(--red);
+        outline-offset: 7px;
+      }
+      .f-mat {
+        background: var(--gingham);
+        padding: 7px;
+        border-radius: 2px;
+      }
+      .f-mat .photo {
+        border-radius: 2px;
+      }
+      .f-cbow {
+        position: absolute;
+        left: 50%;
+        top: -30px;
+        width: 72px;
+        translate: -50% 0;
+        z-index: 3;
+        filter: drop-shadow(0 2px 2px rgb(0 0 0/0.3));
+      }
+      .f-bookmark {
+        position: absolute;
+        left: 30px;
+        bottom: -56px;
+        z-index: -1;
+        --h: 80px;
+        --c: #d9a33a;
+        --c2: #c8932c;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Six scrapbook themes for Chique's Swiet Mofo</h1>
+      <p>
+        Each one treats the site as <b>mama's handmade cookbook</b>. <b>All six keep today's recipe card unchanged</b>: cream paper, ballpoint title, difficulty tab. What changes is everything around
+        it: what the card is stuck down with, what's decorated around it, and what the page itself is made of.
+      </p>
+      <p>
+        Click <b>☆ Shortlist</b> on whole themes you like, and click any <b>dashed chip</b> under "Handmade pieces" to collect single pieces (washi tape, stamps, ribbons…) from any theme. Mixing
+        pieces from different themes is very possible. <b>Copy picks</b> at the bottom gives you both lists to paste back.
+      </p>
+    </header>
+
+    <nav class="chips"><div class="in" id="chips"></div></nav>
+    <main id="gallery"></main>
+
+    <div class="shortlist">
+      <span>Themes: <b id="sl-themes">none yet</b></span
+      ><span>Pieces: <b id="sl-pieces">none yet</b></span
+      ><button id="sl-copy" disabled>Copy picks</button>
+    </div>
+
+    <script>
+      /* ───────── helpers ───────── */
+      function rng(seed) {
+        return () => {
+          seed |= 0;
+          seed = (seed + 0x6d2b79f5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      /* Torn (random) or pinking-shear (zig) edges as a clip-path. Depth in px, so it stays the same at any size. */
+      function edge(seed, { n = 28, d = 5, zig = false, sides = "trbl" } = {}) {
+        const R = rng(seed),
+          v = (k) => (zig ? (k % 2 ? d : 0) : (R() * d).toFixed(1)),
+          p = [],
+          pc = (k) => ((k / n) * 100).toFixed(2) + "%";
+        if (sides.includes("t")) for (let k = 0; k <= n; k++) p.push(`${pc(k)} ${v(k)}px`);
+        else p.push("0 0", "100% 0");
+        if (sides.includes("r")) for (let k = 1; k < n; k++) p.push(`calc(100% - ${v(k)}px) ${pc(k)}`);
+        if (sides.includes("b")) for (let k = n; k >= 0; k--) p.push(`${pc(k)} calc(100% - ${v(k)}px)`);
+        else p.push("100% 100%", "0 100%");
+        if (sides.includes("l")) for (let k = n - 1; k > 0; k--) p.push(`${v(k)}px ${pc(k)}`);
+        return `clip-path:polygon(${p.join(",")})`;
+      }
+      function starPts(cx, cy, R, r, n) {
+        const p = [];
+        for (let i = 0; i < 2 * n; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI) / n,
+            q = i % 2 ? r : R;
+          p.push(`${(cx + Math.cos(a) * q).toFixed(1)},${(cy + Math.sin(a) * q).toFixed(1)}`);
+        }
+        return p.join(" ");
+      }
+      function ransom(text, seed) {
+        const S = [
+          ["#fff", "#111", "Georgia,serif", 30, 700],
+          ["#111", "#fff", "'Arial Black',sans-serif", 26, 900],
+          ["#f9c80e", "#111", "Impact,sans-serif", 32, 400],
+          ["#e4572e", "#fff", "'Times New Roman',serif", 30, 700],
+          ["#fdf2e9", "#c0392b", "'Courier New',monospace", 28, 700],
+          ["#3fa7ee", "#fff", "'Segoe UI Black',sans-serif", 27, 900],
+          ["#f7a6c1", "#111", "Georgia,serif", 34, 400],
+        ];
+        const R = rng(seed);
+        return [...text]
+          .map((ch) => {
+            if (ch === " ") return '<span class="rsp"></span>';
+            const s = S[Math.floor(R() * S.length)],
+              rot = (R() * 14 - 7).toFixed(1);
+            return `<span class="rl" style="background:${s[0]};color:${s[1]};font:${s[4]} ${s[3]}px ${s[2]};rotate:${rot}deg">${ch}</span>`;
+          })
+          .join("");
+      }
+      function confetti(seed, n = 50) {
+        const R = rng(seed),
+          c = ["#ff5d8fbb", "#2fb38fbb", "#ffc93cdd", "#3fa7eebb", "#ff8c42bb"],
+          L = [];
+        for (let i = 0; i < n; i++) {
+          const s = 2 + R() * 3;
+          L.push(`radial-gradient(circle at ${(R() * 100).toFixed(1)}% ${(R() * 100).toFixed(1)}%,${c[i % 5]} 0 ${s.toFixed(1)}px,transparent ${(s + 0.6).toFixed(1)}px)`);
+        }
+        return L.join(",");
+      }
+
+      /* ───────── craft SVGs ───────── */
+      const CLOCK =
+        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      const USERS =
+        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20c-.5-2.7-2-4.4-4-5.1"/></svg>';
+      const ARROW = (c = "currentColor") =>
+        `<svg viewBox="0 0 120 70"><path d="M6 12 C 40 2, 80 10, 104 52" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><path d="M89 47 L104 54 L107 37" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const SQUIG = (c) =>
+        `<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 8 Q 12 2, 22 8 T 42 8 T 62 8 T 82 8 T 102 8 T 122 8 T 142 8 T 162 8 T 182 8 T 198 8" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+      const HEART = (c) =>
+        `<svg class="stk-svg" viewBox="-5 -5 42 40"><path d="M16 29 C 4 20, 0 13, 3 7 C 6 1, 13 1, 16 7 C 19 1, 26 1, 29 7 C 32 13, 28 20, 16 29Z" fill="${c}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/><path d="M8 9 C 9 6, 11 5, 13 6" stroke="rgba(255,255,255,.6)" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+      const STAR = (c) =>
+        `<svg class="stk-svg" viewBox="-4 -4 58 58"><polygon points="${starPts(25, 26, 23, 10.5, 5)}" fill="${c}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg>`;
+      const CHILI = `<svg class="stk-svg" viewBox="-5 -5 52 44"><path d="M31 7 C 32 2, 36 0, 39 2" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M5 31 C 16 32, 31 22, 35 9 C 36 5, 32 4, 30 8 C 26 19, 15 25, 5 25 C 0 25, 0 31, 5 31Z" fill="#e63946" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/><path d="M31 7 C 32 2, 36 0, 39 2" stroke="#2a9d4a" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M10 27 C 18 27, 26 22, 30 14" stroke="rgba(255,255,255,.5)" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+      const CLIP = `<svg viewBox="0 0 24 64"><path d="M7 46 V12 a6 6 0 0 1 12 0 v38 a8.5 8.5 0 0 1 -17 0 V20" fill="none" stroke="#7d8790" stroke-width="2.8" stroke-linecap="round"/><path d="M7 46 V12 a6 6 0 0 1 12 0 v38 a8.5 8.5 0 0 1 -17 0 V20" fill="none" stroke="#e5e9ec" stroke-width="1" stroke-linecap="round" transform="translate(-.6 -.6)"/></svg>`;
+      const BOW = (c, c2) =>
+        `<svg viewBox="0 0 100 76"><path d="M46 31 L30 72 L38 66 L43 75 L52 34Z" fill="${c2}"/><path d="M54 31 L70 72 L62 66 L57 75 L48 34Z" fill="${c}"/><path d="M50 30 C 32 4, 4 8, 8 28 C 12 48, 36 42, 50 30Z" fill="${c}"/><path d="M50 30 C 68 4, 96 8, 92 28 C 88 48, 64 42, 50 30Z" fill="${c}"/><path d="M50 30 C 36 16, 18 14, 16 26" stroke="${c2}" stroke-width="2.5" fill="none" opacity=".6"/><path d="M50 30 C 64 16, 82 14, 84 26" stroke="${c2}" stroke-width="2.5" fill="none" opacity=".6"/><ellipse cx="50" cy="31" rx="7" ry="8" fill="${c2}"/></svg>`;
+      const LEAF = (c) =>
+        `<svg viewBox="0 0 80 40"><path d="M2 20 C 20 0, 60 0, 78 20 C 60 40, 20 40, 2 20Z" fill="${c}"/><path d="M2 20 H 76 M20 20 L 30 10 M35 20 L45 10 M50 20 L60 11 M20 20 L30 30 M35 20 L45 30 M50 20 L60 29" stroke="rgba(255,255,255,.35)" stroke-width="1.2" fill="none"/></svg>`;
+      function FERN(c) {
+        let s = `<svg viewBox="0 0 60 120"><path d="M30 118 C 27 80, 33 40, 30 6" stroke="${c}" stroke-width="2" fill="none"/>`;
+        for (let k = 0; k < 8; k++) {
+          const y = 104 - k * 12,
+            w = 12 - k * 0.9;
+          s += `<ellipse cx="${30 - w * 0.8}" cy="${y}" rx="${w}" ry="3.6" transform="rotate(28 ${30 - w * 0.8} ${y})" fill="${c}"/><ellipse cx="${30 + w * 0.8}" cy="${y - 4}" rx="${w}" ry="3.6" transform="rotate(-28 ${30 + w * 0.8} ${y - 4})" fill="${c}"/>`;
+        }
+        return s + `<ellipse cx="30" cy="6" rx="3" ry="6" fill="${c}"/></svg>`;
+      }
+      function DAISY(petal, center, stem) {
+        let s = `<svg viewBox="-40 -40 80 125"><path d="M0 10 C -4 40, 6 60, 2 82" stroke="${stem}" stroke-width="2.4" fill="none"/><ellipse cx="10" cy="52" rx="10" ry="3.6" transform="rotate(-30 10 52)" fill="${stem}"/>`;
+        for (let k = 0; k < 12; k++) s += `<ellipse cx="0" cy="-16" rx="5" ry="13" transform="rotate(${k * 30})" fill="${petal}" stroke="rgba(0,0,0,.08)"/>`;
+        return s + `<circle r="7.5" fill="${center}"/><circle r="7.5" fill="none" stroke="rgba(0,0,0,.12)" stroke-dasharray="1.5 2"/></svg>`;
+      }
+      function DOILY(R, fill, hole, holes = true) {
+        const W = R + 14;
+        let s = `<svg viewBox="${-W} ${-W} ${2 * W} ${2 * W}">`;
+        for (let k = 0; k < 44; k++) {
+          const a = (k / 44) * Math.PI * 2;
+          s += `<circle cx="${(Math.cos(a) * R).toFixed(1)}" cy="${(Math.sin(a) * R).toFixed(1)}" r="11" fill="${fill}"/>`;
+        }
+        s += `<circle r="${R}" fill="${fill}"/>`;
+        if (holes) {
+          for (let k = 0; k < 44; k++) {
+            const a = (k / 44) * Math.PI * 2;
+            s += `<circle cx="${(Math.cos(a) * R * 0.9).toFixed(1)}" cy="${(Math.sin(a) * R * 0.9).toFixed(1)}" r="3.2" fill="${hole}"/>`;
+          }
+          for (let k = 0; k < 24; k++) {
+            const a = (k / 24) * Math.PI * 2,
+              x = (Math.cos(a) * R * 0.74).toFixed(1),
+              y = (Math.sin(a) * R * 0.74).toFixed(1);
+            s += `<ellipse cx="${x}" cy="${y}" rx="10" ry="4" transform="rotate(${((a * 180) / Math.PI).toFixed(1)} ${x} ${y})" fill="${hole}" opacity=".85"/>`;
+          }
+          s += `<circle r="${R * 0.6}" fill="none" stroke="${hole}" stroke-width="2" stroke-dasharray="2 5"/>`;
+        }
+        return s + "</svg>";
+      }
+      function SEAL(c) {
+        const R = rng(77),
+          p = [];
+        for (let k = 0; k < 30; k++) {
+          const a = (k / 30) * Math.PI * 2,
+            r = 26 + R() * 3.5;
+          p.push(`${(30 + Math.cos(a) * r).toFixed(1)},${(30 + Math.sin(a) * r).toFixed(1)}`);
+        }
+        return `<svg viewBox="0 0 60 60"><polygon points="${p.join(" ")}" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="30" r="18" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2"/><text x="30" y="39" text-anchor="middle" font-family="Segoe Script, cursive" font-size="24" fill="rgba(0,0,0,.32)">C</text></svg>`;
+      }
+      const POSTMARK = (c, id) =>
+        `<svg class="postmark" viewBox="0 0 160 70"><g fill="none" stroke="${c}" stroke-width="1.8" opacity=".6"><circle cx="35" cy="35" r="30"/><circle cx="35" cy="35" r="21"/><path d="M72 22 q10 -6 20 0 t20 0 t20 0 t20 0 M72 35 q10 -6 20 0 t20 0 t20 0 t20 0 M72 48 q10 -6 20 0 t20 0 t20 0 t20 0"/></g><defs><path id="${id}" d="M 10 35 a 25 25 0 0 1 50 0"/></defs><text font-family="Courier New" font-weight="700" font-size="7.5" fill="${c}" opacity=".65" letter-spacing="1"><textPath href="#${id}" startOffset="50%" text-anchor="middle">PARAMARIBO</textPath></text><text x="35" y="38" text-anchor="middle" font-family="Courier New" font-weight="700" font-size="8" fill="${c}" opacity=".65">12·05</text><text x="35" y="47" text-anchor="middle" font-family="Courier New" font-weight="700" font-size="7" fill="${c}" opacity=".65">1987</text></svg>`;
+      const ROSETTE = (c, c2, l1, l2) =>
+        `<svg viewBox="0 0 100 150"><path d="M38 62 L24 146 L35 137 L44 150 L52 70Z" fill="${c2}"/><path d="M62 62 L76 146 L65 137 L56 150 L48 70Z" fill="${c}"/><polygon points="${starPts(50, 50, 47, 40, 22)}" fill="${c}"/><circle cx="50" cy="50" r="35" fill="${c2}"/><circle cx="50" cy="50" r="28" fill="#fff"/><text x="50" y="50" text-anchor="middle" font-family="Segoe UI Black,Arial Black" font-size="16" fill="${c}">${l1}</text><text x="50" y="63" text-anchor="middle" font-family="Segoe UI" font-weight="700" font-size="9.5" fill="#3b2a3a">${l2}</text></svg>`;
+      const BTN = (c, t = "#fff") =>
+        `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="${c}"/><circle cx="15" cy="15" r="9.5" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/><g fill="rgba(0,0,0,.35)"><circle cx="11.5" cy="11.5" r="1.8"/><circle cx="18.5" cy="11.5" r="1.8"/><circle cx="11.5" cy="18.5" r="1.8"/><circle cx="18.5" cy="18.5" r="1.8"/></g><path d="M11.5 11.5 L18.5 18.5 M18.5 11.5 L11.5 18.5" stroke="${t}" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+      const FELT = (c) =>
+        `<svg viewBox="-2 -2 36 34"><path d="M16 29 C 4 20, 0 13, 3 7 C 6 1, 13 1, 16 7 C 19 1, 26 1, 29 7 C 32 13, 28 20, 16 29Z" fill="${c}"/><path d="M16 29 C 4 20, 0 13, 3 7 C 6 1, 13 1, 16 7 C 19 1, 26 1, 29 7 C 32 13, 28 20, 16 29Z" transform="translate(16 15) scale(.76) translate(-16 -15)" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2.4"/></svg>`;
+      const THREAD = `<svg viewBox="0 0 200 90"><path d="M4 8 C 40 80, 100 -10, 146 58" fill="none" stroke="#b83a32" stroke-width="2" stroke-dasharray="7 5" stroke-linecap="round"/><g transform="rotate(38 150 60)"><rect x="140" y="58" width="52" height="3.4" rx="1.7" fill="#8b949e"/><ellipse cx="147" cy="59.7" rx="3.6" ry="1" fill="#ede3d1"/></g></svg>`;
+      function BUNTING(cols, n = 17, w = 900, sag = 40) {
+        let s = `<svg viewBox="0 0 ${w} ${sag + 62}"><path d="M0 8 Q ${w / 2} ${8 + sag * 2} ${w} 8" stroke="#8a6a5a" stroke-width="1.6" fill="none"/>`;
+        for (let k = 0; k < n; k++) {
+          const t = (k + 0.5) / n,
+            x = 2 * (1 - t) * t * (w / 2) + t * t * w,
+            y = (1 - t) * (1 - t) * 8 + 2 * (1 - t) * t * (8 + sag * 2) + t * t * 8;
+          s += `<polygon points="${(x - 21).toFixed(1)},${y.toFixed(1)} ${(x + 21).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y + 40).toFixed(1)}" fill="${cols[k % cols.length]}"/>`;
+          if (k % 3 === 1) s += `<circle cx="${x.toFixed(1)}" cy="${(y + 13).toFixed(1)}" r="4" fill="#fff" opacity=".8"/>`;
+        }
+        return s + "</svg>";
+      }
+
+      /* ───────── shared structure ───────── */
+      const RECIPES = [
+        { name: "Pom", desc: "Oven-baked pomtajer with chicken: the birthday-party dish.", time: "2h 15m", serves: 10, diff: "medium", ph: "ph-pom" },
+        { name: "Saoto soep", desc: "Javanese chicken broth with bean sprouts, egg and sambal.", time: "1h 10m", serves: 6, diff: "easy", ph: "ph-saoto" },
+        { name: "Roti met kip", desc: "Flaky roti with masala chicken curry and kousenband.", time: "1h 40m", serves: 4, diff: "hard", ph: "ph-roti" },
+      ];
+      const LEDE = "Surinamese, Caribbean and Asian home cooking that brings warmth to your table.";
+      function rc(r, i, { extra = "", photo, paperStyle } = {}) {
+        const ph = photo ? photo(r, i) : `<div class="photo ${r.ph}"></div>`;
+        return `<article class="rc">${extra}<div class="paper" style="${paperStyle ? paperStyle(i) : ""}">${ph}<div class="ruled"><h3><span class="lbl">Recipe</span>${r.name}</h3><p>${r.desc}</p></div><div class="meta"><span>${CLOCK}${r.time}</span><span>${USERS}${r.serves}</span></div></div><span class="tab ${r.diff}">${r.diff}</span></article>`;
+      }
+      function favs({ head, extra = [], photo, paperStyle, cls = "" }) {
+        return `<section class="favs ${cls}"><div class="sec-head">${head}</div><div class="cards">${RECIPES.map((r, i) => rc(r, i, { extra: extra[i] || "", photo, paperStyle })).join("")}</div></section>`;
+      }
+
+      /* ───────── the six themes ───────── */
+      const THEMES = [
+        {
+          id: "album",
+          name: "Het Fotoalbum",
+          nl: "the photo album",
+          dot: "#c9a479",
+          sub: "Kraft album pages with polaroids, washi tape, photo corners, round stickers and a satin ribbon with a bow.",
+          palette: [
+            ["#c9a479", "kraft"],
+            ["#fbf6ea", "paper"],
+            ["#2e49a8", "ballpoint"],
+            ["#d9485a", "ribbon"],
+            ["#f7d154", "sticker"],
+          ],
+          pieces: ["washi tape", "photo corners", "polaroids", "round stickers", "satin ribbon & bow", "pen arrows & notes", "luggage tag", "headline on paper strips"],
+          card: "Today's card exactly, held down in different ways: one with black photo corners, one with washi tape, one with a paper clip, plus a few stickers.",
+          pen: "Blue ballpoint (Kalam) for notes and nav. Headlines go on cut-out paper strips.",
+          dark: "Black album paper written on in white gel pen, like the old photo albums with black pages. Probably the best dark mode of the six.",
+          effort: 2,
+          effortNote: "The card stays as it is; the rest is decoration layered around it.",
+          html: () => `
+  <div class="a-navw"><header class="nav a-nav" style="${edge(11, { sides: "b", d: 7, n: 70 })}"><div class="a-logo"><span class="washi w-pink"></span>Chique's Swiet Mofo</div><nav class="navlinks a-links"><a class="on">Home</a><a>Recipes</a><a>About</a></nav><div class="a-r">☀ log in</div></header></div>
+  <section class="hero">
+    <div>
+      <span class="a-typed">from mama's own recipe book</span>
+      <h1 class="a-h1"><span>Delicious recipes,</span><span>made with <em>love</em></span></h1>
+      <div class="a-scrapw"><div class="a-scrap" style="${edge(5, { sides: "tb", d: 4, n: 40 })}">${LEDE} Every one tested in my own kitchen!</div></div>
+      <div class="a-row"><div class="a-tagw"><a class="a-tag">Browse recipes →</a></div><div class="a-sticker">100+<small>recipes</small></div></div>
+    </div>
+    <div class="a-photos">
+      <div class="a-pola back"><div class="photo ph-pom"></div><div class="corners"></div><span>pom, verjaardag '19</span></div>
+      <div class="a-pola front"><span class="washi w-mint"></span><div class="photo ph-portrait"></div><span>Chiquetha ♥</span></div>
+      <div class="a-note">dat ben ik!${ARROW()}</div>
+      <div class="a-yum">yum!</div>
+      <div class="a-heart">${HEART("#ff6b8b")}</div>
+    </div>
+  </section>
+  <div class="a-ribbon"><div class="bow">${BOW("#d9485a", "#a8283a")}</div></div>
+  ${favs({
+    head: `<h2 class="a-title">Chique's favourites${SQUIG("#2a2018")}</h2><a class="a-more">all recipes →</a>`,
+    extra: [`<div class="corners"></div>`, `<span class="washi w-yellow"></span><div class="s1">${HEART("#ff6b8b")}</div>`, `<div class="clip">${CLIP}</div><div class="s3">${STAR("#ffc93c")}</div>`],
+  })}`,
+        },
+
+        {
+          id: "binder",
+          name: "De Receptenmap",
+          nl: "the recipe binder",
+          dot: "#c4e7d4",
+          sub: "Mama's ring binder: lined paper, punched holes, divider tabs, label-maker tape, sticky notes and a highlighter.",
+          palette: [
+            ["#fffef8", "lined paper"],
+            ["#cfe0f2", "rules"],
+            ["#f2a0a0", "margin"],
+            ["#1c1c1c", "label tape"],
+            ["#fde68a", "sticky note"],
+          ],
+          pieces: ["ring-binder holes", "divider tabs as nav", "label-maker tape", "sticky notes", "highlighter", "paper clips", "plastic sleeve", "coffee ring"],
+          card: "Today's index cards clipped into the binder. The difficulty tab already looks like a divider tab, so the nav tabs and card tabs rhyme.",
+          pen: "Ballpoint for headings, typewriter for body text, highlighter for emphasis.",
+          dark: "A dark-grey binder cover with chalky lines; sticky notes and label tape stay bright.",
+          effort: 2,
+          effortNote: "Mostly page background and small components (tape, tabs, sticky notes).",
+          html: () => `
+  <header class="nav b-nav"><span class="dymo b-logo">Chique's Swiet Mofo</span><div class="b-tabs"><span class="b-tab on" style="--c:#f9c4cf">Home</span><span class="b-tab" style="--c:#c4e7d4">Recipes</span><span class="b-tab" style="--c:#fde68a">About</span><span class="b-tab" style="--c:#c7dcf7">Log in</span></div></header>
+  <section class="hero">
+    <div>
+      <span class="dymo red">★ mama's receptenmap</span>
+      <h1 class="b-h1">Delicious recipes made with <mark>love</mark></h1>
+      <p class="b-typed">${LEDE}</p>
+      <div class="b-cta"><a class="dymo big">▸ Browse recipes</a><span class="b-pen">100+ recepten ✓</span></div>
+    </div>
+    <div class="b-right">
+      <div class="coffee" style="left:-40px;top:-10px"></div>
+      <div class="b-sleeve"><div class="clip">${CLIP}</div><div class="photo ph-portrait"></div><div class="cap">mama in de keuken ♥</div></div>
+      <div class="postit">Tip: begin met de pom!<br>— mama ♥</div>
+    </div>
+  </section>
+  ${favs({
+    cls: "b-favs",
+    head: `<span class="b-sectab">Favourieten</span><a class="dymo blue">All recipes ▸</a>`,
+    extra: [
+      `<div class="clip">${CLIP}</div><div class="b-note">mama's favoriet! ↓</div>`,
+      `<div class="clip">${CLIP}</div>`,
+      `<div class="clip">${CLIP}</div><div class="postit small">extra pittig!</div>`,
+    ],
+  })}`,
+        },
+
+        {
+          id: "flowers",
+          name: "Bloemen & Postzegels",
+          nl: "flowers & stamps",
+          dot: "#c06a74",
+          sub: "A keepsake journal: lace doilies, pressed flowers, postage stamps, postmarks, a wax seal and satin bows.",
+          palette: [
+            ["#f4eee3", "linen"],
+            ["#c06a74", "dusty rose"],
+            ["#8fa47a", "sage"],
+            ["#b8954a", "gold"],
+            ["#4b3f8f", "violet ink"],
+          ],
+          pieces: ["lace doily", "pressed flowers", "stamp-edge photos", "Paramaribo postmarks", "wax seal", "satin bow", "ribbon banner", "script lettering"],
+          card: "Today's card, but the photo becomes a perforated postage stamp with a Paramaribo postmark, and pressed flowers are tucked behind the corners.",
+          pen: "Violet fountain-pen ink instead of blue ballpoint, script for headings, serif for body.",
+          dark: "A deep plum evening journal with cream lace.",
+          effort: 3,
+          effortNote: "Stamp edges (a CSS mask), the doily and the flowers are new pieces, and the card photo changes shape.",
+          html: () => `
+  <header class="nav c-nav"><div class="c-logo">${SEAL("#a8323e")}Chique's Swiet Mofo</div><nav class="navlinks c-links"><a class="on">Home</a><a>Recipes</a><a>About</a></nav><div class="c-r">Log in</div></header>
+  <section class="hero">
+    <div><p class="c-eyebrow">met liefde gemaakt</p><h1 class="c-h1">Delicious recipes,<span>made with love</span></h1><p class="c-lede">${LEDE}</p>
+      <div class="c-cta"><a class="c-label">${BOW("#c06a74", "#9c4f58")}Browse recipes</a><span class="c-stat">100+ recipes</span></div></div>
+    <div class="c-art"><div class="c-doily">${DOILY(150, "#fff", "#f4eee3")}</div><div class="c-leaf">${LEAF("#8fa47a")}</div><div class="c-oval"><div class="photo ph-portrait"></div></div><div class="c-bow">${BOW("#c06a74", "#9c4f58")}</div><div class="c-banner">Chiquetha</div><div class="c-daisy">${DAISY("#f1c9cc", "#e0a93b", "#7d9a62")}</div><div class="c-fern">${FERN("#8fa47a")}</div></div>
+  </section>
+  <div class="c-lace"></div>
+  ${favs({
+    head: `<h2 class="c-title">${FERN("#8fa47a")}Chique's favourites</h2><a class="c-more">All recipes →</a>`,
+    photo: (r, i) => `<div class="stampw"><div class="stamp"><span class="val">${[35, 50, 75][i]}c</span><div class="photo ${r.ph}"></div></div></div>${POSTMARK("#4b3f8f", "pm" + i)}`,
+    extra: [
+      `<div class="c-peek" style="left:-34px;top:60px;width:66px;rotate:-28deg">${DAISY("#f1c9cc", "#e0a93b", "#7d9a62")}</div>`,
+      `<div class="c-peek" style="right:-50px;top:120px;width:96px;rotate:64deg">${LEAF("#8fa47a")}</div>`,
+      `<div class="c-peek" style="left:-26px;bottom:24px;width:48px;rotate:-18deg">${FERN("#8fa47a")}</div>`,
+    ],
+  })}`,
+        },
+
+        {
+          id: "collage",
+          name: "Knip & Plak",
+          nl: "cut & paste",
+          dot: "#2f6e5b",
+          sub: "Cutting and pasting at the craft table: a green cutting mat, ransom-note letters, torn paper, staples and pinking shears.",
+          palette: [
+            ["#2f6e5b", "cutting mat"],
+            ["#f9c80e", "yellow card"],
+            ["#f7a6c1", "pink card"],
+            ["#e4572e", "red card"],
+            ["#111111", "magazine black"],
+          ],
+          pieces: ["cutting-mat background", "ransom-note letters", "torn paper edges", "pinking-shear edges", "staples", "masking tape", "coloured card backing", "✂ cut line"],
+          card: "Today's card cut out with pinking shears (zigzag edges) and glued onto a piece of coloured card.",
+          pen: "Ballpoint notes, plus letters 'cut from magazines'. Use those only for a few words, because they get hard to read fast.",
+          dark: "The cutting mat already looks dark. Dark mode just makes it a darker, black mat.",
+          effort: 2,
+          effortNote: "The torn and zigzag edges are generated shapes, so they cost nothing per page once built.",
+          html: () => `
+  <div class="d-navw"><header class="nav d-nav" style="${edge(21, { d: 5, n: 60 })}"><div class="d-logo">Chique's <i>Swiet</i> Mofo</div><nav class="navlinks d-links"><a>Home</a><a>Recipes</a><a>About</a></nav><div class="d-r">☀ log in</div></header></div>
+  <section class="hero">
+    <div class="d-copy"><div class="d-back" style="${edge(4, { d: 9, n: 30 })}"></div>
+      <div class="d-strip">Delicious recipes</div>
+      <div class="d-ransom">${ransom("made with LOVE", 9)}</div>
+      <div class="d-notew"><div class="d-note" style="${edge(8, { sides: "r", d: 6, n: 30 })}">${LEDE}</div></div>
+      <div class="d-arroww"><a class="d-arrow">Browse recipes</a></div>
+    </div>
+    <div class="d-right"><div class="d-pink" style="${edge(14, { d: 10, n: 26 })}"></div><div class="d-photow"><div class="d-photo" style="${edge(17, { d: 6, n: 40 })}"><div class="photo ph-portrait"></div></div></div>
+      <span class="staple" style="right:160px;top:40px;rotate:-8deg"></span><span class="staple" style="right:88px;top:44px;rotate:4deg"></span>
+      <span class="mtape" style="right:84px;bottom:30px;rotate:-4deg">Chiquetha, de chef</span><div class="d-burst">100+<br>recipes</div></div>
+  </section>
+  <div class="d-cut"><span>✂</span></div>
+  ${favs({
+    head: `<h2 class="d-sectitle">Chique's <i>favourites</i></h2><a class="d-more">all recipes →</a>`,
+    paperStyle: (i) => edge(30 + i, { zig: true, d: 6, n: 30 }),
+    extra: [
+      ["#f9c80e", "3deg"],
+      ["#f7a6c1", "-4deg"],
+      ["#7ec8e3", "2deg"],
+    ].map(([c, r], i) => `<div class="d-backing" style="--c:${c};--r:${r};${edge(40 + i, { d: 8, n: 24 })}"></div><span class="staple" style="left:42%;top:-2px;rotate:-3deg"></span>`),
+  })}`,
+        },
+
+        {
+          id: "party",
+          name: "Feest Stickerboek",
+          nl: "party sticker book",
+          dot: "#ff5d8f",
+          sub: "A Surinamese birthday-party sticker book: bunting, confetti, puffy die-cut stickers and prize rosettes.",
+          palette: [
+            ["#fff7f0", "cake"],
+            ["#ff5d8f", "pink"],
+            ["#2fb38f", "mint"],
+            ["#ffc93c", "sunshine"],
+            ["#3fa7ee", "sky"],
+          ],
+          pieces: ["bunting garland", "confetti", "puffy stickers (heart, star, chili)", "prize rosettes", "white sticker outline", "gingham", "starburst 'NIEUW!'"],
+          card: "Today's card turned into a peel-off sticker with a white die-cut border. The #1 recipe wins a prize rosette.",
+          pen: "Big bubbly type with a white sticker outline for headings. The ballpoint stays on the cards.",
+          dark: "A party at night: navy page, and the stickers keep their white borders so they pop even more.",
+          effort: 2,
+          effortNote: "The bunting, rosette and sticker outline are reusable SVGs and CSS; the layout stays simple.",
+          siteStyle: () => `background-image:${confetti(3)}`,
+          html: () => `
+  <header class="nav e-nav"><div class="e-logo stk">Chique's Swiet Mofo</div><nav class="navlinks e-links"><a style="--c:#ff5d8f">Home</a><a style="--c:#2fb38f">Recipes</a><a style="--c:#3fa7ee">About</a></nav><div class="e-r">☀ log in</div></header>
+  <div class="e-bunt">${BUNTING(["#ff5d8f", "#ffc93c", "#2fb38f", "#3fa7ee", "#ff8c42"])}</div>
+  <section class="hero">
+    <div><span class="e-badge">★ 100% lekker</span>
+      <h1 class="e-h1 stk"><span class="c1">Delicious</span> <span class="c2">recipes,</span><br><span class="c3">made with</span> <span class="c4">love!</span></h1>
+      <p class="e-lede">${LEDE}</p><div class="e-cta"><a class="e-btn">Browse recipes</a><a class="e-btn2">Surprise me ✦</a></div></div>
+    <div class="e-right"><div class="e-scallop">${DOILY(150, "#fff", "#fff", false)}</div><div class="e-photo"><div class="photo ph-portrait"></div></div>
+      <div class="e-rosette">${ROSETTE("#ff5d8f", "#ffc93c", "CHEF", "mama")}</div>
+      <div class="e-s" style="right:26px;top:34px;width:56px;rotate:14deg">${STAR("#ffc93c")}</div>
+      <div class="e-s" style="right:6px;bottom:80px;width:62px;rotate:-8deg">${CHILI}</div>
+      <div class="e-s" style="left:36px;top:26px;width:44px;rotate:-12deg">${HEART("#3fa7ee")}</div></div>
+  </section>
+  <div class="e-band"></div>
+  ${favs({
+    head: `<h2 class="e-title stk">Chique's favourites</h2><a class="e-more">All recipes →</a>`,
+    extra: [
+      `<div class="e-ros">${ROSETTE("#3fa7ee", "#ffc93c", "#1", "favoriet")}</div>`,
+      `<div class="e-s" style="right:-16px;bottom:-16px;width:48px;rotate:12deg">${HEART("#ff5d8f")}</div><div class="e-s" style="left:-16px;bottom:70px;width:38px">${STAR("#2fb38f")}</div>`,
+      `<div class="e-burstw"><div class="burst">NIEUW!</div></div>`,
+    ],
+  })}`,
+        },
+
+        {
+          id: "stitched",
+          name: "Naad & Lint",
+          nl: "stitch & ribbon",
+          dot: "#b83a32",
+          sub: "Sewn by hand: linen pages, running stitches, a woven name label, ribbon bookmarks, ric-rac, an embroidery hoop and sewn-on buttons.",
+          palette: [
+            ["#ede3d1", "linen"],
+            ["#b83a32", "thread red"],
+            ["#d9a33a", "mustard"],
+            ["#4a6a8a", "denim"],
+            ["#c8945a", "hoop wood"],
+          ],
+          pieces: ["running stitches", "woven name label", "ribbon bookmarks", "ric-rac trim", "embroidery hoop", "sewn buttons", "felt heart", "gingham"],
+          card: "Today's card sewn onto the page with a red running stitch, its photo mounted on gingham. One card gets a bow, one a ribbon bookmark.",
+          pen: "Ballpoint for writing, plus red 'embroidery thread' for underlines and accents.",
+          dark: "Denim: indigo fabric with orange jeans stitching.",
+          effort: 2,
+          effortNote: "Stitches are just dashed outlines; the hoop and ribbons are a little CSS each.",
+          html: () => `
+  <header class="nav f-nav"><div class="f-labelw"><div class="f-label">Chique's Swiet Mofo</div></div><nav class="navlinks f-links"><a class="on">Home</a><a>Recipes</a><a>About</a></nav><div class="f-r">☀ Log in</div><div class="f-ribbons"><i style="--h:124px;--c:#b83a32;--c2:#a5332c"></i><i style="--h:98px;--c:#d9a33a;--c2:#c8932c"></i></div></header>
+  <section class="hero">
+    <div><p class="f-eyebrow">handgemaakt met liefde</p><h1 class="f-h1">Delicious recipes, <span>made with love ${FELT("#b83a32")}</span></h1><p class="f-lede">${LEDE}</p>
+      <div class="f-cta"><a class="f-btn">${BTN("#f3e2c0", "#b83a32")}Browse recipes</a><a class="f-btn2">About Chiquetha</a></div></div>
+    <div class="f-right"><div class="f-clasp"></div><div class="f-hoop"><div class="photo ph-portrait"></div></div>
+      <div class="f-tagw"><div class="f-tag">Chiquetha</div></div>
+      <div class="f-thread">${THREAD}</div>
+      <div class="f-b" style="left:16px;top:60px;width:34px">${BTN("#4a6a8a")}</div><div class="f-b" style="left:52px;top:98px;width:24px">${BTN("#d9a33a")}</div><div class="f-b" style="right:20px;top:46px;width:30px">${BTN("#b83a32", "#f3e2c0")}</div>
+      <div class="f-heart">${FELT("#d9a33a")}</div></div>
+  </section>
+  <div class="f-ribbonband"></div><div class="f-ricrac"></div>
+  ${favs({
+    head: `<h2 class="f-title">Chique's favourites</h2><a class="f-more">All recipes →</a>`,
+    photo: (r) => `<div class="f-mat"><div class="photo ${r.ph}"></div></div>`,
+    extra: [
+      `<div class="f-cbow">${BOW("#b83a32", "#8f2b25")}</div>`,
+      `<i class="f-bookmark"></i>`,
+      `<div class="f-b" style="left:-10px;top:-10px;width:24px;z-index:3">${BTN("#4a6a8a")}</div><div class="f-b" style="right:-10px;bottom:-10px;width:24px;z-index:3">${BTN("#d9a33a")}</div>`,
+    ],
+  })}`,
+        },
+      ];
+
+      /* ───────── gallery ───────── */
+      function info(t, n) {
+        const sw = t.palette.map(([h, nm]) => `<div><b style="background:${h}"></b><span>${h}<br>${nm}</span></div>`).join("");
+        const bars = [1, 2, 3].map((x) => `<i class="${x <= t.effort ? "on" : ""}"></i>`).join("");
+        const pcs = t.pieces.map((p) => `<button class="pc" data-piece="${p}" data-theme="${t.name}">${p}</button>`).join("");
+        return `<div class="info"><div class="num">${String.fromCharCode(65 + n)}</div><h2>${t.name}</h2><p class="nl">${t.nl}</p><p class="sub">${t.sub}</p>
+    <div class="sw">${sw}</div>
+    <dl><div><dt>Handmade pieces (click to collect)</dt><dd class="pieces">${pcs}</dd></div>
+      <div><dt>What happens to today's card</dt><dd>${t.card}</dd></div>
+      <div><dt>Pen &amp; type</dt><dd>${t.pen}</dd></div>
+      <div><dt>Dark mode</dt><dd>${t.dark}</dd></div>
+      <div><dt>Effort</dt><dd><span class="effort">${bars}</span>${t.effortNote}</dd></div></dl>
+    <button class="star" data-id="${t.id}">☆ Shortlist</button></div>`;
+      }
+      document.getElementById("gallery").innerHTML = THEMES.map(
+        (t, n) =>
+          `<section class="theme" id="${t.id}">${info(t, n)}<div class="frame"><div class="chrome"><i></i><i></i><i></i><span class="url">swietmofo.nl</span></div><div class="site t-${t.id}" style="${t.siteStyle ? t.siteStyle() : ""}">${t.html()}</div></div></section>`
+      ).join("");
+      document.getElementById("chips").innerHTML = THEMES.map(
+        (t, n) => `<a href="#${t.id}" data-chip="${t.id}"><i style="background:${t.dot}"></i>${String.fromCharCode(65 + n)} · ${t.name}</a>`
+      ).join("");
+
+      const picked = new Set(),
+        pieces = new Map();
+      function render() {
+        const th = THEMES.filter((t) => picked.has(t.id)).map((t) => t.name);
+        document.getElementById("sl-themes").textContent = th.length ? th.join(", ") : "none yet";
+        document.getElementById("sl-pieces").textContent = pieces.size ? [...pieces.keys()].map((k) => k.split("|")[1]).join(", ") : "none yet";
+        document.getElementById("sl-copy").disabled = !th.length && !pieces.size;
+        document.querySelectorAll(".star").forEach((b) => {
+          const on = picked.has(b.dataset.id);
+          b.classList.toggle("on", on);
+          b.textContent = on ? "★ Shortlisted" : "☆ Shortlist";
+        });
+        document.querySelectorAll("[data-chip]").forEach((a) => a.classList.toggle("starred", picked.has(a.dataset.chip)));
+        document.querySelectorAll(".pc").forEach((b) => b.classList.toggle("on", pieces.has(b.dataset.theme + "|" + b.dataset.piece)));
+      }
+      document.addEventListener("click", (e) => {
+        const s = e.target.closest(".star");
+        if (s) {
+          picked.has(s.dataset.id) ? picked.delete(s.dataset.id) : picked.add(s.dataset.id);
+          render();
+          return;
+        }
+        const p = e.target.closest(".pc");
+        if (p) {
+          const k = p.dataset.theme + "|" + p.dataset.piece;
+          pieces.has(k) ? pieces.delete(k) : pieces.set(k, 1);
+          render();
+        }
+      });
+      document.getElementById("sl-copy").addEventListener("click", async () => {
+        const th = THEMES.filter((t) => picked.has(t.id)).map((t) => t.name);
+        const pc = [...pieces.keys()].map((k) => {
+          const [t, p] = k.split("|");
+          return `${p} (${t})`;
+        });
+        const txt = `Scrapbook theme picks: ${th.join(", ") || "none"}\nPieces I like: ${pc.join(", ") || "none"}`;
+        const b = document.getElementById("sl-copy");
+        try {
+          await navigator.clipboard.writeText(txt);
+          b.textContent = "Copied ✓";
+        } catch {
+          b.textContent = "Copy failed";
+        }
+        setTimeout(() => (b.textContent = "Copy picks"), 1600);
+      });
+    </script>
+  </body>
+</html>
