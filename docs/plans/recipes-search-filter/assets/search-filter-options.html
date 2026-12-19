@@ -1,0 +1,1616 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recipes search &amp; filter — UI options</title>
+    <style>
+      /* Light tokens copied from :root in app/globals.css — every colour below goes through these. */
+      :root {
+        --background: oklch(0.98 0.016 73.684);
+        --foreground: oklch(0.147 0.004 49.25);
+        --card: oklch(1 0 0);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-foreground: oklch(0.9851 0 0);
+        --muted: oklch(0.9702 0 0);
+        --muted-foreground: oklch(0.5555 0 0);
+        --accent: oklch(0.901 0.076 70.697);
+        --border: oklch(0.9219 0 0);
+        --ring: oklch(0.709 0 0);
+        --sidebar: oklch(0.965 0.014 73.684);
+        --sidebar-accent: oklch(0.945 0.012 73.684);
+        --difficulty-easy: oklch(0.45 0.13 150);
+        --difficulty-easy-bg: oklch(0.93 0.06 150);
+        --difficulty-medium: oklch(0.52 0.14 55);
+        --difficulty-medium-bg: oklch(0.94 0.06 65);
+        --difficulty-hard: oklch(0.51 0.19 25);
+        --difficulty-hard-bg: oklch(0.94 0.05 25);
+        --paper: oklch(0.985 0.02 85);
+        --paper-ink: oklch(0.38 0.15 262);
+        --paper-muted: oklch(0.48 0.02 70);
+        --paper-rule: oklch(0.82 0.035 70 / 0.8);
+        --paper-accent: oklch(0.52 0.15 56);
+        --radius: 1rem;
+        --font-sans: "Alan Sans", "Segoe UI", system-ui, sans-serif;
+        --font-hand: "Kalam", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+        --mark: oklch(0.38 0.15 262 / 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background: var(--sidebar);
+        color: var(--foreground);
+        font-size: 14px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: not-allowed;
+      }
+      :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
+      /* ---------- mockup chrome (not part of the site) ---------- */
+      .top {
+        padding: 18px 24px 10px;
+      }
+      .top h1 {
+        margin: 0 0 2px;
+        font-size: 18px;
+      }
+      .top p {
+        margin: 0;
+        color: var(--muted-foreground);
+      }
+      .opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 22px;
+        padding: 10px 24px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .opt {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .opt > span {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted-foreground);
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .seg button {
+        border: 0;
+        background: transparent;
+        padding: 5px 11px;
+        border-radius: 7px;
+        white-space: nowrap;
+      }
+      .seg button:hover {
+        background: var(--sidebar-accent);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--foreground);
+        color: var(--background);
+      }
+      .seg .pick {
+        font-size: 10px;
+        margin-left: 4px;
+        opacity: 0.75;
+      }
+
+      .wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 20px;
+        padding: 18px 24px 30px;
+        align-items: start;
+      }
+      @media (max-width: 1100px) {
+        .wrap {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .browser {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px -12px oklch(0 0 0 / 0.18);
+        margin: 0 auto;
+        width: 100%;
+      }
+      .browser.mobile {
+        width: 400px;
+        border-radius: 28px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        background: var(--sidebar);
+        border-bottom: 1px solid var(--border);
+      }
+      .dots {
+        display: flex;
+        gap: 5px;
+      }
+      .dots i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--border);
+        display: block;
+      }
+      .reload {
+        border: 0;
+        background: transparent;
+        font-size: 15px;
+        padding: 2px 6px;
+        border-radius: 6px;
+      }
+      .reload:hover {
+        background: var(--sidebar-accent);
+      }
+      .url {
+        flex: 1;
+        min-width: 0;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+      }
+      .parse {
+        padding: 5px 14px;
+        font-size: 12px;
+        background: var(--accent);
+        color: var(--foreground);
+      }
+      .parse[hidden] {
+        display: none;
+      }
+      .vp-wrap {
+        position: relative;
+        height: max(560px, calc(100vh - 230px));
+        overflow: hidden;
+      }
+      .vp {
+        height: 100%;
+        overflow: auto;
+        background: var(--background);
+      }
+
+      .notes {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 18px;
+        position: sticky;
+        top: 14px;
+        max-height: calc(100vh - 28px);
+        overflow: auto;
+      }
+      .notes h2 {
+        font-size: 15px;
+        margin: 0 0 4px;
+      }
+      .notes h3 {
+        font-size: 13px;
+        margin: 16px 0 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .notes .k {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted-foreground);
+      }
+      .notes ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .notes li {
+        margin: 3px 0;
+        line-height: 1.4;
+      }
+      .notes .pro::marker {
+        content: "+  ";
+        color: var(--difficulty-easy);
+        font-weight: 700;
+      }
+      .notes .con::marker {
+        content: "−  ";
+        color: var(--difficulty-hard);
+        font-weight: 700;
+      }
+      .notes .tag {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--difficulty-easy-bg);
+        color: var(--difficulty-easy);
+      }
+      .notes .tag.ask {
+        background: var(--accent);
+        color: var(--foreground);
+      }
+      .notes .q {
+        margin-top: 14px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--sidebar);
+        line-height: 1.45;
+      }
+      .notes code {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+        background: var(--muted);
+        padding: 0 4px;
+        border-radius: 4px;
+      }
+
+      /* ---------- the site ---------- */
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--background);
+      }
+      .nav b {
+        font-size: 15px;
+      }
+      .nav span {
+        color: var(--muted-foreground);
+        font-size: 13px;
+        display: flex;
+        gap: 14px;
+      }
+      .nav span u {
+        color: var(--foreground);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .band {
+        background: oklch(0.147 0.004 49.25 / 0.05);
+      }
+      .band-in {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 26px 20px 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      .band h1 {
+        margin: 0;
+        font-size: 32px;
+      }
+      .mobile .band h1 {
+        font-size: 26px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+        max-width: 600px;
+        position: relative;
+      }
+
+      .search {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+      }
+      .search svg {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        translate: 0 -50%;
+        width: 17px;
+        height: 17px;
+        color: var(--muted-foreground);
+        pointer-events: none;
+      }
+      .search input {
+        width: 100%;
+        height: 44px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        padding: 0 40px 0 42px;
+        font-size: 15px;
+        box-shadow: 0 1px 2px oklch(0 0 0 / 0.05);
+      }
+      .search input::-webkit-search-cancel-button {
+        display: none;
+      }
+      .search input:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 0;
+      }
+      .clearq {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        translate: 0 -50%;
+        border: 0;
+        background: var(--muted);
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        font-size: 12px;
+        color: var(--muted-foreground);
+      }
+      .clearq[hidden] {
+        display: none;
+      }
+
+      .fbtn {
+        height: 44px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        padding: 0 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        font-weight: 600;
+      }
+      .fbtn[aria-expanded="true"] {
+        border-color: var(--foreground);
+      }
+      .badge {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-radius: 999px;
+        font-size: 11px;
+        min-width: 19px;
+        height: 19px;
+        display: inline-grid;
+        place-items: center;
+        padding: 0 5px;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px 30px;
+        align-items: center;
+      }
+      .group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .glabel {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted-foreground);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+      }
+      .stack .group,
+      .sheet .group,
+      .pop .group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 5px 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .chip .n {
+        font-size: 11px;
+        color: var(--muted-foreground);
+        font-variant-numeric: tabular-nums;
+      }
+      .chip:hover:not(:disabled) {
+        background: var(--sidebar-accent);
+      }
+      .chip:disabled {
+        opacity: 0.4;
+      }
+      .chip[aria-pressed="true"] {
+        background: var(--foreground);
+        border-color: var(--foreground);
+        color: var(--background);
+      }
+      .chip[aria-pressed="true"] .n {
+        color: inherit;
+        opacity: 0.7;
+      }
+      .chip.d-easy[aria-pressed="true"] {
+        background: var(--difficulty-easy-bg);
+        color: var(--difficulty-easy);
+        border-color: var(--difficulty-easy);
+      }
+      .chip.d-medium[aria-pressed="true"] {
+        background: var(--difficulty-medium-bg);
+        color: var(--difficulty-medium);
+        border-color: var(--difficulty-medium);
+      }
+      .chip.d-hard[aria-pressed="true"] {
+        background: var(--difficulty-hard-bg);
+        color: var(--difficulty-hard);
+        border-color: var(--difficulty-hard);
+      }
+      .sseg {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--card);
+        padding: 3px;
+        gap: 2px;
+      }
+      .sseg button {
+        border: 0;
+        background: transparent;
+        border-radius: 999px;
+        padding: 4px 12px;
+        white-space: nowrap;
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+      }
+      .sseg button .n {
+        font-size: 11px;
+        color: var(--muted-foreground);
+      }
+      .sseg button[aria-pressed="true"] {
+        background: var(--foreground);
+        color: var(--background);
+      }
+      .sseg button[aria-pressed="true"] .n {
+        color: inherit;
+        opacity: 0.7;
+      }
+      .sseg button:disabled {
+        opacity: 0.4;
+      }
+
+      .tslider {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 240px;
+      }
+      .tslider .val {
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .tslider input {
+        width: 100%;
+        accent-color: var(--primary);
+        margin: 2px 0;
+      }
+      .ticks {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: var(--muted-foreground);
+        padding: 0 2px;
+      }
+      .tsel {
+        height: 34px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        padding: 0 12px;
+      }
+
+      .pop {
+        position: absolute;
+        right: 0;
+        top: 52px;
+        z-index: 30;
+        width: 360px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 16px 40px -12px oklch(0 0 0 / 0.25);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .pop[hidden] {
+        display: none;
+      }
+      .pop .foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .linkbtn {
+        border: 0;
+        background: transparent;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        color: var(--muted-foreground);
+        padding: 0;
+      }
+      .pbtn {
+        border: 0;
+        background: var(--foreground);
+        color: var(--background);
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-weight: 600;
+      }
+
+      .body {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 20px 20px 40px;
+      }
+      .with-side {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      .side {
+        position: sticky;
+        top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--card);
+      }
+      .side .tslider {
+        min-width: 0;
+      }
+
+      .applied {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        min-height: 30px;
+        margin-bottom: 6px;
+      }
+      .achip {
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 3px 6px 3px 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+      }
+      .achip button {
+        border: 0;
+        background: var(--muted);
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        font-size: 10px;
+      }
+      .count {
+        margin: 0;
+        color: var(--muted-foreground);
+        font-size: 13px;
+      }
+      .count b {
+        color: var(--foreground);
+      }
+      .hiddennote {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--muted-foreground);
+        font-style: italic;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+        gap: 40px 26px;
+        padding-top: 22px;
+        margin-top: 8px;
+      }
+      .card {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        border-radius: 4px;
+        box-shadow: 0 8px 10px -2px oklch(0 0 0 / 0.16);
+        rotate: var(--tilt, -0.8deg);
+      }
+      .grid > .card:nth-child(3n + 2) {
+        --tilt: 0.7deg;
+      }
+      .grid > .card:nth-child(3n) {
+        --tilt: -0.3deg;
+      }
+      .tape {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        translate: -50% 0;
+        rotate: -3deg;
+        width: 92px;
+        height: 24px;
+        z-index: 2;
+        background: color-mix(in oklch, var(--primary) 60%, transparent);
+        background-image: repeating-linear-gradient(45deg, oklch(1 0 0 / 0.22) 0 5px, transparent 5px 10px);
+        clip-path: polygon(3% 0, 97% 4%, 100% 30%, 96% 55%, 100% 82%, 97% 100%, 2% 96%, 0 70%, 4% 45%, 0 18%);
+      }
+      .tab {
+        position: absolute;
+        z-index: -1;
+        top: 26px;
+        right: -22px;
+        width: 30px;
+        padding: 8px 0;
+        border-radius: 0 6px 6px 0;
+        writing-mode: vertical-rl;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        text-align: center;
+        padding-left: 8px;
+      }
+      .tab.easy {
+        background: var(--difficulty-easy-bg);
+        color: var(--difficulty-easy);
+      }
+      .tab.medium {
+        background: var(--difficulty-medium-bg);
+        color: var(--difficulty-medium);
+      }
+      .tab.hard {
+        background: var(--difficulty-hard-bg);
+        color: var(--difficulty-hard);
+      }
+      .paper {
+        flex: 1;
+        background: var(--paper);
+        border-radius: 4px;
+        padding: 22px 16px 14px;
+        display: flex;
+        flex-direction: column;
+        color: var(--paper-ink);
+        min-height: 230px;
+        background-image: repeating-linear-gradient(to bottom, transparent 0 29px, var(--paper-rule) 29px 30px);
+        background-position: 0 14px;
+      }
+      .plabel {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--paper-accent);
+      }
+      .paper h3 {
+        font-family: var(--font-hand);
+        font-weight: 700;
+        font-size: 21px;
+        line-height: 30px;
+        margin: 0;
+      }
+      .paper p {
+        font-family: var(--font-hand);
+        font-size: 14px;
+        line-height: 30px;
+        margin: 0;
+        flex: 1;
+      }
+      .paper mark {
+        background: var(--mark);
+        color: inherit;
+        border-radius: 3px;
+        box-shadow: 0 0 0 2px var(--mark);
+      }
+      .meta {
+        display: flex;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--paper-muted);
+        padding-top: 6px;
+      }
+      .fake {
+        position: absolute;
+        bottom: -10px;
+        right: 10px;
+        z-index: 3;
+        rotate: 2deg;
+        background: var(--accent);
+        color: var(--foreground);
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 4px;
+      }
+
+      .empty {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 50px 20px;
+        border: 1px dashed var(--border);
+        border-radius: 16px;
+        background: var(--card);
+      }
+      .empty h3 {
+        margin: 0 0 6px;
+        font-size: 18px;
+      }
+      .empty p {
+        margin: 0 0 14px;
+        color: var(--muted-foreground);
+      }
+      .empty .acts {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .obtn {
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-weight: 600;
+      }
+
+      /* mobile bottom sheet */
+      .layer {
+        position: absolute;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        background: oklch(0 0 0 / 0.35);
+      }
+      .layer[hidden] {
+        display: none;
+      }
+      .sheet {
+        background: var(--card);
+        border-radius: 22px 22px 0 0;
+        max-height: 82%;
+        display: flex;
+        flex-direction: column;
+      }
+      .sheet .grab {
+        width: 40px;
+        height: 4px;
+        border-radius: 4px;
+        background: var(--border);
+        margin: 8px auto 0;
+      }
+      .sheet header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 18px 6px;
+      }
+      .sheet header h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .sheet header button {
+        border: 0;
+        background: var(--muted);
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+      }
+      .sheet .sbody {
+        padding: 10px 18px 18px;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .sheet .tslider {
+        min-width: 0;
+      }
+      .sheet footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 18px 18px;
+        border-top: 1px solid var(--border);
+      }
+      .sheet footer .pbtn {
+        flex: 1;
+        padding: 12px 16px;
+        font-size: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <h1>/recipes: search &amp; filter, UI options</h1>
+      <p>Interactive mockup. The filters really run over the 7 seed recipes, plus one made-up recipe with no times. Switch the options, use the controls, and watch the URL.</p>
+    </div>
+
+    <div class="opts" id="opts"></div>
+
+    <div class="wrap">
+      <div>
+        <div class="browser" id="browser">
+          <div class="bar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <button class="reload" id="reload" title="Reload: restore state from the URL" aria-label="Reload from URL">↻</button>
+            <input class="url" id="url" spellcheck="false" aria-label="Address bar (editable: press Enter)" />
+          </div>
+          <div class="parse" id="parse" hidden></div>
+          <div class="vp-wrap">
+            <div class="vp" id="vp"></div>
+            <div class="layer" id="layer" hidden></div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes" id="notes"></aside>
+    </div>
+
+    <script>
+      /* ------------------------------------------------------------------ data */
+      const RECIPES = [
+        { title: "Erwtensoep", description: "Thick Dutch split pea soup with pork and smoked sausage — done when a spoon stands up in it.", difficulty: "easy", prep: 20, cook: 150, servings: 6 },
+        {
+          title: "Boerenkoolstamppot met rookworst",
+          description: "Mashed potatoes and curly kale with crispy bacon and smoked sausage. Winter on a plate.",
+          difficulty: "easy",
+          prep: 20,
+          cook: 30,
+          servings: 4,
+        },
+        {
+          title: "Surinaamse roti met kip",
+          description: "Thin flatbreads filled with spiced split peas, served with masala chicken, potatoes, boiled eggs and yardlong beans.",
+          difficulty: "hard",
+          prep: 60,
+          cook: 90,
+          servings: 6,
+        },
+        {
+          title: "Nasi goreng",
+          description: "Fried rice with chicken, ketjap and sambal, topped with a fried egg. The best use of yesterday's rice.",
+          difficulty: "easy",
+          prep: 15,
+          cook: 20,
+          servings: 4,
+        },
+        { title: "Poffertjes", description: "Small, fluffy buckwheat pancakes with butter and a snowfall of powdered sugar.", difficulty: "easy", prep: 15, cook: 20, servings: 4 },
+        { title: "Pom", description: "Surinamese oven dish of grated pomtajer root and stewed chicken, baked until golden at the edges.", difficulty: "medium", prep: 45, cook: 90, servings: 8 },
+        { title: "Spekpannenkoeken", description: "Large, thin Dutch pancakes with crispy bacon baked right into the batter. Serve with stroop.", difficulty: "easy", prep: 10, cook: 30, servings: 4 },
+        { title: "Bojo", description: "Surinamese cassava and coconut cake, dense and sticky, with a hint of rum.", difficulty: "medium", prep: null, cook: null, servings: 10, fake: true },
+      ];
+
+      const norm = (s) =>
+        s
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+      RECIPES.forEach((r) => {
+        // No total column in the database (on purpose): it is worked out where it is shown.
+        r.total = r.prep == null && r.cook == null ? null : (r.prep ?? 0) + (r.cook ?? 0);
+        r.hay = norm(r.title + " " + r.description); // title + description only — no ingredient names
+      });
+
+      const DIFFS = ["easy", "medium", "hard"];
+      const TIME = {
+        slider: [15, 30, 45, 60, 90, 120, 180, null],
+        presets: [30, 60, 120, null],
+        select: [null, 15, 30, 45, 60, 90, 120, 180],
+      };
+      const HOST = "localhost:3000/recipes";
+
+      /* ------------------------------------------------------------------ state */
+      const opts = { layout: "toolbar", time: "slider", diff: "multi", viewport: "desktop" };
+      let state = { q: "", diff: [], max: null };
+      let pending = null; // mobile sheet: changes held until "Show N recipes"
+      let popOpen = false;
+
+      const OPTION_GROUPS = [
+        {
+          key: "layout",
+          label: "Layout (desktop)",
+          choices: [
+            ["toolbar", "Toolbar under search", true],
+            ["popover", "Filters popover"],
+            ["sidebar", "Sidebar"],
+          ],
+        },
+        {
+          key: "time",
+          label: "Max time control",
+          choices: [
+            ["slider", "Slider"],
+            ["presets", "Preset chips", true],
+            ["select", "Dropdown"],
+          ],
+        },
+        {
+          key: "diff",
+          label: "Difficulty control",
+          choices: [
+            ["multi", "Multi-select chips", true],
+            ["single", "Single choice"],
+            ["upto", "“Up to” scale"],
+          ],
+        },
+        {
+          key: "viewport",
+          label: "Viewport",
+          choices: [
+            ["desktop", "Desktop"],
+            ["mobile", "Mobile"],
+          ],
+        },
+      ];
+
+      /* ------------------------------------------------------------------ helpers */
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      const cap = (s) => s[0].toUpperCase() + s.slice(1);
+      function fmt(m) {
+        if (m < 60) return m + " min";
+        if (m % 60 === 0) return m / 60 + " h";
+        if (m % 60 === 30) return Math.floor(m / 60) + "½ h";
+        return Math.floor(m / 60) + " h " + (m % 60);
+      }
+      const words = (st) => norm(st.q).split(/\s+/).filter(Boolean);
+      const mQ = (r, st) => words(st).every((w) => r.hay.includes(w));
+      const mD = (r, st) => st.diff.length === 0 || st.diff.includes(r.difficulty);
+      const mT = (r, st) => st.max == null || (r.total != null && r.total <= st.max);
+      const results = (st) => RECIPES.filter((r) => mQ(r, st) && mD(r, st) && mT(r, st));
+      const sortDiff = (a) => DIFFS.filter((d) => a.includes(d));
+      function uptoLevel(st) {
+        if (st.diff.length === 0) return "any";
+        if (st.diff.length === 1 && st.diff[0] === "easy") return "easy";
+        if (st.diff.length === 2 && st.diff.includes("easy") && st.diff.includes("medium")) return "medium";
+        return "any";
+      }
+      const activeGroups = (st) => (st.diff.length ? 1 : 0) + (st.max != null ? 1 : 0);
+      function highlight(text, st) {
+        // Accent-insensitive highlight: match on the normalised string, slice the original.
+        // NFD can change length for accented letters; the seed text is ASCII-safe enough for a mockup.
+        const ws = words(st);
+        if (!ws.length) return esc(text);
+        const n = norm(text);
+        const marks = new Array(text.length).fill(false);
+        ws.forEach((w) => {
+          let i = n.indexOf(w);
+          while (i !== -1) {
+            for (let k = i; k < i + w.length; k++) marks[k] = true;
+            i = n.indexOf(w, i + 1);
+          }
+        });
+        let out = "",
+          open = false;
+        for (let i = 0; i < text.length; i++) {
+          if (marks[i] && !open) {
+            out += "<mark>";
+            open = true;
+          }
+          if (!marks[i] && open) {
+            out += "</mark>";
+            open = false;
+          }
+          out += esc(text[i]);
+        }
+        return out + (open ? "</mark>" : "");
+      }
+
+      /* ------------------------------------------------------------------ control blocks */
+      function diffBlock(st, tgt) {
+        const base = RECIPES.filter((r) => mQ(r, st) && mT(r, st)); // facet counts: every filter except this one
+        const c = (d) => base.filter((r) => r.difficulty === d).length;
+        if (opts.diff === "multi") {
+          return `<div class="chips" role="group" aria-label="Difficulty">${DIFFS.map((d) => {
+            const on = st.diff.includes(d),
+              n = c(d);
+            return `<button class="chip d-${d}" aria-pressed="${on}" data-act="diff" data-v="${d}" data-tgt="${tgt}" ${n === 0 && !on ? "disabled" : ""}>${cap(d)} <span class="n">${n}</span></button>`;
+          }).join("")}</div>`;
+        }
+        if (opts.diff === "single") {
+          const cur = st.diff[0] ?? "any";
+          const items = [["any", "Any", base.length], ...DIFFS.map((d) => [d, cap(d), c(d)])];
+          return `<div class="sseg" role="group" aria-label="Difficulty">${items.map(([v, l, n]) => `<button aria-pressed="${cur === v}" data-act="diff1" data-v="${v}" data-tgt="${tgt}" ${n === 0 && cur !== v ? "disabled" : ""}>${l} <span class="n">${n}</span></button>`).join("")}</div>`;
+        }
+        const lvl = uptoLevel(st);
+        const items = [
+          ["easy", "Easy only", c("easy")],
+          ["medium", "Up to medium", c("easy") + c("medium")],
+          ["any", "Any", base.length],
+        ];
+        return `<div class="sseg" role="group" aria-label="Difficulty, at most">${items.map(([v, l, n]) => `<button aria-pressed="${lvl === v}" data-act="upto" data-v="${v}" data-tgt="${tgt}" ${n === 0 && lvl !== v ? "disabled" : ""}>${l} <span class="n">${n}</span></button>`).join("")}</div>`;
+      }
+
+      function timeLabel(max) {
+        return max == null ? "Any time" : "≤ " + fmt(max);
+      }
+
+      function timeBlock(st, tgt) {
+        const base = RECIPES.filter((r) => mQ(r, st) && mD(r, st));
+        const c = (m) => (m == null ? base.length : base.filter((r) => r.total != null && r.total <= m).length);
+        if (opts.time === "slider") {
+          const stops = TIME.slider;
+          const idx = Math.max(0, stops.indexOf(st.max));
+          const ticks = stops
+            .map((m) => (m == null ? "Any" : m < 60 ? m : fmt(m).replace(" h", "h")))
+            .map((t) => `<span>${t}</span>`)
+            .join("");
+          return `<div class="tslider"><span class="val" id="tl-${tgt}" aria-live="polite">${timeLabel(st.max)}</span>
+      <input type="range" min="0" max="${stops.length - 1}" step="1" value="${idx}" data-act="slider" data-tgt="${tgt}" aria-label="Maximum total time" aria-valuetext="${timeLabel(st.max)}">
+      <div class="ticks">${ticks}</div></div>`;
+        }
+        if (opts.time === "presets") {
+          return `<div class="chips" role="group" aria-label="Maximum total time">${TIME.presets
+            .map((m) => {
+              const on = st.max === m,
+                n = c(m);
+              return `<button class="chip" aria-pressed="${on}" data-act="max" data-v="${m ?? "any"}" data-tgt="${tgt}" ${n === 0 && !on ? "disabled" : ""}>${m == null ? "Any" : "≤ " + fmt(m)} <span class="n">${n}</span></button>`;
+            })
+            .join("")}</div>`;
+        }
+        return `<select class="tsel" data-act="select" data-tgt="${tgt}" aria-label="Maximum total time">${TIME.select.map((m) => `<option value="${m ?? "any"}" ${st.max === m ? "selected" : ""}>${m == null ? "Any time" : "≤ " + fmt(m)} (${c(m)})</option>`).join("")}</select>`;
+      }
+
+      const groups = (tgt) => `
+  <div class="group"><span class="glabel">Difficulty</span><div id="diff-${tgt}"></div></div>
+  <div class="group"><span class="glabel">Max time</span><div id="time-${tgt}"></div></div>`;
+
+      function renderBlocks(tgt, skip) {
+        const st = tgt === "pending" ? pending : state;
+        if (!st) return;
+        const d = document.getElementById("diff-" + tgt),
+          t = document.getElementById("time-" + tgt);
+        if (d && skip !== "diff") d.innerHTML = diffBlock(st, tgt);
+        if (t && skip !== "time") t.innerHTML = timeBlock(st, tgt);
+      }
+
+      /* ------------------------------------------------------------------ shell */
+      const SEARCH_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+      const FILTER_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>`;
+
+      function searchBox() {
+        return `<div class="search">${SEARCH_ICON}<input id="q" type="search" placeholder="Search recipes…" aria-label="Search recipes" autocomplete="off" value="${esc(state.q)}"><button class="clearq" data-act="clearq" aria-label="Clear search" ${state.q ? "" : "hidden"}>✕</button></div>`;
+      }
+      function filterBtn(kind) {
+        const n = activeGroups(state);
+        const exp = kind === "pop" ? popOpen : false;
+        return `<button class="fbtn" data-act="${kind === "pop" ? "togglepop" : "opensheet"}" aria-expanded="${exp}" aria-haspopup="dialog">${FILTER_ICON} Filters ${n ? `<span class="badge" id="fbadge">${n}</span>` : `<span id="fbadge"></span>`}</button>`;
+      }
+
+      function renderShell() {
+        const mobile = opts.viewport === "mobile";
+        document.getElementById("browser").classList.toggle("mobile", mobile);
+        let band, body;
+        if (mobile) {
+          band = `<div class="row">${searchBox()}${filterBtn("sheet")}</div>`;
+          body = `<div id="applied"></div><div id="grid"></div>`;
+        } else if (opts.layout === "toolbar") {
+          band = `<div class="row">${searchBox()}</div><div class="toolbar">${groups("live")}</div>`;
+          body = `<div id="applied"></div><div id="grid"></div>`;
+        } else if (opts.layout === "popover") {
+          band = `<div class="row">${searchBox()}${filterBtn("pop")}
+      <div class="pop" id="pop" role="dialog" aria-label="Filters" ${popOpen ? "" : "hidden"}>${groups("live")}
+        <div class="foot"><button class="linkbtn" data-act="clearf" data-tgt="live">Clear filters</button><button class="pbtn" data-act="togglepop">Done</button></div></div></div>`;
+          body = `<div id="applied"></div><div id="grid"></div>`;
+        } else {
+          band = `<div class="row">${searchBox()}</div>`;
+          body = `<div class="with-side"><aside class="side stack" aria-label="Filters">${groups("live")}<button class="linkbtn" data-act="clearf" data-tgt="live" style="align-self:flex-start">Clear filters</button></aside><div><div id="applied"></div><div id="grid"></div></div></div>`;
+        }
+        document.getElementById("vp").innerHTML = `
+    <div class="nav"><b>Chique's Swiet Mofo</b><span><a>Home</a><u>Recipes</u></span></div>
+    <section><div class="band"><div class="band-in"><h1>Recipes</h1>${band}</div></div>
+    <div class="body">${body}</div></section>`;
+        renderBlocks("live");
+        renderResults();
+        renderSheet();
+      }
+
+      /* ------------------------------------------------------------------ results */
+      function renderResults() {
+        const st = state;
+        const res = results(st);
+        const chips = [];
+        if (st.diff.length) {
+          if (opts.diff === "upto") chips.push([uptoLevel(st) === "easy" ? "Easy only" : "Up to medium", "rmdiff", ""]);
+          else sortDiff(st.diff).forEach((d) => chips.push([cap(d), "rmdiff", d]));
+        }
+        if (st.max != null) chips.push([timeLabel(st.max), "rmmax", ""]);
+        const hiddenNoTime = st.max != null ? RECIPES.filter((r) => r.total == null && mQ(r, st) && mD(r, st)).length : 0;
+
+        const a = document.getElementById("applied");
+        if (a)
+          a.innerHTML = `
+    <div class="applied">
+      <p class="count" aria-live="polite">Showing <b>${res.length}</b> of ${RECIPES.length} recipes${st.q.trim() ? ` for “${esc(st.q.trim())}”` : ""}</p>
+      ${chips.map(([l, act, v]) => `<span class="achip">${esc(l)}<button data-act="${act}" data-v="${v}" aria-label="Remove filter ${esc(l)}">✕</button></span>`).join("")}
+      ${chips.length ? `<button class="linkbtn" data-act="clearf" data-tgt="live">Clear filters</button>` : ""}
+    </div>
+    ${hiddenNoTime ? `<p class="hiddennote">${hiddenNoTime} recipe${hiddenNoTime > 1 ? "s have" : " has"} no time filled in, so ${hiddenNoTime > 1 ? "they're" : "it's"} hidden while Max time is set.</p>` : ""}`;
+
+        const g = document.getElementById("grid");
+        if (!g) return;
+        if (!res.length) {
+          const hasQ = !!st.q.trim(),
+            hasF = chips.length > 0;
+          g.innerHTML = `<div class="grid"><div class="empty"><h3>No recipes match</h3>
+      <p>${hasQ && hasF ? `Nothing matches “${esc(st.q.trim())}” with these filters.` : hasQ ? `Nothing matches “${esc(st.q.trim())}”. Search looks at titles and descriptions.` : "Nothing fits these filters."}</p>
+      <div class="acts">${hasQ ? `<button class="obtn" data-act="clearq">Clear search</button>` : ""}${hasF ? `<button class="obtn" data-act="clearf" data-tgt="live">Clear filters</button>` : ""}</div></div></div>`;
+          return;
+        }
+        g.innerHTML = `<div class="grid">${res
+          .map(
+            (r) => `
+    <article class="card">
+      <span class="tape" aria-hidden="true"></span>
+      ${r.difficulty ? `<span class="tab ${r.difficulty}">${r.difficulty}</span>` : ""}
+      <div class="paper"><span class="plabel">Recipe</span>
+        <h3>${highlight(r.title, st)}</h3>
+        <p>${highlight(r.description, st)}</p>
+        <div class="meta"><span>⏱ ${r.total == null ? "—" : fmt(r.total)}</span><span>Serves ${r.servings}</span></div>
+      </div>
+      ${r.fake ? `<span class="fake">made up · no times</span>` : ""}
+    </article>`
+          )
+          .join("")}</div>`;
+
+        const badge = document.getElementById("fbadge");
+        if (badge) {
+          const n = activeGroups(state);
+          badge.className = n ? "badge" : "";
+          badge.textContent = n || "";
+        }
+      }
+
+      /* ------------------------------------------------------------------ mobile sheet */
+      function renderSheet() {
+        const layer = document.getElementById("layer");
+        if (opts.viewport !== "mobile" || !pending) {
+          layer.hidden = true;
+          layer.innerHTML = "";
+          return;
+        }
+        layer.hidden = false;
+        layer.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Filters">
+    <div class="grab"></div>
+    <header><h2>Filters</h2><button data-act="closesheet" aria-label="Close without applying">✕</button></header>
+    <div class="sbody">${groups("pending")}</div>
+    <footer id="sheetfoot"></footer></div>`;
+        renderBlocks("pending");
+        renderSheetFoot();
+      }
+      function renderSheetFoot() {
+        const f = document.getElementById("sheetfoot");
+        if (!f || !pending) return;
+        const n = results(pending).length;
+        f.innerHTML = `<button class="linkbtn" data-act="clearf" data-tgt="pending">Clear all</button><button class="pbtn" data-act="applysheet" ${n === 0 ? "disabled" : ""}>${n === 0 ? "No recipes match" : `Show ${n} recipe${n > 1 ? "s" : ""}`}</button>`;
+      }
+
+      /* ------------------------------------------------------------------ URL */
+      function qs(st) {
+        const p = [];
+        if (st.q.trim()) p.push("q=" + encodeURIComponent(st.q.trim()).replace(/%20/g, "+"));
+        if (opts.diff === "upto") {
+          const l = uptoLevel(st);
+          if (l !== "any") p.push("level=" + l);
+        } else if (st.diff.length) p.push("difficulty=" + sortDiff(st.diff).join(","));
+        if (st.max != null) p.push("max=" + st.max);
+        return p.length ? "?" + p.join("&") : "";
+      }
+      function writeURL() {
+        // Stands in for window.history.replaceState(null, "", qs): no history entry per keystroke, no server fetch.
+        document.getElementById("url").value = HOST + qs(state);
+        document.getElementById("parse").hidden = true;
+      }
+      function readURL() {
+        const raw = document.getElementById("url").value;
+        const i = raw.indexOf("?");
+        const sp = new URLSearchParams(i === -1 ? "" : raw.slice(i + 1));
+        const next = { q: "", diff: [], max: null };
+        const ok = [],
+          bad = [];
+        if (sp.get("q")) {
+          next.q = sp.get("q");
+          ok.push("q");
+        }
+        if (sp.has("difficulty")) {
+          const vals = sp
+            .get("difficulty")
+            .split(",")
+            .map((s) => s.trim().toLowerCase());
+          const valid = vals.filter((v) => DIFFS.includes(v)),
+            invalid = vals.filter((v) => v && !DIFFS.includes(v));
+          if (opts.diff === "upto") bad.push(`difficulty= (the “up to” control reads level=)`);
+          else {
+            next.diff = opts.diff === "single" ? valid.slice(0, 1) : [...new Set(valid)];
+            if (valid.length) ok.push("difficulty");
+            if (invalid.length) bad.push(`difficulty=${invalid.join(",")}`);
+            if (opts.diff === "single" && valid.length > 1) bad.push(`extra difficulty values (single choice keeps the first)`);
+          }
+        }
+        if (sp.has("level")) {
+          const l = sp.get("level");
+          if (opts.diff !== "upto") bad.push(`level=${l} (only the “up to” control reads it)`);
+          else if (l === "easy") {
+            next.diff = ["easy"];
+            ok.push("level");
+          } else if (l === "medium") {
+            next.diff = ["easy", "medium"];
+            ok.push("level");
+          } else bad.push(`level=${l}`);
+        }
+        if (sp.has("max")) {
+          const v = sp.get("max"),
+            n = Number(v);
+          const allowed = TIME[opts.time].filter((m) => m != null);
+          if (allowed.includes(n)) {
+            next.max = n;
+            ok.push("max");
+          } else bad.push(`max=${v} (not one of ${allowed.join(", ")})`);
+        }
+        state = next;
+        pending = null;
+        popOpen = false;
+        renderShell();
+        document.getElementById("url").value = HOST + qs(state);
+        const p = document.getElementById("parse");
+        p.hidden = false;
+        p.textContent = `Opened from the URL. Restored: ${ok.length ? ok.join(", ") : "nothing"}${bad.length ? " · Ignored: " + bad.join("; ") : ""}`;
+      }
+
+      /* ------------------------------------------------------------------ updates */
+      function update(tgt, mutate, skip) {
+        // Re-rendering a block replaces the focused chip; put keyboard focus back on its replacement.
+        const a = document.activeElement;
+        const key =
+          a && a.dataset && a.dataset.act && a.dataset.tgt ? `[data-act="${a.dataset.act}"][data-tgt="${a.dataset.tgt}"]${a.dataset.v !== undefined ? `[data-v="${a.dataset.v}"]` : ""}` : null;
+        const st = tgt === "pending" ? pending : state;
+        mutate(st);
+        if (tgt === "live") {
+          renderResults();
+          writeURL();
+          renderBlocks("live", skip);
+        } else {
+          renderBlocks("pending", skip);
+          renderSheetFoot();
+        }
+        if (key && !document.contains(a)) {
+          const n = document.querySelector(key);
+          if (n && !n.disabled) n.focus();
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-act], [data-opt]");
+        if (popOpen && !e.target.closest("#pop") && !e.target.closest('[data-act="togglepop"]')) {
+          popOpen = false;
+          const p = document.getElementById("pop");
+          if (p) p.hidden = true;
+          const fb = document.querySelector('[data-act="togglepop"]');
+          if (fb) fb.setAttribute("aria-expanded", "false");
+        }
+        if (!b) return;
+        if (b.dataset.opt) {
+          const [k, v] = b.dataset.opt.split(":");
+          if (opts[k] === v) return;
+          opts[k] = v;
+          // Switching the control resets its value: the old value may not exist in the new control.
+          if (k === "time") state.max = null;
+          if (k === "diff") state.diff = [];
+          pending = null;
+          popOpen = false;
+          renderOpts();
+          renderShell();
+          writeURL();
+          renderNotes();
+          return;
+        }
+        const act = b.dataset.act,
+          v = b.dataset.v,
+          tgt = b.dataset.tgt || "live";
+        switch (act) {
+          case "diff":
+            update(tgt, (st) => {
+              st.diff = st.diff.includes(v) ? st.diff.filter((x) => x !== v) : [...st.diff, v];
+            });
+            break;
+          case "diff1":
+            update(tgt, (st) => {
+              st.diff = v === "any" ? [] : [v];
+            });
+            break;
+          case "upto":
+            update(tgt, (st) => {
+              st.diff = v === "easy" ? ["easy"] : v === "medium" ? ["easy", "medium"] : [];
+            });
+            break;
+          case "max":
+            update(tgt, (st) => {
+              st.max = v === "any" ? null : Number(v);
+            });
+            break;
+          case "rmdiff":
+            update("live", (st) => {
+              st.diff = opts.diff === "upto" || !v ? [] : st.diff.filter((x) => x !== v);
+            });
+            break;
+          case "rmmax":
+            update("live", (st) => {
+              st.max = null;
+            });
+            break;
+          case "clearf":
+            update(tgt, (st) => {
+              st.diff = [];
+              st.max = null;
+            });
+            break;
+          case "clearq": {
+            state.q = "";
+            const q = document.getElementById("q");
+            if (q) {
+              q.value = "";
+              q.focus();
+            }
+            const c = document.querySelector(".clearq");
+            if (c) c.hidden = true;
+            renderResults();
+            writeURL();
+            renderBlocks("live");
+            break;
+          }
+          case "togglepop": {
+            popOpen = !popOpen;
+            const p = document.getElementById("pop");
+            if (p) p.hidden = !popOpen;
+            document.querySelectorAll('[data-act="togglepop"].fbtn').forEach((x) => x.setAttribute("aria-expanded", String(popOpen)));
+            break;
+          }
+          case "opensheet":
+            pending = { q: state.q, diff: [...state.diff], max: state.max };
+            renderSheet();
+            break;
+          case "closesheet":
+            pending = null;
+            renderSheet();
+            break;
+          case "applysheet":
+            state = { ...pending, q: state.q };
+            pending = null;
+            renderSheet();
+            renderResults();
+            writeURL();
+            break;
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        const t = e.target;
+        if (t.id === "q") {
+          state.q = t.value;
+          const c = document.querySelector(".clearq");
+          if (c) c.hidden = !t.value;
+          renderResults();
+          writeURL();
+          renderBlocks("live");
+        } else if (t.dataset.act === "slider") {
+          const tgt = t.dataset.tgt;
+          // Don't re-render the slider itself mid-drag; update its label and the other block.
+          update(
+            tgt,
+            (st) => {
+              st.max = TIME.slider[Number(t.value)];
+            },
+            "time"
+          );
+          const lbl = timeLabel((tgt === "pending" ? pending : state).max);
+          const l = document.getElementById("tl-" + tgt);
+          if (l) l.textContent = lbl;
+          t.setAttribute("aria-valuetext", lbl);
+        }
+      });
+      document.addEventListener("change", (e) => {
+        const t = e.target;
+        if (t.dataset.act === "select")
+          update(t.dataset.tgt, (st) => {
+            st.max = t.value === "any" ? null : Number(t.value);
+          });
+      });
+      document.getElementById("url").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") readURL();
+      });
+      document.getElementById("reload").addEventListener("click", readURL);
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (pending) {
+          pending = null;
+          renderSheet();
+        } else if (popOpen) {
+          popOpen = false;
+          const p = document.getElementById("pop");
+          if (p) p.hidden = true;
+        }
+      });
+
+      /* ------------------------------------------------------------------ option bar + notes */
+      function renderOpts() {
+        document.getElementById("opts").innerHTML =
+          OPTION_GROUPS.map(
+            (g) => `
+    <div class="opt"><span>${g.label}</span><div class="seg">${g.choices
+      .map(([v, l, pick]) => `<button data-opt="${g.key}:${v}" aria-pressed="${opts[g.key] === v}">${l}${pick ? `<span class="pick">★</span>` : ""}</button>`)
+      .join("")}</div></div>`
+          ).join("") + `<div class="opt" style="justify-content:flex-end"><span>&nbsp;</span><div style="font-size:12px;color:var(--muted-foreground);padding-top:6px">★ = my pick</div></div>`;
+      }
+
+      const NOTES = {
+        layout: {
+          toolbar: {
+            t: "Toolbar under the search",
+            pick: true,
+            pro: [
+              "Every control is visible: nothing to open, one click per change.",
+              "Two filters fit on one row today, so it costs almost no space.",
+              "Keeps the page shell: the tinted band holds search and filters, the body holds cards.",
+            ],
+            con: ["Gets crowded when tags arrive: a tag group needs a second row or a “More” popover.", "On mobile it becomes the Filters sheet anyway, like every option."],
+          },
+          popover: {
+            t: "Search plus a Filters popover",
+            pro: ["Search is the hero, and the band stays as calm as it is today.", "Scales to tags: the panel can grow without the page shifting."],
+            con: [
+              "Filters are a click away, so fewer people find them. The applied-filter chips have to explain what's on.",
+              "Needs focus handling and Esc to close. shadcn's Popover provides both, but it isn't installed yet.",
+            ],
+          },
+          sidebar: {
+            t: "Sidebar",
+            pro: ["The classic shop layout, and the one that scales best to many filter groups (tags, cuisine, diet)."],
+            con: [
+              "With 2 filters and 8 recipes it's mostly empty space.",
+              "Takes up a grid column: at full width, 4 cards per row become 3.",
+              "Moves the controls out of the band and into the body, so the band → body shell pattern loosens.",
+            ],
+          },
+        },
+        time: {
+          slider: {
+            t: "Slider (what you asked for)",
+            pro: [
+              "Uneven stops (15, 30, 45 min, 1 h, 1½ h, 2 h, 3 h, Any), so short times aren't squeezed into one corner.",
+              "One handle avoids the misreading Baymard found with two-handle range sliders.",
+              "The shadcn/Radix slider already works with the arrow keys.",
+            ],
+            con: [
+              "Can't show counts per stop: you only learn a stop is empty after landing on it.",
+              "Dragging to a stop is fiddly on a phone.",
+              "Needs the value printed next to it, because the handle position alone says nothing.",
+            ],
+          },
+          presets: {
+            t: "Preset chips",
+            pick: true,
+            pro: [
+              "One tap. Counts show what's there, and empty options grey out (Baymard).",
+              "Best on mobile: big tap targets, no dragging.",
+              "The URL value comes from a closed set, so it's trivial to validate.",
+            ],
+            con: ["Coarse: there's no “45 min”.", "The brackets have to suit the recipes, so revisit them as the collection grows. ≤ 30 min is empty today."],
+          },
+          select: {
+            t: "Dropdown",
+            pro: ["Smallest footprint, and fits any layout."],
+            con: ["Two clicks, and the options are hidden until it's opened.", "The least discoverable, and it feels like a form rather than a filter."],
+          },
+        },
+        diff: {
+          multi: {
+            t: "Multi-select chips with counts",
+            pick: true,
+            pro: ["“Easy or medium” in two clicks.", "Counts update with the search and the time filter, and a 0 option is disabled.", "The same chip pattern tags will use later."],
+            con: ["Two chips here mean OR, while two different filters mean AND. That's standard, but worth knowing when you write it."],
+          },
+          single: { t: "Single choice", pro: ["The simplest state and URL (difficulty=easy)."], con: ["Can't ask for “easy or medium”, so you flip back and forth."] },
+          upto: {
+            t: "“Up to” scale",
+            pro: ["Treats difficulty as a scale, like Max time. “Nothing harder than medium” is probably what most visitors mean.", "Pairs with the time filter: both are “at most” controls."],
+            con: ["Someone looking for a challenge (hard only) can't ask for it.", "An unusual pattern that needs clear labels. Its URL key differs too (level=)."],
+          },
+        },
+      };
+
+      function noteBlock(kind, label) {
+        const n = NOTES[kind][opts[kind]];
+        return `<div class="k">${label}</div><h3>${n.t} ${n.pick ? `<span class="tag">my pick</span>` : ""}${kind === "time" && opts.time === "slider" ? `<span class="tag ask">your ask</span>` : ""}</h3>
+    <ul>${n.pro.map((p) => `<li class="pro">${p}</li>`).join("")}${n.con.map((c) => `<li class="con">${c}</li>`).join("")}</ul>`;
+      }
+
+      function renderNotes() {
+        const mobile = opts.viewport === "mobile";
+        document.getElementById("notes").innerHTML = `
+    <h2>What you're looking at</h2>
+    ${
+      mobile
+        ? `<div class="k">Layout (mobile)</div><h3>Filters button and bottom sheet</h3>
+      <ul><li class="pro">Every desktop layout collapses to this. The search stays visible.</li>
+      <li class="pro">The sheet holds changes until “Show N recipes”, and N updates live (Baymard: apply deliberately on mobile). ✕ or Esc discards them.</li>
+      <li class="con">Two places for filters means one more component to keep in step. Render the same blocks in both.</li></ul>`
+        : noteBlock("layout", "Layout")
+    }
+    ${noteBlock("time", "Max time")}
+    ${noteBlock("diff", "Difficulty")}
+    <div class="k" style="margin-top:16px">The same in every option</div>
+    <ul>
+      <li>Search covers <b>title and description only</b>, ignores accents, and every word must match. Try <code>surinaamse kip</code>, <code>pannenkoek</code> or <code>chicken</code>.</li>
+      <li>Results update live on desktop, and the count is read out to screen readers.</li>
+      <li>Applied filters show as chips with ✕, plus “Clear filters”. The empty state offers whichever clearing applies.</li>
+      <li><b>Bojo</b> (made up) has no times, so it disappears as soon as Max time is set.</li>
+      <li>The <b>URL</b> updates with <code>replaceState</code>: no history entry per keystroke and no server round trip. Edit the address and press Enter (or ↻) to simulate opening a shared link. Try <code>?max=abc</code> or <code>?difficulty=easy,spicy</code>. The URL is user input, so invalid values are ignored rather than trusted.</li>
+    </ul>
+    <div class="q"><b>Open question:</b> keep the note under the count that says a recipe without a time is hidden? I'd keep it, because otherwise a recipe vanishes without explanation. It only appears while Max time is set and a timeless recipe would otherwise match.</div>
+    <div class="q"><b>Not shown:</b> tags. Whichever layout you pick, tags become one more group of multi-select chips beside Difficulty, with <code>?tag=soep&amp;tag=vegetarisch</code> in the URL.</div>`;
+      }
+
+      /* ------------------------------------------------------------------ boot */
+      renderOpts();
+      renderShell();
+      writeURL();
+      renderNotes();
+    </script>
+  </body>
+</html>
