@@ -71,18 +71,26 @@ work under `cacheComponents` for no gain at this size (decision 1).
 - `difficulty` is a comma list in enum order, omitted when no chip is on.
 - `max` is one of the slider's stops in minutes, omitted at "Any".
 
-Changes are written with `window.history.replaceState`. That makes no history entry per keystroke and
-no server request. Next's router picks it up, so `useSearchParams` stays in step. The URL is read
+Changes are written with `window.history.replaceState`, 250 ms after the last change. That makes no
+history entry per keystroke and no server request. Next's router picks it up, so `useSearchParams`
+follows. The debounce is required, not a nicety: Safari throws past 100 `replaceState` calls in 10
+seconds, and Next doubles each call. External URL changes are told apart from the component's own
+writes by comparing the address bar with the last string it wrote — never with its live state. The URL is read
 through a zod schema in `lib/recipes/schema.ts`. **The URL is user input**, so an unknown difficulty,
 a `max` that isn't a stop, or `max=abc` is dropped rather than trusted. A parameter that fails
 validation is ignored; it doesn't break the page.
 
-**⚠ The `Suspense` fallback is the unfiltered grid, and that is load-bearing.** On a prerendered
-page, `useSearchParams` makes everything up to the nearest `Suspense` boundary render only in the
-browser. If the fallback were a spinner or a skeleton, the static HTML would hold no recipe cards at
-all. That is bad for search engines and slower to show. With the full grid as the fallback, the HTML
-always contains every recipe, and the filters apply once the page hydrates. The cost is that a shared
-filtered link shows the full grid for a moment first (see Risks).
+**⚠ The `Suspense` fallback is the unfiltered grid, and that is load-bearing.** `useSearchParams`
+needs a `Suspense` boundary, and the prerendered static shell of `/recipes` contains that boundary's
+fallback — the first HTML every visitor receives. A spinner or skeleton there would ship a shell
+with no recipe cards. With the full grid as the fallback, the shell always contains every recipe.
+
+_Corrected during the build:_ this plan first said the boundary then renders in the browser only, so
+a shared filtered link would show the full grid for a moment. That is true only when the rest of the
+route is prerendered. The navbar reads cookies, so Next renders `RecipeBrowser` **on the server per
+request, with the real search params**, and streams it into the same response: a shared link arrives
+filtered. The consequence that matters is the opposite one — `RecipeBrowser` must never read
+`window` during render. See [docs/rendering-and-caching.md](../../rendering-and-caching.md).
 
 **Matching:**
 
@@ -127,16 +135,15 @@ changes, and "Clear all" resets the copy. This follows Baymard's finding that mo
 need a deliberate apply. The search box stays outside the sheet and applies live. The groups are one
 shared component rendered in both containers, so desktop and mobile cannot drift.
 
-**A slot for tags.** The filter module describes each filter as a definition:
+**A slot for tags.** Tags will be a fourth group of multi-select chips in the popover, with a URL
+like `?tag=soep&tag=vegetarisch`, plus whatever list-query embed the tags session designs.
 
-- its URL key
-- its schema
-- its match rule
-- its applied-chip label
-
-Search, difficulty and time are the first three entries. Tags will be a fourth group of multi-select
-chips in the popover, with a URL like `?tag=soep&tag=vegetarisch`, plus whatever list-query embed the
-tags session designs.
+_Narrowed during the build:_ this plan first described one definition per filter carrying its URL
+key, schema, match rule and chip label. What was built generalises only the **match rule** (the
+`FILTERS` list in `filters.ts`); URL encoding and chips stay explicit per filter, because
+generalising them for a filter that doesn't exist yet would be guesswork. The header of `filters.ts`
+lists every place a tags filter touches, and the chips are a tagged union, so a forgotten case is a
+compile error.
 
 ## Components
 
@@ -165,12 +172,14 @@ tags session designs.
 
 ## Risks
 
-- **A wrong `Suspense` fallback empties the static HTML.** A spinner, a skeleton or no boundary at
-  all puts the grid in the browser only. Production builds fail without a boundary, but dev doesn't
+- **A wrong `Suspense` fallback empties the static HTML.** A spinner or a skeleton leaves the
+  static shell without recipes. Production builds fail without a boundary, but dev doesn't
   (the Next docs say so), so check with `npm run build` and view-source on the built page, not with
   `npm run dev`. Mitigation: the fallback is `RecipeGrid` with the full list, as above.
-- **A shared filtered link shows the full grid for a moment.** This is the price of keeping the
-  static HTML complete. Accepted.
+- **Browser-only APIs in `RecipeBrowser`'s render would break the page.** It renders on the server
+  per request (see Approach). Handlers and effects only.
+- **History-write rate limits.** Mitigated by the 250 ms debounce and by treating a refused or
+  dropped write as harmless.
 - **`RecipeCard` moves into the client bundle**, and through `formatMinutes` so does
   `RecipeArticle`. Both are already client-safe: `RecipeArticle` carries a "never a server-only
   import" guarantee for the wizard. So this costs bytes, not correctness. If the bundle size ever
@@ -195,10 +204,10 @@ tags session designs.
 
 - **Highlighting search matches** in the card title and description. The mockup does it, but it was
   never discussed. Small to add, and easy to leave out.
-- **When the URL is written.** Every keystroke, or debounced? `replaceState` is cheap, so per
-  keystroke is the default unless it measurably hurts.
-- **Popover on touch tablets.** A wide touch screen gets the desktop popover. Decide the breakpoint
-  for the sheet: width only, or width plus `(hover: hover)` like the home page's `fan` variant.
+- ~~**When the URL is written.**~~ Settled during the build: debounced by 250 ms, because of the
+  browser rate limits above.
+- ~~**Popover on touch tablets.**~~ Settled during the build: width only, at `md` (768 px). A wide
+  touch tablet gets the popover, which Radix supports by touch.
 
 ## Assets
 

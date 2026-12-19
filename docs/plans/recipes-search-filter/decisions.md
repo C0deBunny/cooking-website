@@ -38,7 +38,12 @@
 - **Trade-off:**
   - `useSearchParams` on a prerendered page needs a `Suspense` boundary whose fallback is the full
     grid, or the static HTML loses its cards.
-  - A shared filtered link shows the unfiltered grid for a moment before the filters apply.
+  - ~~A shared filtered link shows the unfiltered grid for a moment before the filters apply.~~
+    Corrected during the build: because the layout reads cookies, the boundary renders on the
+    server per request and a shared link arrives filtered. The real cost is the reverse —
+    `RecipeBrowser` must not touch browser APIs while rendering.
+  - Browsers rate-limit history writes, so the write is debounced (250 ms), and the component's own
+    writes are told apart from external navigation by the last string written, not by its state.
   - The URL is user input and must be validated.
 
 ## 3. Search titles and descriptions only, not ingredient names
