@@ -38,7 +38,7 @@ export default function Navbar() {
         <div style={{ clipPath: TORN_BOTTOM }} className="absolute inset-0 bg-paper" />
       </div>
 
-      {/* data-navbar-row: under /admin and /dev this row goes full-width so the logo sits over the
+      {/* data-navbar-row: under /dev this row goes full-width so the logo sits over the
             rail — the rule is next to body:has([data-plain-page]) in app/globals.css. */}
       <div data-navbar-row className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
         <Suspense fallback={<div className="h-4 w-32 rounded bg-muted" />}>

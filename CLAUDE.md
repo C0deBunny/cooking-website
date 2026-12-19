@@ -316,10 +316,13 @@ line it never registers, and nothing reports it.
 - Page shell pattern: `<section>` wrapper → header → `max-w-7xl mx-auto px-6 py-12` body. On the
   public pages a header band must tint with `transparent`, never end in `--background` — that paints
   a cream slab over the kraft (`RECIPE_BAND_TINT`); `/recipes` drops the band for a `PaperStrip`
-  title. Admin pages open with `AdminPageHeader` (no band), aligned to the rail — keep new ones on
-  it. **The public pages are a scrapbook album:** the decoration kit is `components/scrapbook/`,
-  its rules are in [docs/plans/scrapbook-album-theme/](docs/plans/scrapbook-album-theme/plan.md),
-  and `/admin` and `/dev` opt out by rendering `<PlainPage />` — **never a bare `data-plain-page`
+  title. Admin pages open with `AdminPageHeader` (no band) — keep new ones on it. **The public pages
+  are a scrapbook album:** the decoration kit is `components/scrapbook/`, its rules are in
+  [docs/plans/scrapbook-album-theme/](docs/plans/scrapbook-album-theme/plan.md). **`/admin` shares
+  the kraft page but none of the decoration:** its layout is the public `max-w-7xl px-6` frame, and
+  everything on the kraft is a white card (the rail, the table, the wizard panels) — so an admin page
+  adds no frame or padding of its own, and draws no full-bleed band or tinted slab. `/dev` alone
+  opts out of the kraft, by rendering `<PlainPage />` — **never a bare `data-plain-page`
   attribute:** Next keeps a route you left in the DOM, hidden, and the attribute would keep matching.
 - Filenames are inconsistent (`heroSection.tsx` vs `RecipeCard.tsx`). Prefer PascalCase for new
   files; don't churn existing ones.

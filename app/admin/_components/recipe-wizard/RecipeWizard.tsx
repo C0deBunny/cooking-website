@@ -23,6 +23,7 @@ import StartOverDialog from "./StartOverDialog";
 import Stepper, { STEPS, stepTitle } from "./Stepper";
 import StepsPanel from "./StepsPanel";
 import WizardSkeleton from "./WizardSkeleton";
+import { HEADER_ACTION_CLASS } from "../AdminPageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -518,9 +519,9 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
   const reviewTitle = stepTitle(3, edit !== null);
 
   return (
-    // pt-6 and the h1's leading-8 line the title up with the rail's "Admin" row: see AdminPageHeader.
-    <div className="mx-auto w-full max-w-7xl px-6 pt-6 pb-8">
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    // The h1's leading-8 matches AdminPageHeader's title; the layout's shell supplies the frame and padding.
+    <div className="w-full">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         {edit ? (
           <>
             {/* Names what you opened, not what the title field holds now: the saved title and the
@@ -689,7 +690,7 @@ function HeaderResetButton({ blockedReason, onClick, children }: { blockedReason
       <Tooltip>
         <TooltipTrigger asChild>
           <span>
-            <Button type="button" variant="ghost" size="sm" disabled>
+            <Button type="button" variant="ghost" className={HEADER_ACTION_CLASS} disabled>
               {children}
             </Button>
           </span>
@@ -700,7 +701,7 @@ function HeaderResetButton({ blockedReason, onClick, children }: { blockedReason
   }
 
   return (
-    <Button type="button" variant="ghost" size="sm" onClick={onClick}>
+    <Button type="button" variant="ghost" className={HEADER_ACTION_CLASS} onClick={onClick}>
       {children}
     </Button>
   );

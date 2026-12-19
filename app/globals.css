@@ -202,9 +202,9 @@
   --paper-red: oklch(0.55 0.2 25);
   /* The scrapbook album (docs/plans/scrapbook-album-theme/). The public pages are kraft album
      pages with the recipe cards, polaroids and paper strips stuck onto them. Its own family rather
-     than --background, which also paints /admin, /dev and every shadcn surface: a dropdown or an
-     input on mid-tone kraft is not wanted. The page reaches only the public routes through
-     `.album-page` on <body>, which the admin and dev layouts switch off with <PlainPage />.
+     than --background, which also paints /dev and every shadcn surface. The page reaches every
+     route through `.album-page` on <body>, /admin included (its inputs and panels are white cards
+     on the kraft, as /recipes' search is); /dev switches it off with <PlainPage />.
      --album-page is the "toned-down" kraft of decision 3: light and grey enough that the cream
      cards sit 1.39× above it (the first, darker kraft was 2.18× and flickered). Keep that ratio
      roughly where it is if you retune it. --album-texture is crossed fibres at a whisper; the
@@ -388,10 +388,11 @@
   background-size: 4px 4px;
 }
 
-/* /admin and /dev stay on the plain tokens (scrapbook-album-theme, plan "Non-goals"). Their
-   layouts render <PlainPage /> (components/scrapbook/PlainPage.tsx), whose `data-plain-page` hands
-   the whole <body> back to --background. It works on the body, not on a wrapper painted over it,
-   because the footer and the strip behind the navbar's torn edge sit outside those layouts, and a
+/* /dev stays on the plain tokens (scrapbook-album-theme, plan "Non-goals"; /admin left this
+   opt-out for the kraft on 2026-12-19, see app/admin/layout.tsx). Its layout renders <PlainPage />
+   (components/scrapbook/PlainPage.tsx), whose `data-plain-page` hands the whole <body> back to
+   --background. It works on the body, not on a wrapper painted over it, because the footer and
+   the strip behind the navbar's torn edge sit outside the layout, and a
    painted wrapper left them on kraft. Never put the attribute on an element by hand: a route you
    left stays in the DOM, hidden, and only PlainPage takes its marker away. */
 body:has([data-plain-page]) {
@@ -399,7 +400,7 @@ body:has([data-plain-page]) {
   background-image: none;
 }
 
-/* Same pages: the navbar's row spans the full width with the rail's px-3, so the logo sits above
+/* Same page: the navbar's row spans the full width with the rail's px-3, so the logo sits above
    the rail's icons and not on the centred max-w-7xl grid the rail ignores (refinements 06 B).
    Unlayered, so it beats the row's own Tailwind utilities. */
 body:has([data-plain-page]) [data-navbar-row] {
