@@ -7,6 +7,28 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-19 — end-to-end pass, after recipe edit landed
+
+- Verified in `next dev` (Playwright, headed, signed in), as a regression pass now that edit mode
+  shares the wizard:
+  - Untouched wizard: nothing stored, no Start over.
+  - Type → reload: restored on the stored step with one "Picked up where you left off" toast;
+    sidebar away and back: no second toast.
+  - Injected entries: 7 days old → "too old" toast and storage cleared; broken JSON → empty and
+    silent; `busy` cover → warning, no photo; `failed` cover → silent; a busy-photo-only draft still
+    warns; `12abc`, `-5`, `x4`, `2,5kg` and an unknown difficulty come back sanitised.
+  - Stored on Review: a complete draft reopens on Review, an incomplete one on Details.
+  - Cover upload with the network throttled: Start over disabled, and a reload raises "Leave
+    site?". Once done, a reload gives no prompt and restores the cover.
+  - Start over: the dialog lists title, ingredient, step and photo counts; focus opens on Keep
+    editing; confirming clears the screen and storage and focuses Title.
+  - **Session expired** (cookies cleared, then Save): redirected to `/`, the full draft kept in
+    storage, and nothing written. This was listed as not verified on 2026-12-18.
+  - A real unpublished save: storage was already empty when the preview loaded; Create then opened
+    empty with no toast.
+  - Edit mode never touched the stored create draft (see recipe-edit's progress for the run).
+- Not verified: the thrown-action path (stale action id, 5xx) and the six-day "still open" warning.
+
 ## 2026-12-18
 
 - Did: built the whole plan — `persist.ts`, `StartOverDialog.tsx`, `WizardSkeleton.tsx`, the
