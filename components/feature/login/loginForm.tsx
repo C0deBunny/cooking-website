@@ -28,7 +28,7 @@ export default function Loginform() {
           autoComplete="email"
           placeholder="you@example.com"
           disabled={pending}
-          className="w-full rounded border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
+          className="w-full rounded border bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
         />
       </div>
 
@@ -44,7 +44,7 @@ export default function Loginform() {
           autoComplete="current-password"
           placeholder="••••••••"
           disabled={pending}
-          className="w-full rounded border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
+          className="w-full rounded border bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
         />
       </div>
 

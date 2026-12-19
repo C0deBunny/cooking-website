@@ -188,9 +188,16 @@ const CARD_SHADOW = "shadow-[0_1px_3px_rgba(0,0,0,0.06),0_8px_20px_-14px_rgba(0,
  * slab. 10% there is the same *relationship*, not the same number; the arithmetic is in
  * assets/dark-band-check.html (decision 14). Copy-pasting this string into the fallbacks instead
  * would mean three places to change and two of them only visible for one frame.
+ *
+ * The accent is mixed with `transparent`, not with `--background`, and the hairline is a
+ * translucent foreground, because the band sits on two different surfaces: the kraft album page on
+ * /recipes/[slug] and the plain background on /admin/preview/[slug] (scrapbook-album-theme). A
+ * gradient ending in `--background` painted a cream slab with a hard bottom edge on the kraft;
+ * this one tints whatever is under it and fades into it. Over the plain background it composes to
+ * very nearly the colours it had when it was mixed with `--background`.
  */
 export const RECIPE_BAND_TINT =
-  "border-b border-border bg-linear-to-b from-[color-mix(in_oklab,var(--accent)_34%,var(--background))] to-background dark:from-[color-mix(in_oklab,var(--accent)_10%,var(--background))]";
+  "border-b border-foreground/10 bg-linear-to-b from-[color-mix(in_oklab,var(--accent)_34%,transparent)] to-transparent dark:from-[color-mix(in_oklab,var(--accent)_10%,transparent)]";
 
 /** One card idiom, so nothing is styled per-section. */
 const CARD = "overflow-hidden rounded-2xl border border-border bg-card";

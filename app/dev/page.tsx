@@ -36,17 +36,17 @@ export default function DevPage() {
       {/* min-w-0 so a wide specimen (DataSection's Table) shrinks the column instead of blowing the
           page out sideways — flex items default to min-width:auto, which refuses to go below content. */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="bg-foreground/5">
-          <div className="mx-auto max-w-7xl px-6 py-8">
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">Component gallery</h1>
-            <p className="mt-2 max-w-2xl text-foreground/60">
+        {/* The same header as the /admin pages, by hand rather than by importing AdminPageHeader,
+            which is colocated under app/admin: pt-6 and the h1's leading-8 put the title on the rail's
+            "Gallery" line, and header and sections share one max-w-7xl px-6 column. */}
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-6 pt-6 pb-24">
+          <header>
+            <h1 className="text-2xl leading-8 font-bold tracking-tight text-foreground">Component gallery</h1>
+            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
               Every shadcn primitive in this project, rendered against the real theme tokens and fonts. Dev-only — this route 404s in production. Use the navbar toggle to check both colour schemes.
             </p>
-          </div>
-        </div>
+          </header>
 
-        {/* pt-12 replaces the top spacing DevNav's mb-10 used to provide, now that it has moved out. */}
-        <div className="mx-auto flex max-w-7xl flex-col gap-12 px-6 pt-12 pb-24">
           <ButtonsSection />
           <FormsSection />
           <OverlaysSection />

@@ -211,6 +211,9 @@
   above stays on site tokens and the seam between them needs designing. Gingham is the loudest thing
   in the configurator; kraft or cork-coloured cards disappear into cork.
 - **Trade-off:** less scene-setting. The card has to carry the theme by itself.
+- **Partly superseded** by [scrapbook-album-theme decision 3](../scrapbook-album-theme/decisions.md):
+  the public pages are now a toned-down kraft. The seam objection above is met by texturing the
+  whole page, header band included, rather than the grid alone.
 
 ## 11. Facts as an icon row: total time and servings
 

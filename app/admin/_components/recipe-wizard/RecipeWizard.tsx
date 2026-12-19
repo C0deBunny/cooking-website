@@ -518,7 +518,8 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
   const reviewTitle = stepTitle(3, edit !== null);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-6 py-8">
+    // pt-6 and the h1's leading-8 line the title up with the rail's "Admin" row: see AdminPageHeader.
+    <div className="mx-auto w-full max-w-7xl px-6 pt-6 pb-8">
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
         {edit ? (
           <>
@@ -528,7 +529,7 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
                 same reason — it shows the recipe as it is, not as it will be. */}
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 className="min-w-0 text-2xl font-bold tracking-tight wrap-break-word">Editing “{edit.recipe.title}”</h1>
+                <h1 className="min-w-0 text-2xl leading-8 font-bold tracking-tight wrap-break-word">Editing “{edit.recipe.title}”</h1>
                 {edit.recipe.published ? <Badge variant="secondary">Published</Badge> : <Badge variant="outline">Draft</Badge>}
               </div>
               <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
@@ -561,8 +562,8 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
         ) : (
           <>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Recipe Creator</h1>
-              <p className="text-sm text-muted-foreground">Add a recipe to the site.</p>
+              <h1 className="text-2xl leading-8 font-bold tracking-tight">Recipe Creator</h1>
+              <p className="mt-1 text-sm text-muted-foreground">Add a recipe to the site.</p>
             </div>
 
             {/* Always here while there is a draft: with autosave, every visit restores it, so this is

@@ -2,8 +2,8 @@
 import { cn } from "@/lib/utils";
 
 // import components
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import LuggageTag from "@/components/scrapbook/LuggageTag";
+import { PenSquiggle } from "@/components/scrapbook/PenMarks";
 import RecipeCardFace, { CARD_FRAME } from "@/components/shared/RecipeCardFace";
 
 // import types
@@ -68,14 +68,15 @@ export default function ChiquesHand({ recipes }: { recipes: RecipeListItem[] }) 
     <section aria-labelledby="chiques-hand-heading" className="w-full text-foreground">
       {/* Copy beside the fan only from xl: the fan is ~57rem wide, which leaves the copy about
           300px of the 1232px container. Between 64rem and xl the copy stacks above it. */}
-      <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-6 px-6 py-16 xl:fan:grid-cols-[minmax(0,1fr)_auto] xl:fan:items-center">
+      <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-6 px-6 pt-10 pb-16 fan:pt-0 xl:fan:grid-cols-[minmax(0,1fr)_auto] xl:fan:items-center">
         <div>
-          <h2 id="chiques-hand-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h2 id="chiques-hand-heading" className="w-fit font-hand text-3xl font-bold text-album-ink sm:text-4xl">
             Pick a card, any card
+            <PenSquiggle className="-mt-1" />
           </h2>
           <p className="mt-3 max-w-[44ch] text-base leading-7 text-muted-foreground">The five most visited recipes this month, dealt straight from the recipe box.</p>
 
-          <p className="relative mt-6 max-w-[22ch] -rotate-3 font-hand text-[19px] leading-snug text-paper-ink">
+          <p className="relative mt-6 max-w-[22ch] -rotate-3 font-hand text-[19px] leading-snug text-album-pen">
             these go first when the family visits!
             {/* Curves right and down, so it points at the hand both beside the copy and below it. */}
             <svg aria-hidden viewBox="0 0 110 60" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="absolute top-1 -right-24 h-[58px] w-[104px]">
@@ -85,9 +86,9 @@ export default function ChiquesHand({ recipes }: { recipes: RecipeListItem[] }) 
           </p>
 
           <div className="mt-8">
-            <Button asChild size="lg" className="rounded-xl px-6 shadow-md">
-              <Link href="/recipes">Open the recipe box →</Link>
-            </Button>
+            <LuggageTag href="/recipes" className="-rotate-2">
+              Open the recipe box →
+            </LuggageTag>
           </div>
         </div>
 
@@ -149,6 +150,10 @@ export default function ChiquesHand({ recipes }: { recipes: RecipeListItem[] }) 
                     difficulty={recipe.difficulty}
                     heading="h3"
                     sizes="15rem"
+                    // The #1 card's photo is the page's LCP on a desktop screen (it peeks above the
+                    // fold, and is larger than the hero's portrait there), and Next warns when the
+                    // LCP loads lazily. Only the first: the rest stay lazy.
+                    eager={slot === 0}
                     linkClassName="fan:after:bottom-[calc(-1*var(--hand-rise)*var(--hand-lift))]"
                   />
 

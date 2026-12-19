@@ -225,7 +225,7 @@ export default function RecipeBrowser({ recipes }: { recipes: RecipeListItem[] }
       {visible.length > 0 ? (
         <RecipeGrid recipes={visible} />
       ) : (
-        <Empty className="border border-border py-16">
+        <Empty className="border border-album-ink/15 bg-paper py-16">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Search />
