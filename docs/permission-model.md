@@ -26,6 +26,17 @@ included, holds insert, update or delete on the table itself. Anyone can call th
 and inflate a count; that is accepted for a personal site (home-popular-recipes decision 13). Don't
 copy the pattern for anything that matters.
 
+**`recipe_slug_history` is the second table nobody writes to, and it borrows from both sides.** It
+maps every slug a recipe has given up to that recipe, so `/recipes/[slug]` can redirect an old
+address (recipe-edit decisions 4 and 13). Its writes are like `recipe_views`': no role holds insert,
+update or delete, and the one write path is `record_recipe_slug_change()`, a `security definer`
+trigger on `recipes` that fires on insert or a slug change. Unlike `record_recipe_view()`, nothing
+can call it — `execute` is revoked from `public`, `anon` and `authenticated` — so the wizard, a
+script and a hand edit in the Table Editor all record a rename without anyone holding a grant to do
+so. Its reads are like the recipe tables': `anon` sees a row only while its recipe is published,
+because a former address is usually a former title and would leak a draft's; `authenticated` sees
+every row.
+
 ## Why the policies look permissive
 
 Every write policy is `using (true) with check (true)`, and no table has a `user_id`. Both are
@@ -48,11 +59,14 @@ Table-level `grant`s are checked separately from RLS policies, and an operation 
 grant select                 on <all four> to anon, authenticated;
 grant insert, update, delete on <all four> to authenticated;
 grant select                 on recipe_views to anon, authenticated;   -- no write grant for anyone
+grant select                 on recipe_slug_history to anon, authenticated;   -- written only by a trigger
 ```
 
-So an anonymous write is refused twice over — no grant, and no policy. The one exception is
-`record_recipe_view()`, above: as `security definer` it runs as its owner and so passes both layers,
-which is exactly why its body is a single +1 upsert on a published recipe and nothing more.
+So an anonymous write is refused twice over — no grant, and no policy. The exceptions are the two
+`security definer` functions above, which run as their owner and so pass both layers: that is
+exactly why `record_recipe_view()`'s body is a single +1 upsert on a published recipe and nothing
+more, and why `record_recipe_slug_change()` only ever deletes and inserts the row keyed on the slug
+being written.
 
 **That only became true on 2026-12-15**, with
 `20261215214044_tighten_grants_restore_storage_select.sql`. Until then `anon` held _every_ privilege
@@ -79,7 +93,9 @@ npx supabase db query --remote --read-only "select relname, relacl from pg_class
 ```
 
 Expected on each table: `anon=r` and `authenticated=arwd` (plus `postgres` and `service_role`,
-which are untouched) — except `recipe_views`, which is `anon=r` and `authenticated=r`.
+which are untouched) — except `recipe_views` and `recipe_slug_history`, which are `anon=r` and
+`authenticated=r`. The slug-history migration checks this about itself and rolls back if it is not
+so, as `20261215214044` does.
 
 ## What the app-level checks are, and aren't
 

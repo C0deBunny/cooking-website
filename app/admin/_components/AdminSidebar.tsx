@@ -6,14 +6,24 @@ import { spawnRipple } from "@/lib/ripple";
 
 // import components
 import Link from "next/link";
-import { ChefHat, LayoutList, Plus, Tags } from "lucide-react";
+import { ChefHat, LayoutList, Plus, Tags, type LucideIcon } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
-const groups = [
+type NavItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+
+  /** Further path prefixes that also mark this row active — routes reached *from* it that have no row of their own. */
+  match?: string[];
+};
+
+const groups: { label: string; items: NavItem[] }[] = [
   {
     label: "Recipes",
     items: [
-      { href: "/admin/manage", label: "Manage Recipes", icon: LayoutList },
+      // Editing is entered from the manage table, so the rail keeps the owner's place there.
+      { href: "/admin/manage", label: "Manage Recipes", icon: LayoutList, match: ["/admin/edit/"] },
       { href: "/admin/create", label: "Create Recipes", icon: Plus },
     ],
   },
@@ -66,7 +76,7 @@ export default function AdminSidebar() {
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
                         asChild
-                        isActive={pathname === item.href}
+                        isActive={pathname === item.href || (item.match?.some((prefix) => pathname.startsWith(prefix)) ?? false)}
                         className="relative rounded-none px-3 py-2 data-active:font-semibold data-active:before:absolute data-active:before:inset-y-0 data-active:before:left-0 data-active:before:w-1 data-active:before:bg-primary"
                       >
                         <Link href={item.href} onPointerDown={spawnRipple}>

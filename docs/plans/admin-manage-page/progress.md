@@ -7,6 +7,13 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-19
+
+- **Edit shipped, by [recipe-edit](../recipe-edit/plan.md), so the action row is complete.** The ✎ in
+  `manage/_components/RecipeRow.tsx` is a link to `/admin/edit/[id]`, and its disabled tooltip
+  wrapper is gone. The wizard edits in place of the `RecipeForm` the older entries below name.
+  Logged there, not here.
+
 ## 2026-12-15 — status, reconstructed during the docs audit
 
 - **Status: shipped (`eaadfb8`); edit is the one action still missing.** Four later commits changed

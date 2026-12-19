@@ -1,9 +1,11 @@
 // import lib
+import { detailsSchema, ingredientsSchema, stepsSchema } from "@/lib/recipes/schema";
+import { Constants } from "@/types/database";
 import { slugify } from "@/lib/utils";
 
 // import types
 import type { RecipeInput } from "@/lib/recipes/schema";
-import type { RecipeView } from "@/types/recipes";
+import type { Recipe, RecipeView, RecipeWithChildren } from "@/types/recipes";
 
 /**
  * The wizard's client state, and the two things it turns into: the payload the server action
@@ -41,8 +43,14 @@ export type StepImage = null | { status: "busy" } | { status: "done"; path: stri
  * why. So write-backs go through `replaceById` below, not `replaceAt` (decision 31).
  *
  * It never reaches the payload: `toPayload()` maps step fields explicitly. SSR and hydration
- * generating different ids is harmless for the same reason — it never reaches the DOM. On the
- * edit path later, the real `recipe_steps.id` hydrates into this field.
+ * generating different ids is harmless for the same reason — it never reaches the DOM.
+ *
+ * On edit, `fromRecipe()` fills it with the loaded `recipe_steps.id` as a string, and steps added
+ * during the edit get a uuid as on create. Neither kind means anything to the database: the payload
+ * never carries it, and `save_recipe()` replaces every step row on each save, so the ids a recipe
+ * loads with are gone after its next save (decision 1 of docs/plans/recipe-edit/). It is only ever a
+ * row identity for the write-backs, which is also why `changedSteps()` can compare payloads and
+ * ignore it.
  */
 export type StepDraft = { id: string; instruction: string; note: string; image: StepImage };
 
@@ -157,7 +165,76 @@ export function parseAmount(value: string): number | null {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
+/**
+ * Every sanitiser above, applied to a whole draft at once — for values that enter wizard state
+ * without a keystroke. There are two such doors, and each one is a way round the rule that keeps
+ * the ✓ marks honest (CLAUDE.md, the recipe wizard):
+ *
+ * - a draft restored from `localStorage` (`persist.ts`), whose entry may predate a tightened
+ *   sanitiser or have been edited by hand (wizard-draft-autosave decision 12);
+ * - a saved recipe loaded for editing (`fromRecipe()` below). The database's own checks are not
+ *   the sanitisers' rules: `String(0.5)` passes `amountChars`, but nothing promised every stored
+ *   number prints as something a keystroke could have produced.
+ *
+ * One function for both, so a field added with a sanitiser has one more line to add here and no
+ * second list to forget. Nothing enforces that. A difficulty the generated enum does not know
+ * becomes `NO_DIFFICULTY` rather than a value the schema would reject.
+ */
+export function sanitiseDraft(draft: Draft): Draft {
+  const difficulties: readonly string[] = Constants.public.Enums.recipe_difficulty;
+
+  return {
+    ...draft,
+    difficulty: difficulties.includes(draft.difficulty) ? draft.difficulty : NO_DIFFICULTY,
+    prep_minutes: digitsOnly(draft.prep_minutes),
+    cook_minutes: digitsOnly(draft.cook_minutes),
+    servings: digitsOnly(draft.servings),
+    ingredients: draft.ingredients.map((ingredient) => ({ ...ingredient, amount: amountChars(ingredient.amount) })),
+  };
+}
+
 /* ------------------------------------------------------------------------------------------ */
+
+/**
+ * A saved recipe → the draft the edit wizard starts from, and the baseline `changedSteps()`
+ * compares against (docs/plans/recipe-edit/).
+ *
+ * The inverse of `toPayload()`, field for field: numbers become the text an input would hold, a
+ * null becomes an empty input, a null difficulty becomes the Select's sentinel, the primary image
+ * becomes a finished cover and every step photo a finished step photo. The children are sorted
+ * here as well as in the query — the order *is* the content (`save_recipe()` numbers steps by
+ * array position), so it is not left to whichever query happens to call this.
+ *
+ * The result goes through `sanitiseDraft()` because it enters wizard state without a keystroke.
+ * An empty list gains one blank row, as `emptyDraft()` has: the panels have no "add the first
+ * row" state. A saved recipe cannot have an empty list (`.min(1)` on both), so that is a guard,
+ * not a path anything takes today.
+ */
+export function fromRecipe(recipe: RecipeWithChildren): Draft {
+  const text = (value: number | string | null) => (value === null ? "" : String(value));
+  const done = (path: string | null): StepImage => (path ? { status: "done", path } : null);
+
+  const ingredients = [...recipe.recipe_ingredients]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((ingredient) => ({ amount: text(ingredient.amount), unit: text(ingredient.unit), name: ingredient.name }));
+
+  const steps = [...recipe.recipe_steps]
+    .sort((a, b) => a.step_number - b.step_number)
+    .map((step) => ({ id: String(step.id), instruction: step.instruction, note: text(step.note), image: done(step.image_path) }));
+
+  return sanitiseDraft({
+    title: recipe.title,
+    description: text(recipe.description),
+    difficulty: recipe.difficulty ?? NO_DIFFICULTY,
+    prep_minutes: text(recipe.prep_minutes),
+    cook_minutes: text(recipe.cook_minutes),
+    servings: text(recipe.servings),
+    cover: done(recipe.recipe_images.find((image) => image.is_primary)?.storage_path ?? null),
+    ingredients: ingredients.length ? ingredients : [{ ...EMPTY_INGREDIENT }],
+    steps: steps.length ? steps : [newStep()],
+    published: recipe.published,
+  });
+}
 
 /**
  * Draft → the exact object `recipeSchema` parses and `save_recipe()` reads.
@@ -179,9 +256,17 @@ export function parseAmount(value: string): number | null {
  * A photo still uploading or failed contributes nothing here: `busy` and `failed` both resolve to
  * null. `RecipeWizard` is what stops a half-finished upload from quietly reaching the database as
  * an absent image — it blocks the submit while either is true.
+ *
+ * `saved` is the recipe being edited, and it adds the two things the draft cannot hold. Its `id`
+ * is what turns `save_recipe()` from an insert into an update of that row (`recipeSchema.id`).
+ * Its `notes` are passed back unchanged: the column survives with no field in the wizard
+ * (decision 16 of the create wizard), and `save_recipe()` overwrites every column it is given, so
+ * sending the create path's `null` would erase notes on any recipe that has them — by a save that
+ * never showed them. Left out on create, and by `changedSteps()`, which compares drafts.
  */
-export function toPayload(draft: Draft): RecipeInput {
+export function toPayload(draft: Draft, saved?: Pick<Recipe, "id" | "notes">): RecipeInput {
   return {
+    ...(saved ? { id: saved.id } : {}),
     slug: slugify(draft.title),
     title: draft.title,
     description: draft.description,
@@ -191,7 +276,8 @@ export function toPayload(draft: Draft): RecipeInput {
     servings: draft.servings,
 
     // Deferred, not removed — the column and save_recipe's read of it both stay (decision 16).
-    notes: null,
+    // An edit carries the saved value through untouched; see `saved` above.
+    notes: saved ? saved.notes : null,
 
     published: draft.published,
     ingredients: draft.ingredients.map((ingredient) => ({
@@ -206,6 +292,39 @@ export function toPayload(draft: Draft): RecipeInput {
     // change rather than a payload change (decision 1).
     images: draft.cover?.status === "done" ? [{ storage_path: draft.cover.path, is_primary: true }] : [],
   };
+}
+
+/** The payload keys each of steps 1–3 owns, in stepper order. See `changedSteps()`. */
+const STEP_KEYS = [detailsSchema, ingredientsSchema, stepsSchema].map((schema) => Object.keys(schema.shape));
+
+/**
+ * Which of the four steps differ from the recipe as it was loaded — the edit wizard's dots, its
+ * "Unsaved changes", Discard's presence and its leave prompt, all from this one answer
+ * (decision 9 of docs/plans/recipe-edit/).
+ *
+ * **It compares payloads, not drafts.** Each side goes through `toPayload()`, so the client-only
+ * step ids drop out and a reorder is a change exactly when it changes what would be saved. A photo
+ * still uploading or failed counts as changed, because its slot in the payload is empty. Equality
+ * is JSON's: both sides are built by the same function, so key order cannot differ.
+ *
+ * **The slices are the per-step schemas' own keys**, read off their `.shape` rather than listed
+ * here, so a field moved between steps or added to one moves its dot with it. Review owns whatever
+ * no step schema claims — today `published` (and `notes`, which never differs here). The publish
+ * switch lives on Review and is part of what Save writes, so flipping it marks Review, and a
+ * payload field added later lands somewhere rather than nowhere.
+ *
+ * This is not a second notion of "complete". The ✓ marks stay each step's own `safeParse`; this
+ * answers a different question — "what would Save change?" — and is drawn separately.
+ */
+export function changedSteps(draft: Draft, loaded: Draft): boolean[] {
+  const now = toPayload(draft);
+  const then = toPayload(loaded);
+
+  const differs = (keys: string[]) => keys.some((key) => JSON.stringify(now[key as keyof RecipeInput]) !== JSON.stringify(then[key as keyof RecipeInput]));
+  const claimed = STEP_KEYS.flat();
+  const rest = Object.keys(now).filter((key) => !claimed.includes(key));
+
+  return [...STEP_KEYS.map(differs), differs(rest)];
 }
 
 /**

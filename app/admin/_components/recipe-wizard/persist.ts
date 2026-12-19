@@ -1,7 +1,6 @@
 // import lib
 import { z } from "zod";
-import { Constants } from "@/types/database";
-import { NO_DIFFICULTY, amountChars, digitsOnly } from "./draft";
+import { NO_DIFFICULTY, sanitiseDraft } from "./draft";
 
 // import types
 import type { Draft, StepImage } from "./draft";
@@ -17,6 +16,11 @@ import type { Draft, StepImage } from "./draft";
  * **Everything here is best-effort.** `localStorage` throws when the quota is full, when site data
  * is blocked and in some private modes; every access is wrapped, and a failure makes autosave a
  * no-op rather than taking the wizard down with it.
+ *
+ * ⚠ **Create mode only.** The edit wizard never calls anything in this file — not even
+ * `clearStoredDraft()`. There is one key, it holds the owner's half-written *new* recipe, and an
+ * edit save redirects to the same `/admin/preview/` a create save does; one stray call on the edit
+ * path deletes that draft. `RecipeWizard` carries the mode check (docs/plans/recipe-edit/, Risks).
  */
 
 const STORAGE_KEY = "recipe-wizard:draft";
@@ -117,33 +121,15 @@ export function readStoredDraft(now: number): ReadResult {
     return image?.status === "done" ? image : null;
   };
 
-  const draft = sanitise({ ...parsed.draft, cover: settle(parsed.draft.cover), steps: parsed.draft.steps.map((step) => ({ ...step, image: settle(step.image) })) });
+  // A restored draft enters wizard state without a keystroke, so it gets the keystroke's treatment
+  // (decision 12). `draftSchema` above only checks that these are strings; a sanitiser tightened
+  // after the draft was stored, or a difficulty renamed in the database, would otherwise restore a
+  // value the schema rejects — a step that un-ticks with every field looking fine.
+  const draft = sanitiseDraft({ ...parsed.draft, cover: settle(parsed.draft.cover), steps: parsed.draft.steps.map((step) => ({ ...step, image: settle(step.image) })) });
 
   if (isPristine(draft)) return { kind: "none", droppedUploads };
 
   return { kind: "restored", draft, step: parsed.step, startedAt: parsed.startedAt, savedAt: parsed.savedAt, droppedUploads };
-}
-
-/**
- * A restored draft enters wizard state without a keystroke, so it gets the keystroke's treatment
- * (decision 12). The ✓ marks only stay honest because every typed value is sanitised on the way in
- * (CLAUDE.md, the recipe wizard) — and `draftSchema` above only checks that these are strings. A
- * sanitiser tightened after a draft was stored, or a difficulty renamed in the database, would
- * otherwise restore a value the schema rejects: a step that un-ticks with every field looking fine.
- *
- * The rules are draft.ts's own sanitisers and the generated enum, not a restatement of them.
- */
-function sanitise(draft: Draft): Draft {
-  const difficulties: readonly string[] = Constants.public.Enums.recipe_difficulty;
-
-  return {
-    ...draft,
-    difficulty: difficulties.includes(draft.difficulty) ? draft.difficulty : NO_DIFFICULTY,
-    prep_minutes: digitsOnly(draft.prep_minutes),
-    cook_minutes: digitsOnly(draft.cook_minutes),
-    servings: digitsOnly(draft.servings),
-    ingredients: draft.ingredients.map((ingredient) => ({ ...ingredient, amount: amountChars(ingredient.amount) })),
-  };
 }
 
 export function writeStoredDraft(entry: Omit<StoredDraft, "version">) {

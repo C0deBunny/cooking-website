@@ -201,7 +201,9 @@ function toPayload(recipe) {
     prep_minutes: recipe.prep_minutes ?? null,
     cook_minutes: recipe.cook_minutes ?? null,
     servings: recipe.servings ?? null,
-    // Always null, as the wizard sends it — editing the recipe there would erase anything put here.
+    // Always null, as the wizard sends it on create. The wizard has no notes field; on edit it sends
+    // the saved notes back untouched (toPayload's `saved` argument), so a value here would survive
+    // an edit — there is simply nothing in the UI to type one into yet.
     notes: null,
     published: recipe.published ?? false,
     ingredients: recipe.ingredients.map(({ name, amount, unit }) => ({ name, amount: amount ?? null, unit: unit ?? null })),

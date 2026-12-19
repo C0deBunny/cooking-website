@@ -102,7 +102,7 @@ all survive in-app navigation — a sidebar link, Back/Forward — and only a ha
 That is why the recipe wizard's draft already survived leaving the page before it had any autosave;
 `localStorage` only had to cover reloads. Verified in the browser on 2026-12-18.
 
-Two consequences have bitten this repo, both in `recipe-wizard/RecipeWizard.tsx`:
+Three consequences matter in this repo, all around the recipe wizard:
 
 - **A redirecting server action remounts, it does not just hide.** Next delivers the redirect as a
   rejected action; `RedirectErrorBoundary` catches it and remounts the calling subtree inside the
@@ -117,6 +117,13 @@ Two consequences have bitten this repo, both in `recipe-wizard/RecipeWizard.tsx`
 - **Effects re-run every time a hidden page is revealed**, not only on mount (and Strict Mode adds a
   run in dev). An empty dependency array does not make an effect once-only; anything that must
   happen once, like the wizard's "draft restored" toast, needs a ref guard. Cleanups run on hide, too.
+- **Initial state from server data goes stale on reveal.** `app/admin/edit/[id]/page.tsx` loads a
+  recipe and hands it to the wizard, whose `useState` reads it once. Save, then come back through
+  Back or the sidebar, and Activity reveals the old instance still holding the pre-save draft — even
+  when the server sends the new row (the save's `updateTag` purges the client router cache, so it
+  does). New props never reach a `useState` initialiser. The fix is `key={recipe.updated_at}`: a changed row
+  is a different key, so React remounts instead of revealing. Any new page that seeds client state
+  from a row needs the same key, on whatever column changes on write.
 
 Hidden pages also stay in the DOM, so a browser script's selector can match an element on a page
 that isn't showing. Prefer role-based locators, which skip hidden content.
