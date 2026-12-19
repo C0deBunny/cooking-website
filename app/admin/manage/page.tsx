@@ -7,7 +7,7 @@ import { Plus } from "lucide-react";
 import RecipeTableSection from "./_components/RecipeTableSection";
 import TableSkeleton from "./_components/TableSkeleton";
 import { Button } from "@/components/ui/button";
-import AdminPageHeader from "../_components/AdminPageHeader";
+import AdminPageHeader, { HEADER_ACTION_CLASS } from "../_components/AdminPageHeader";
 
 /**
  * The header is static and flushes immediately; only the table waits on the read. That
@@ -25,7 +25,7 @@ export default function ManageRecipesPage() {
         title="Manage recipes"
         description="Every recipe, drafts included."
         actions={
-          <Button asChild>
+          <Button asChild className={HEADER_ACTION_CLASS}>
             <Link href="/admin/create">
               <Plus />
               New recipe
