@@ -7,6 +7,7 @@ import AdminSidebar from "./_components/AdminSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
+import PlainPage from "@/components/scrapbook/PlainPage";
 
 /**
  * One gate for everything under /admin. Put new owner-only routes below this segment rather
@@ -34,6 +35,9 @@ export default function AdminLayout({
       <Suspense fallback={null}>
         <AdminGate />
       </Suspense>
+
+      {/* Admin stays on the plain tokens, not the public site's kraft album page. */}
+      <PlainPage />
 
       {/* SidebarProvider spreads ...style after its own defaults, so overriding the width
           here beats fighting tailwind-merge over a w-* class on the rail itself. */}

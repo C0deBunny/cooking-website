@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 
 // import fonts
-import { Alan_Sans, Kalam } from "next/font/google";
+import { Alan_Sans, Fraunces, Kalam } from "next/font/google";
 
 // import styles
 import "./globals.css";
@@ -27,6 +27,14 @@ const fontHand = Kalam({
   variable: "--font-hand",
 });
 
+// The album's printed type: headlines set on cut-out paper strips, as if clipped from a magazine
+// (components/scrapbook/PaperStrip.tsx). Kalam stays the pen; this is the print beside it.
+const fontStrip = Fraunces({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-strip",
+});
+
 export const metadata: Metadata = {
   title: "Chique's Swiet Mofo",
   description: "Author: C0deBunny",
@@ -39,7 +47,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${fontSans.variable} ${fontHand.variable} antialiased min-h-dvh flex flex-col`}>
+      {/* album-page: the kraft album page under every public route (globals.css says why it is on
+          <body>). /admin and /dev paint over it in their own layouts. */}
+      <body className={`${fontSans.variable} ${fontHand.variable} ${fontStrip.variable} album-page antialiased min-h-dvh flex flex-col`}>
         <ThemeProvider>
           <Navbar />
           {/* A single 1fr row, so the page's root element is stretched to the region's height without

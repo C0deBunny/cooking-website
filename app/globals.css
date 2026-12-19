@@ -89,9 +89,31 @@
   --color-paper-muted: var(--paper-muted);
   --color-paper-accent: var(--paper-accent);
   --color-paper-red: var(--paper-red);
+  --color-album-page: var(--album-page);
+  --color-album-ink: var(--album-ink);
+  --color-album-pen: var(--album-pen);
+  --color-album-red-pen: var(--album-red-pen);
+  --color-album-print: var(--album-print);
+  --color-album-shadow: var(--album-shadow);
+  --color-album-shadow-soft: var(--album-shadow-soft);
+  --color-album-kraft: var(--album-kraft);
+  --color-album-tag: var(--album-tag);
+  --color-album-scrap: var(--album-scrap);
+  --color-album-scrap-rule: var(--album-scrap-rule);
+  --color-album-photo: var(--album-photo);
+  --color-album-corner: var(--album-corner);
+  --color-tape-pink: var(--tape-pink);
+  --color-tape-pink-light: var(--tape-pink-light);
+  --color-tape-mint: var(--tape-mint);
+  --color-tape-yellow: var(--tape-yellow);
+  --color-tape-yellow-light: var(--tape-yellow-light);
+  --color-sticker-red: var(--sticker-red);
+  --color-sticker-yellow: var(--sticker-yellow);
+  --color-sticker-pink: var(--sticker-pink);
 
   --font-sans: var(--font-sans);
   --font-hand: var(--font-hand);
+  --font-strip: var(--font-strip);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
 
@@ -122,7 +144,10 @@
   --secondary: oklch(0.897 0.196 126.665);
   --secondary-foreground: oklch(0.2046 0 0);
   --muted: oklch(0.9702 0 0);
-  --muted-foreground: oklch(0.5555 0 0);
+  /* Warm and darker than shadcn's neutral 0.5555, because muted text sits straight on the album's
+     kraft page (--album-page) all over the public site: the old grey managed 3.42:1 there, under
+     the 4.5:1 minimum. This clears 5.4:1 on kraft and 7.9:1 on white, so admin only gains. */
+  --muted-foreground: oklch(0.437 0.034 65);
   --accent: oklch(0.901 0.076 70.697);
   --accent-foreground: oklch(0.2046 0 0);
   --destructive: oklch(0.637 0.237 25.331);
@@ -175,6 +200,48 @@
   /* Red pen: the ♥ pip in the hand's playing-card corners. Not --destructive, which means "this
      deletes something", nor --difficulty-hard, which would make a pip read as a difficulty. */
   --paper-red: oklch(0.55 0.2 25);
+  /* The scrapbook album (docs/plans/scrapbook-album-theme/). The public pages are kraft album
+     pages with the recipe cards, polaroids and paper strips stuck onto them. Its own family rather
+     than --background, which also paints /admin, /dev and every shadcn surface: a dropdown or an
+     input on mid-tone kraft is not wanted. The page reaches only the public routes through
+     `.album-page` on <body>, which the admin and dev layouts switch off with <PlainPage />.
+     --album-page is the "toned-down" kraft of decision 3: light and grey enough that the cream
+     cards sit 1.39× above it (the first, darker kraft was 2.18× and flickered). Keep that ratio
+     roughly where it is if you retune it. --album-texture is crossed fibres at a whisper; the
+     speckle it replaced read as screen noise. */
+  --album-page: oklch(0.873 0.034 77.6);
+  --album-texture: repeating-linear-gradient(78deg, oklch(0.45 0.08 70 / 0.045) 0 1px, transparent 1px 7px), repeating-linear-gradient(-66deg, oklch(1 0 0 / 0.12) 0 1px, transparent 1px 11px);
+  /* Ink written straight onto the page (section titles, "all recipes →"): 9.15:1 on the kraft. */
+  --album-ink: oklch(0.306 0.029 62);
+  /* Handwritten notes on the page — a deeper ballpoint than --paper-ink, which is tuned for cream. */
+  --album-pen: oklch(0.342 0.129 269.2);
+  /* The red pen for one word at a time ("love"), not for whole notes. */
+  --album-red-pen: oklch(0.543 0.174 29.7);
+  /* Printed ink on the album's own paper pieces (the headline strips, the luggage tag). Not
+     --album-ink: that is for the kraft page, and the pieces are paper — in dark mode they turn to
+     dark card stock like the recipe cards (--paper), so their ink flips with them. Handwriting on
+     the pieces uses the cards' --paper-ink, for the same reason. */
+  --album-print: oklch(0.25 0.025 60);
+  /* The luggage tag: its card, and the darker kraft ring round its punched hole. */
+  --album-tag: oklch(0.932 0.044 85.2);
+  --album-kraft: oklch(0.644 0.089 70.8);
+  /* The lined notebook scrap, and the polaroid frame. Dark card stock in dark mode, as above. */
+  --album-scrap: oklch(0.994 0.009 93.6);
+  --album-scrap-rule: oklch(0.886 0.034 249.6);
+  --album-photo: oklch(1 0 0);
+  --album-corner: oklch(0.269 0 0);
+  /* Warm shadows: neutral black looks dirty on kraft. */
+  --album-shadow: oklch(0.35 0.06 60 / 0.3);
+  --album-shadow-soft: oklch(0.35 0.06 60 / 0.18);
+  /* Washi tape and stickers. Decorative only, so they carry no meaning and need no contrast pair. */
+  --tape-pink: oklch(0.801 0.099 5.2);
+  --tape-pink-light: oklch(0.874 0.06 4);
+  --tape-mint: oklch(0.837 0.065 171);
+  --tape-yellow: oklch(0.871 0.146 92);
+  --tape-yellow-light: oklch(0.909 0.109 93.7);
+  --sticker-red: oklch(0.638 0.175 27.6);
+  --sticker-yellow: oklch(0.871 0.146 92);
+  --sticker-pink: oklch(0.719 0.181 9.5);
   --font-sans: Alan Sans, ui-sans-serif, sans-serif, system-ui;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -248,6 +315,33 @@
   --paper-rules: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='30'%3E%3Crect y='23' width='4' height='1' fill='oklch(0.5 0.03 70 / 0.55)'/%3E%3C/svg%3E");
   --paper-accent: oklch(0.75 0.15 56);
   --paper-red: oklch(0.72 0.17 25);
+  /* The album in the dark: the black-paged photo album, written on in white gel pen. The page is
+     today's dark background, so dark mode looks as it did before apart from what is stuck on it —
+     the dark mode proper is still an open question in the plan. The paper pieces stay paper. */
+  --album-page: oklch(0.18 0.012 75);
+  --album-texture: radial-gradient(oklch(1 0 0 / 0.03) 1px, transparent 1.3px);
+  --album-ink: oklch(0.96 0.01 75);
+  --album-pen: oklch(0.953 0.013 86.8);
+  --album-red-pen: oklch(0.72 0.17 25);
+  /* The paper pieces go dark like the recipe cards' --paper: a white polaroid or cream strip would
+     be the brightest thing on the page. */
+  --album-print: oklch(0.94 0.012 80);
+  --album-tag: oklch(0.36 0.035 72);
+  --album-kraft: oklch(0.26 0.03 70);
+  --album-scrap: oklch(0.285 0.022 70);
+  --album-scrap-rule: oklch(0.45 0.04 250 / 0.7);
+  --album-photo: oklch(0.31 0.016 75);
+  --album-corner: oklch(0.1 0 0);
+  --album-shadow: oklch(0 0 0 / 0.55);
+  --album-shadow-soft: oklch(0 0 0 / 0.4);
+  --tape-pink: oklch(0.72 0.09 5.2);
+  --tape-pink-light: oklch(0.79 0.055 4);
+  --tape-mint: oklch(0.75 0.06 171);
+  --tape-yellow: oklch(0.8 0.13 92);
+  --tape-yellow-light: oklch(0.84 0.1 93.7);
+  --sticker-red: oklch(0.6 0.16 27.6);
+  --sticker-yellow: oklch(0.82 0.14 92);
+  --sticker-pink: oklch(0.68 0.16 9.5);
   --font-sans: Alan Sans, ui-sans-serif, sans-serif, system-ui;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -279,6 +373,38 @@
   html {
     @apply font-sans;
   }
+}
+
+/* The album's kraft page, on <body> (app/layout.tsx), so the navbar, every public page and the
+   footer share one surface with no seam — recipe-box-cards decision 10's objection to a texture
+   was the seam between a textured grid and an untextured header. Outside @layer base on purpose:
+   base's `body { bg-background }` must lose to it. */
+.album-page {
+  background-color: var(--album-page);
+  background-image: var(--album-texture);
+}
+
+.dark .album-page {
+  background-size: 4px 4px;
+}
+
+/* /admin and /dev stay on the plain tokens (scrapbook-album-theme, plan "Non-goals"). Their
+   layouts render <PlainPage /> (components/scrapbook/PlainPage.tsx), whose `data-plain-page` hands
+   the whole <body> back to --background. It works on the body, not on a wrapper painted over it,
+   because the footer and the strip behind the navbar's torn edge sit outside those layouts, and a
+   painted wrapper left them on kraft. Never put the attribute on an element by hand: a route you
+   left stays in the DOM, hidden, and only PlainPage takes its marker away. */
+body:has([data-plain-page]) {
+  background-color: var(--background);
+  background-image: none;
+}
+
+/* Same pages: the navbar's row spans the full width with the rail's px-3, so the logo sits above
+   the rail's icons and not on the centred max-w-7xl grid the rail ignores (refinements 06 B).
+   Unlayered, so it beats the row's own Tailwind utilities. */
+body:has([data-plain-page]) [data-navbar-row] {
+  max-width: none;
+  padding-inline: 0.75rem;
 }
 
 /* Click ripple for the /admin and /dev rails — see lib/ripple.ts.

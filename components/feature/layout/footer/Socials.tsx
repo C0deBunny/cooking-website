@@ -4,19 +4,19 @@ import { Instagram, Facebook } from "./BrandIcons";
 
 export default function Socials() {
   return (
-    <div className="flex items-center gap-6">
-      <a href="" className="hover:underline">
+    <div className="flex items-center gap-4 text-paper-ink">
+      <a href="" aria-label="Email" className="hover:opacity-70">
         {/* TODO: Add link to email */}
-        <Mail className="h-4 w-4 inline-block mr-1" />
+        <Mail className="inline-block size-4.5" />
       </a>
 
-      <a href="https://www.facebook.com/ChiquethaVolkerts" target="_blank" rel="noopener noreferrer" className="hover:underline">
-        <Facebook className="h-4 w-4 inline-block mr-1" />
+      <a href="https://www.facebook.com/ChiquethaVolkerts" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="hover:opacity-70">
+        <Facebook className="inline-block size-4.5" />
       </a>
 
-      <a href="" className="hover:underline">
+      <a href="" aria-label="Instagram" className="hover:opacity-70">
         {/* TODO: Add link to Instagram */}
-        <Instagram className="h-4 w-4 inline-block mr-1" />
+        <Instagram className="inline-block size-4.5" />
       </a>
     </div>
   );

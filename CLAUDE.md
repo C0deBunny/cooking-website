@@ -247,6 +247,11 @@ leaves photos to the sweep; never delete a draft's paths, a saved recipe may sha
   that reaches one without a `Suspense` frame above it. `recipe-wizard/draft.ts` calls it; the
   wizard's client gate now keeps it (and `useActionState`) out of prerender, but the
   `/admin/create` boundary still wraps the whole wizard as a backstop — don't narrow it.
+- **`useSearchParams()` needs `Suspense` too, and the build doesn't check the fallback.** On
+  `/recipes` the fallback _is_ the static shell, so it must be the full unfiltered grid — a skeleton
+  passes the build and ships a page with no recipes. Dev never shows this; check with `npm run build`
+  and view-source. Because the navbar reads cookies, that boundary also renders on the server per
+  request, so nothing under it may touch `window` while rendering.
 - **There is no route-level escape hatch.** `export const dynamic = "force-dynamic"` is rejected
   under `cacheComponents`. When a build fails this way, `next build --debug-prerender` names the
   component; the default trace usually doesn't.
@@ -308,7 +313,14 @@ line it never registers, and nothing reports it.
   `cache()` so navbar, footer and pages share one `auth.getUser()` per request.
 - Tailwind v4 (CSS-first, no `tailwind.config`). Use the semantic tokens from `app/globals.css`
   (`bg-foreground/5`, `text-foreground`) rather than raw colors.
-- Page shell pattern: `<section>` wrapper → tinted header band → `max-w-7xl mx-auto px-6 py-12` body.
+- Page shell pattern: `<section>` wrapper → header → `max-w-7xl mx-auto px-6 py-12` body. On the
+  public pages a header band must tint with `transparent`, never end in `--background` — that paints
+  a cream slab over the kraft (`RECIPE_BAND_TINT`); `/recipes` drops the band for a `PaperStrip`
+  title. Admin pages open with `AdminPageHeader` (no band), aligned to the rail — keep new ones on
+  it. **The public pages are a scrapbook album:** the decoration kit is `components/scrapbook/`,
+  its rules are in [docs/plans/scrapbook-album-theme/](docs/plans/scrapbook-album-theme/plan.md),
+  and `/admin` and `/dev` opt out by rendering `<PlainPage />` — **never a bare `data-plain-page`
+  attribute:** Next keeps a route you left in the DOM, hidden, and the attribute would keep matching.
 - Filenames are inconsistent (`heroSection.tsx` vs `RecipeCard.tsx`). Prefer PascalCase for new
   files; don't churn existing ones.
 
