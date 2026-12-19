@@ -59,8 +59,10 @@ export default function AdminSidebar() {
   return (
     <Sidebar collapsible="none" className="border-r border-sidebar-border select-none">
       <div className="sticky top-16">
-        <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
-          <div className="flex items-center gap-2 text-sm font-bold">
+        {/* pt-6 and h-8: the same top and line height as each admin page's title, so "Admin" and the
+            title share a line across the rail's edge (AdminPageHeader explains the alignment). */}
+        <SidebarHeader className="px-3 pt-6 pb-1">
+          <div className="flex h-8 items-center gap-2 text-sm font-bold">
             <ChefHat className="size-4" />
             Admin
           </div>

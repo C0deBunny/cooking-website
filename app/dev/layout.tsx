@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 // import components
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import PlainPage from "@/components/scrapbook/PlainPage";
 
 export default function DevLayout({ children }: { children: React.ReactNode }) {
   // The gallery is a development tool, so it 404s on the deployed site. NODE_ENV is inlined at
@@ -12,10 +13,9 @@ export default function DevLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <TooltipProvider>
-      {/* data-plain-page takes the public site's kraft album page off <body> (the rule is in
-          app/globals.css): the gallery shows components on the plain tokens they are built for.
-          TooltipProvider renders no element, so the marker needs this div. */}
-      <div data-plain-page>{children}</div>
+      {/* The gallery shows components on the plain tokens they are built for, not on kraft. */}
+      <PlainPage />
+      {children}
       {/* Neither of these is mounted in the root layout. Scoping them here means the tooltip and
           toast specimens work without changing what every other route renders. */}
       <Toaster />

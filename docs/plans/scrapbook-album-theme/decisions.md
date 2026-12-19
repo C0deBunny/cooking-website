@@ -43,3 +43,31 @@
   little more than they would on cream or sage. And recipe-box-cards decision 10 (an untextured
   page, with cork, planks, steel and gingham declined) no longer holds. Its seam objection is
   answered only while the texture covers whole pages, not a strip behind a grid.
+
+## 4. Refinements after the first build
+
+- **Date:** 2026-12-19
+- **Considered:** 3–5 options for each of six things the owner flagged once the theme was live
+  ([assets/04](assets/04-refinements.html)), then two follow-ups: a mixer for the footer
+  ([assets/05](assets/05-footer-mix.html)) and muted dividers ([assets/06](assets/06-divider-muted.html)).
+- **Chosen:**
+  - **Navbar name:** a printed paper strip (04, 1 A), not Kalam on pink washi, whose stripes ran
+    through the letters. Print for names, pen for notes and links.
+  - **Footer:** A's cream strip, torn along the top, with D's contents centred: "Met liefde gemaakt,
+    — Chiquetha ♥" in pen, the logo as a rubber stamp, the links in pen, the copyright. Picked in
+    the mixer; header and footer now bookend the page.
+  - **Divider between the hero and the fan:** running stitches in a darker kraft, tone-on-tone
+    (06 C). The satin ribbon was the one glossy object on flat paper; red stitches (04, 3 B) were
+    built and found too loud. The gap either side was tightened too.
+  - **Second hero photo:** a fixed image, no longer the most visited recipe (04, 4 A). Same
+    polaroid with corners, no caption; `BACK_PHOTO` in `heroSection.tsx` is null until the owner
+    picks a photo, and a "foto volgt" placeholder holds the spot.
+  - **Login title:** a printed strip across the card's top edge (04, 5 A), not 30px Kalam in
+    link-blue.
+  - **Admin headers:** no tinted band; every admin page uses `AdminPageHeader`, whose title shares
+    a line with the rail's "Admin" row, and the navbar runs full-width under /admin so the logo
+    sits over the rail (04, 6 B). /dev follows the same sizes.
+- **Trade-off:** the hero ships with a placeholder until there is a photo. Rejected along the way:
+  label-maker tape and logo-only for the name; an index card or kraft back-pocket for the footer;
+  washi, pen doodle and twine dividers; a photo-booth strip or envelope for the second photo; a band
+  or toolbar for admin.

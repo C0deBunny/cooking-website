@@ -68,7 +68,7 @@ export default function ChiquesHand({ recipes }: { recipes: RecipeListItem[] }) 
     <section aria-labelledby="chiques-hand-heading" className="w-full text-foreground">
       {/* Copy beside the fan only from xl: the fan is ~57rem wide, which leaves the copy about
           300px of the 1232px container. Between 64rem and xl the copy stacks above it. */}
-      <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-6 px-6 py-16 xl:fan:grid-cols-[minmax(0,1fr)_auto] xl:fan:items-center">
+      <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-6 px-6 pt-10 pb-16 fan:pt-0 xl:fan:grid-cols-[minmax(0,1fr)_auto] xl:fan:items-center">
         <div>
           <h2 id="chiques-hand-heading" className="w-fit font-hand text-3xl font-bold text-album-ink sm:text-4xl">
             Pick a card, any card
@@ -150,6 +150,10 @@ export default function ChiquesHand({ recipes }: { recipes: RecipeListItem[] }) 
                     difficulty={recipe.difficulty}
                     heading="h3"
                     sizes="15rem"
+                    // The #1 card's photo is the page's LCP on a desktop screen (it peeks above the
+                    // fold, and is larger than the hero's portrait there), and Next warns when the
+                    // LCP loads lazily. Only the first: the rest stay lazy.
+                    eager={slot === 0}
                     linkClassName="fan:after:bottom-[calc(-1*var(--hand-rise)*var(--hand-lift))]"
                   />
 

@@ -11,10 +11,10 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export default function WizardSkeleton() {
   return (
-    <div role="status" aria-busy="true" className="mx-auto w-full max-w-7xl px-6 py-8">
+    <div role="status" aria-busy="true" className="mx-auto w-full max-w-7xl px-6 pt-6 pb-8">
       <span className="sr-only">Loading the recipe creator</span>
       <div className="mb-6 space-y-1">
-        <Skeleton className="h-7 w-52" />
+        <Skeleton className="h-8 w-52" />
         <Skeleton className="h-5 w-48" />
       </div>
       <Skeleton className="mb-6 h-40 w-full lg:h-21" />

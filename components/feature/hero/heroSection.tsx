@@ -1,9 +1,7 @@
 // import lib
-import { cn } from "@/lib/utils";
-import { publicImageUrl } from "@/lib/supabase/storage";
-
 // import components
 import Image from "next/image";
+import { Camera } from "lucide-react";
 import LinedScrap from "@/components/scrapbook/LinedScrap";
 import LuggageTag from "@/components/scrapbook/LuggageTag";
 import PaperStrip from "@/components/scrapbook/PaperStrip";
@@ -11,13 +9,21 @@ import Polaroid from "@/components/scrapbook/Polaroid";
 import { PenArrow } from "@/components/scrapbook/PenMarks";
 import { RoundSticker, ShapeSticker } from "@/components/scrapbook/Sticker";
 
-/** The most visited recipe, shown as the second polaroid behind the portrait. */
-export type HeroFeature = { title: string; cover: string | null };
+/**
+ * The photo on the second polaroid, behind the portrait: a path under public/, or null while there
+ * is none. Until then the polaroid holds a "foto volgt" placeholder, so the composition already
+ * has its final shape. To fill it, drop the image in public/ and set the path here — it is
+ * cropped to a square.
+ *
+ * A fixed image on purpose (scrapbook-album-theme, refinements 04 A): it used to show the most
+ * visited recipe, which put a dish's name on the owner's own page of the album.
+ */
+const BACK_PHOTO: string | null = null;
 
 /**
  * The home hero as an album page (docs/plans/scrapbook-album-theme/): the headline on two paper
  * strips, the blurb on a lined scrap and the call to action on a luggage tag; on the right the
- * portrait as a taped polaroid over a tilted one of the most visited recipe.
+ * portrait as a taped polaroid over a second, tilted one (BACK_PHOTO).
  *
  * Every rotation and position is a fixed value: `Math.random` aborts the prerender. The pieces
  * that hold text are rotated, so their shadows are `box-shadow` (or the kit's blurred sibling
@@ -27,16 +33,12 @@ export type HeroFeature = { title: string; cover: string | null };
  * sets the cluster's height. The positions are tuned per breakpoint against the polaroid widths;
  * change a width and re-check the overlaps.
  */
-export default function HeroSection({ featured }: { featured?: HeroFeature | null }) {
-  // No cover, no second polaroid: an empty frame captioned with a dish would read as broken.
-  const backCover = featured?.cover ?? null;
-  const back = featured && backCover ? { title: featured.title, cover: backCover } : null;
-
+export default function HeroSection() {
   return (
     // overflow-x-clip: the tilted pieces at the cluster's edges may poke a few px past the
     // container; clipping one axis only keeps the tape, shadows and bow above uncut.
     <section className="w-full overflow-x-clip text-album-ink">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 pt-10 pb-16 lg:grid-cols-[1.08fr_0.92fr] lg:pt-14 lg:pb-20">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 pt-10 pb-8 lg:grid-cols-[1.08fr_0.92fr] lg:pt-14 lg:pb-10">
         <div className="min-w-0">
           <p className="inline-block -rotate-2 bg-album-scrap px-2.5 py-1 font-mono text-[13px] text-album-print shadow-[0_1px_3px_var(--album-shadow)]">straight from my own recipe book</p>
 
@@ -63,27 +65,31 @@ export default function HeroSection({ featured }: { featured?: HeroFeature | nul
         </div>
 
         <div className="relative mx-auto w-full max-w-[22rem] pt-6 pb-10 sm:max-w-[28rem] sm:pt-10 sm:pb-12 lg:mr-0 lg:max-w-[30rem]">
-          {back ? (
-            <Polaroid corners caption={<span className="line-clamp-2">{back.title}</span>} className="absolute top-24 left-2 w-36 -rotate-9 sm:top-32 sm:w-44 lg:w-48">
-              {/* alt="": the caption right below names the dish. Eager because it is above the fold,
-                  and on wide screens the browser picks it as the LCP over the portrait. */}
-              <Image
-                src={publicImageUrl(back.cover)}
-                alt=""
-                width={600}
-                height={600}
-                loading="eager"
-                sizes="(min-width: 1024px) 172px, (min-width: 640px) 156px, 124px"
-                className="aspect-square w-full object-cover"
-              />
-            </Polaroid>
-          ) : null}
+          {/* No caption: a blank polaroid strip, as on a photo nobody wrote on. pb-8 keeps the deep
+              bottom edge that a caption would otherwise give it. */}
+          <Polaroid corners className="absolute top-24 left-2 w-36 -rotate-9 pb-8 sm:top-32 sm:w-44 lg:w-48">
+            {BACK_PHOTO ? (
+              // alt="": decoration beside the portrait, which carries the hero's one description.
+              <Image src={BACK_PHOTO} alt="" width={600} height={600} sizes="(min-width: 1024px) 172px, (min-width: 640px) 156px, 124px" className="aspect-square w-full object-cover" />
+            ) : (
+              <div
+                aria-hidden
+                className="grid aspect-square w-full place-items-center bg-[repeating-linear-gradient(135deg,var(--album-tag)_0_10px,var(--album-page)_10px_20px)] text-center font-hand text-sm text-album-ink/60"
+              >
+                <span>
+                  <Camera className="mx-auto mb-1 size-7" strokeWidth={1.6} />
+                  foto volgt
+                </span>
+              </div>
+            )}
+          </Polaroid>
 
-          <Polaroid tape="mint" caption="Chiquetha ♥" className={cn("z-2 w-56 rotate-3 sm:mr-6 sm:ml-auto sm:w-64 lg:w-72", back ? "mr-2 ml-auto" : "mx-auto")}>
-            {/* One of two LCP candidates (the back polaroid is the other, depending on the width), so
-                eager + high fetch priority rather than `preload`, which Next's image docs rule out
-                when the LCP varies by viewport. `priority` is deprecated in Next 16. sizes is the
-                polaroid widths above minus their 20px frame. */}
+          <Polaroid tape="mint" caption="Chiquetha ♥" className="z-2 mr-2 ml-auto w-56 rotate-3 sm:mr-6 sm:w-64 lg:w-72">
+            {/* The hero's LCP image, so eager + high fetch priority (`priority` is deprecated in Next
+                16). Once BACK_PHOTO is set, check the LCP again: the back polaroid was picked over
+                this one on wide screens when it held a recipe photo, and then both need eager
+                loading and no `preload` — Next's image docs rule that out when the LCP varies by
+                viewport. sizes is the polaroid widths above minus their 20px frame. */}
             <div className="relative aspect-4/5">
               <Image
                 src="/frontPicture.jpg"

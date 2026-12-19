@@ -114,8 +114,10 @@ export default function DevNav() {
   return (
     <Sidebar collapsible="none" className="hidden border-r border-sidebar-border select-none md:flex">
       <nav aria-label="Gallery sections" className="sticky top-16">
-        <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
-          <div className="flex items-center gap-2 text-sm font-bold">
+        {/* Same top and line height as the page title, as on the /admin rail — see
+            app/admin/_components/AdminPageHeader.tsx. */}
+        <SidebarHeader className="px-3 pt-6 pb-1">
+          <div className="flex h-8 items-center gap-2 text-sm font-bold">
             <Palette className="size-4" />
             Gallery
           </div>

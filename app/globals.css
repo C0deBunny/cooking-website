@@ -102,9 +102,6 @@
   --color-album-scrap-rule: var(--album-scrap-rule);
   --color-album-photo: var(--album-photo);
   --color-album-corner: var(--album-corner);
-  --color-album-ribbon: var(--album-ribbon);
-  --color-album-ribbon-dark: var(--album-ribbon-dark);
-  --color-album-ribbon-light: var(--album-ribbon-light);
   --color-tape-pink: var(--tape-pink);
   --color-tape-pink-light: var(--tape-pink-light);
   --color-tape-mint: var(--tape-mint);
@@ -207,7 +204,7 @@
      pages with the recipe cards, polaroids and paper strips stuck onto them. Its own family rather
      than --background, which also paints /admin, /dev and every shadcn surface: a dropdown or an
      input on mid-tone kraft is not wanted. The page reaches only the public routes through
-     `.album-page` on <body>, which the admin and dev layouts switch off with `data-plain-page`.
+     `.album-page` on <body>, which the admin and dev layouts switch off with <PlainPage />.
      --album-page is the "toned-down" kraft of decision 3: light and grey enough that the cream
      cards sit 1.39× above it (the first, darker kraft was 2.18× and flickered). Keep that ratio
      roughly where it is if you retune it. --album-texture is crossed fibres at a whisper; the
@@ -233,9 +230,6 @@
   --album-scrap-rule: oklch(0.886 0.034 249.6);
   --album-photo: oklch(1 0 0);
   --album-corner: oklch(0.269 0 0);
-  --album-ribbon: oklch(0.608 0.18 17.2);
-  --album-ribbon-dark: oklch(0.459 0.161 20.7);
-  --album-ribbon-light: oklch(0.74 0.129 12.2);
   /* Warm shadows: neutral black looks dirty on kraft. */
   --album-shadow: oklch(0.35 0.06 60 / 0.3);
   --album-shadow-soft: oklch(0.35 0.06 60 / 0.18);
@@ -338,9 +332,6 @@
   --album-scrap-rule: oklch(0.45 0.04 250 / 0.7);
   --album-photo: oklch(0.31 0.016 75);
   --album-corner: oklch(0.1 0 0);
-  --album-ribbon: oklch(0.56 0.16 17.2);
-  --album-ribbon-dark: oklch(0.4 0.14 20.7);
-  --album-ribbon-light: oklch(0.68 0.12 12.2);
   --album-shadow: oklch(0 0 0 / 0.55);
   --album-shadow-soft: oklch(0 0 0 / 0.4);
   --tape-pink: oklch(0.72 0.09 5.2);
@@ -398,12 +389,22 @@
 }
 
 /* /admin and /dev stay on the plain tokens (scrapbook-album-theme, plan "Non-goals"). Their
-   layouts carry `data-plain-page`, and this hands the whole <body> back to --background. It works
-   on the body, not on a wrapper painted over it, because the footer and the strip behind the
-   navbar's torn edge sit outside those layouts, and a painted wrapper left them on kraft. */
+   layouts render <PlainPage /> (components/scrapbook/PlainPage.tsx), whose `data-plain-page` hands
+   the whole <body> back to --background. It works on the body, not on a wrapper painted over it,
+   because the footer and the strip behind the navbar's torn edge sit outside those layouts, and a
+   painted wrapper left them on kraft. Never put the attribute on an element by hand: a route you
+   left stays in the DOM, hidden, and only PlainPage takes its marker away. */
 body:has([data-plain-page]) {
   background-color: var(--background);
   background-image: none;
+}
+
+/* Same pages: the navbar's row spans the full width with the rail's px-3, so the logo sits above
+   the rail's icons and not on the centred max-w-7xl grid the rail ignores (refinements 06 B).
+   Unlayered, so it beats the row's own Tailwind utilities. */
+body:has([data-plain-page]) [data-navbar-row] {
+  max-width: none;
+  padding-inline: 0.75rem;
 }
 
 /* Click ripple for the /admin and /dev rails — see lib/ripple.ts.

@@ -213,3 +213,10 @@ one quiet extra per card, and only after the page itself is done.
 - [03-album-backgrounds.html](assets/03-album-backgrounds.html): theme A on seven page backgrounds,
   with contrast measurements. **Option 2, "Kraft, toned down", was chosen.** This is the mockup to
   build from.
+- [04-refinements.html](assets/04-refinements.html): after the first build, 3–5 options each for the
+  navbar name, footer, the ribbon's replacement, the second hero photo, the login title and admin
+  header alignment. Decided in [decision 4](decisions.md).
+- [05-footer-mix.html](assets/05-footer-mix.html): interactive mixer for footers A and D. The
+  owner picked cream strip, centred stack, rubber stamp, Dutch sign-off, pen links.
+- [06-divider-muted.html](assets/06-divider-muted.html): muted dividers between the hero and the
+  fan, after the red stitches were too loud. C, tone-on-tone stitches, was picked.
