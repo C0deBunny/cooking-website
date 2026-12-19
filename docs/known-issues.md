@@ -115,10 +115,11 @@ reconciled the bucket against the rows, and there are three ways a file ends up 
 nothing:
 
 - **An abandoned wizard session.** Upload a photo, close the tab, and the object stays. The ✕
-  control deletes its file immediately, so this narrows to "closed the tab" — a handful of files a
-  year for a single-owner site.
-- **A replaced image, once an edit path exists.** `save_recipe()` replaces `recipe_images`
-  wholesale, and Postgres has no idea the bucket exists.
+  control deleted its file immediately, so this narrowed to "closed the tab" — a handful of files a
+  year for a single-owner site. (Since 2026-12-19 the ✕ deletes nothing and leaves the file to the
+  sweep; see `docs/plans/recipe-edit/` decision 2.)
+- **A replaced image, once an edit path exists** (it has since 2026-12-19). `save_recipe()`
+  replaces `recipe_images` wholesale, and Postgres has no idea the bucket exists.
 - **A storage failure during a delete.** `deleteRecipe` removes files best-effort and never fails
   on it, deliberately: the recipe genuinely was deleted, so reporting otherwise would be false.
   Nothing surfaces the leak.
@@ -165,29 +166,56 @@ it is fine for a site updated a few times a month; it is not an oversight.
 Making the wizard responsive would mean a narrow layout for `DetailsPanel`'s two-column row, a
 `Sheet` or drawer for the preview, and revisiting `Dialog` for the cropper. All additive.
 
-## 7. An existing recipe cannot gain a cover photo
+## 7. ~~An existing recipe cannot gain a cover photo~~ — RESOLVED
 
 - **Found:** 2026-08-08, re-checking decision 23's assumption that pre-image recipes shrink over time
-- **Status:** accepted. Amendment to decision 23 of `docs/plans/recipe-images/decisions.md`; the
-  look it describes changed 2026-12-17 with decision 15 of `docs/plans/recipe-box-cards/decisions.md`
-- **Where:** `app/admin/` — there is no edit route
+- **Resolved:** 2026-12-19, by `docs/plans/recipe-edit/`
+- **Status:** **fixed.** A saved recipe opens in the same four-step wizard at `/admin/edit/[id]` —
+  from the ✎ on a manage row or the Edit button on the preview page — and Save writes back over the
+  same recipe through `save_recipe()`'s update branch. A pre-image recipe gains its first cover by
+  being edited.
+- **Where:** `app/admin/edit/[id]/page.tsx`; `recipe-wizard/RecipeWizard.tsx` and `draft.ts`
+  (`fromRecipe()`); `supabase/migrations/20261218232626_recipe_slug_history.sql`
 
-The wizard is create-only. `app/admin/` holds create, manage, preview and tags, and the only write
-actions are `saveRecipe`, `togglePublished` and `deleteRecipe` — so the recipes that existed before
-photos did cannot receive one without being deleted and retyped, which would change live URLs.
+Kept as a record. The wizard was create-only. `app/admin/` held create, manage, preview and tags,
+and the only write actions were `saveRecipe`, `togglePublished` and `deleteRecipe` — so the recipes
+that existed before photos did could not receive one without being deleted and retyped, which would
+have changed live URLs.
 
-The consequence is that those recipes are **permanently cover-less** on `/recipes`, and the grid
-stays mixed indefinitely. Since 2026-12-17 a cover-less recipe renders as a **text-only card**: no
+The consequence was that those recipes were **permanently cover-less** on `/recipes`, and the grid
+stayed mixed indefinitely. Since 2026-12-17 a cover-less recipe renders as a **text-only card**: no
 image block at all, a larger handwritten title and the description on ruled lines. Grid rows
 stretch, so a text-only card beside a photo card takes the same height and the ruled lines fill it.
 That replaced the slug-tinted letter tile (`tileColor`, now deleted) that was the look here from
-2026-08-08. Either way it was accepted knowingly: a cover-only edit affordance would reverse the
-recipe-images plan's create-only non-goal, and the cover-less card is designed to look like a
-finished card rather than like a gap.
+2026-08-08. Either way it was accepted knowingly: a cover-only edit affordance would have reversed
+the recipe-images plan's create-only non-goal, and the cover-less card is designed to look like a
+finished card rather than like a gap. **That card is still how a cover-less recipe renders** — the
+grid stays mixed until each old recipe is actually given a cover.
 
-The draft shape the wizard uses is the shape an edit would hydrate into, so a real edit path is
-wiring rather than a rewrite — including for images, where a saved `recipe_steps.id` drops into the
-same `StepDraft.id` field the uploads already write back through.
+This entry predicted that the draft shape made a real edit path wiring rather than a rewrite. It
+held: apart from the slug history, edit was UI-only.
+
+**What shipped:** a full edit, not a cover-only affordance — one wizard in two modes, with every step
+open, a dot on each step whose part of the payload changed, "Discard changes", and the browser's
+"Leave site?" prompt while anything is changed. The URL cost above is gone too: the address still
+follows the title, but `recipe_slug_history` records every slug a recipe gives up and
+`/recipes/[slug]` redirects an old one to the current address. And the wizard no longer deletes any
+photo file — on edit, the file being dropped is one the live recipe still shows until the save.
+
+**The residual limits:**
+
+- **No lock against two tabs.** Open the editor, flip the publish switch on Manage in another tab,
+  then save the edit, and the switch flips back. recipe-edit decision 3 says how to fix it if it
+  bites — a `version int` column, never `updated_at`.
+- **No autosave for edits.** In-app navigation keeps an edit (Activity), but a crash or a closed tab
+  past the "Leave site?" prompt loses it. Create's autosave is untouched, and edit mode never touches
+  its stored draft.
+- **Child row ids change on every save**, because `save_recipe()` still replaces ingredients, steps
+  and images wholesale. Nothing references them today.
+- **A replaced or removed photo stays in the bucket for at least seven days**, until the sweep's age
+  floor passes and a later save or delete runs it.
+
+Decisions 1–13 of `docs/plans/recipe-edit/decisions.md`.
 
 ## 8. ~~`Separator` renders 0px unless the caller supplies a border~~ — RESOLVED
 

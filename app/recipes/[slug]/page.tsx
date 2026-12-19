@@ -1,8 +1,8 @@
 // import lib
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { getRecipeBySlug } from "@/lib/recipes/queries";
+import { getRecipeBySlug, getSlugRedirect } from "@/lib/recipes/queries";
 
 // import components
 import RecipeArticle, { toRecipeView, RECIPE_BAND_TINT } from "@/components/shared/RecipeArticle";
@@ -28,11 +28,41 @@ import type { Metadata } from "next";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/**
+ * A slug that is no recipe's *current* address may be one a recipe gave up when it was renamed. If
+ * so, this never returns: `permanentRedirect()` throws and sends the visitor to the new address.
+ *
+ * Called from **both** `generateMetadata` and `RecipeContent`, and neither call is redundant
+ * (recipe-edit decision 13):
+ *
+ * - The page body streams inside Suspense, so by the time it redirects the shell has been sent and
+ *   a 308 is impossible. Next emits a meta tag and the browser redirects itself
+ *   (`permanentRedirect.md`). That is the one browsers get.
+ * - `generateMetadata` is what Next *blocks on* for HTML-limited bots, before any byte is sent, so a
+ *   redirect thrown there is a real 308 status. That is the one link previewers (WhatsApp, Slack)
+ *   and Bingbot get — `HTML_LIMITED_BOT_UA_RE` in next/dist/…/html-bots.js. Googlebot is *not* on
+ *   that list: it runs JavaScript and follows the browser's redirect, so testing with its user
+ *   agent shows a 200 and proves nothing. Delete this and the bots on the list see a 200 that
+ *   redirects itself.
+ *
+ * Neither costs a live recipe anything: this only runs after getRecipeBySlug has already missed,
+ * and the lookup is cached under the same "recipes" tag, so a renamed recipe's old URL hits the
+ * database once per save, not once per visit.
+ */
+async function redirectIfRenamed(slug: string) {
+  const current = await getSlugRedirect(slug);
+
+  if (current) permanentRedirect(`/recipes/${current}`);
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const recipe = await getRecipeBySlug(slug);
 
-  if (!recipe) return { title: "Recipe not found" };
+  if (!recipe) {
+    await redirectIfRenamed(slug);
+    return { title: "Recipe not found" };
+  }
 
   return {
     title: recipe.title,
@@ -44,11 +74,15 @@ async function RecipeContent({ params }: Props) {
   const { slug } = await params;
   const recipe = await getRecipeBySlug(slug);
 
-  if (!recipe) notFound();
+  if (!recipe) {
+    await redirectIfRenamed(slug);
+    notFound();
+  }
 
   // The view beacon lives here and not in RecipeArticle, which the admin preview and the wizard also
   // render — an owner checking a draft must never count as a visit. It is also inside the Suspense
-  // boundary for free, and only after the 404 check, so a missing slug counts nothing.
+  // boundary for free, and only after the 404 and redirect checks, so a missing or old slug counts
+  // nothing — the visit is counted once, on the address it lands on.
   return (
     <>
       <RecipeArticle recipe={toRecipeView(recipe)} />

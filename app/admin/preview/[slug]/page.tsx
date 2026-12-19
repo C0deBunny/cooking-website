@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { getDraftBySlug } from "@/lib/recipes/queries";
 
 // import components
+import { SquarePen } from "lucide-react";
 import RecipeArticle, { toRecipeView, RECIPE_BAND_TINT } from "@/components/shared/RecipeArticle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -42,11 +43,23 @@ async function PreviewContent({ params }: Props) {
 
         <p className="text-sm text-muted-foreground">{recipe.published ? "This is live on the site." : "Only you can see this. It won't appear on /recipes until it's published."}</p>
 
-        {recipe.published ? (
-          <Button asChild variant="outline" size="sm" className="ml-auto">
-            <Link href={`/recipes/${recipe.slug}`}>View public page</Link>
+        {/* ml-auto sits on the group, not on a button, so the buttons stay right-aligned whether or
+            not a draft's missing "View public page" leaves Edit on its own. Edit is by id: the
+            slug in this URL is exactly what an edit can change. */}
+        <div className="ml-auto flex items-center gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/admin/edit/${recipe.id}`}>
+              <SquarePen />
+              Edit
+            </Link>
           </Button>
-        ) : null}
+
+          {recipe.published ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/recipes/${recipe.slug}`}>View public page</Link>
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <RecipeArticle recipe={toRecipeView(recipe)} />

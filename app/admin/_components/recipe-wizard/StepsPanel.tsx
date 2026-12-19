@@ -28,6 +28,9 @@ type Props = {
   onBack: () => void;
   onNext: () => void;
   nextDisabled: boolean;
+
+  /** "Next: Review & Publish" on create, "Next: Review & Save" on edit — the stepper's own title for step 4. */
+  nextLabel: string;
 };
 
 /**
@@ -35,7 +38,7 @@ type Props = {
  * derives `step_number` from array position with `with ordinality`, so moving a step renumbers
  * the whole method for free and no two rows can ever claim the same position.
  */
-export default function StepsPanel({ draft, onPatch, onStepImage, onBack, onNext, nextDisabled }: Props) {
+export default function StepsPanel({ draft, onPatch, onStepImage, onBack, onNext, nextDisabled, nextLabel }: Props) {
   const setRows = (rows: StepDraft[]) => onPatch({ steps: rows });
 
   return (
@@ -100,7 +103,7 @@ export default function StepsPanel({ draft, onPatch, onStepImage, onBack, onNext
           Add step
         </Button>
 
-        <PanelNav onBack={onBack} onNext={onNext} nextLabel="Next: Review & Publish" nextDisabled={nextDisabled} />
+        <PanelNav onBack={onBack} onNext={onNext} nextLabel={nextLabel} nextDisabled={nextDisabled} />
       </CardContent>
     </Card>
   );

@@ -189,6 +189,15 @@
 - **Also rejected:** freezing the slug after creation, which never breaks a link but leaves a
   typo in the URL permanently uncorrectable; and exposing the field on edit only, which is the
   only option where a wrong URL is fixable, but reintroduces the field this decision removes.
+- **Amended 2026-12-19: the warning became a redirect, and the deferred table was built.** When
+  edit shipped, the old address stopped 404ing. A `recipe_slug_history` table, filled by a trigger
+  on `recipes` so every write path records a rename, maps each slug a recipe gives up to the
+  recipe, and `/recipes/[slug]` redirects a miss to the current address — from `generateMetadata`
+  as well as the page body, so crawlers get a real 308. The rule itself stands: the slug is derived,
+  hidden, and follows the title on create and edit alike. What changed is that following it no
+  longer costs a broken link. The URL-line warning survives only as information — on a published
+  recipe whose slug would change, the line says the old address will redirect.
+  [recipe-edit decisions 4 and 13](../recipe-edit/decisions.md).
 
 ## 10. A title that produces no slug is explained on the URL line
 

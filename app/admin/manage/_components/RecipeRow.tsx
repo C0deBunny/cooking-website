@@ -140,14 +140,13 @@ export default function RecipeRow({ recipe, isOpen, onToggle }: Props) {
           <div className="flex justify-end gap-0.5" onClick={(event) => event.stopPropagation()}>
             <Tooltip>
               <TooltipTrigger asChild>
-                {/* Disabled buttons swallow pointer events, so the tooltip needs a wrapper to hang off. */}
-                <span>
-                  <Button variant="ghost" size="icon-sm" disabled aria-label="Edit recipe">
+                <Button variant="ghost" size="icon-sm" asChild aria-label="Edit recipe">
+                  <Link href={`/admin/edit/${recipe.id}`}>
                     <SquarePen />
-                  </Button>
-                </span>
+                  </Link>
+                </Button>
               </TooltipTrigger>
-              <TooltipContent>The edit form isn&apos;t built yet</TooltipContent>
+              <TooltipContent>Edit</TooltipContent>
             </Tooltip>
 
             <Tooltip>

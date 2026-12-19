@@ -102,6 +102,33 @@ export type Database = {
           },
         ];
       };
+      recipe_slug_history: {
+        Row: {
+          created_at: string;
+          recipe_id: number;
+          slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          recipe_id: number;
+          slug: string;
+        };
+        Update: {
+          created_at?: string;
+          recipe_id?: number;
+          slug?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_slug_history_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       recipe_steps: {
         Row: {
           id: number;

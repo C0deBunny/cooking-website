@@ -1,5 +1,5 @@
 // import lib
-import { Link2, TriangleAlert } from "lucide-react";
+import { CornerDownRight, Link2, TriangleAlert } from "lucide-react";
 import { cn, slugify } from "@/lib/utils";
 import { digitsOnly, NO_DIFFICULTY } from "./draft";
 
@@ -36,8 +36,15 @@ const DESCRIPTION_MAX = 160;
  * There is no "checking…" state on purpose. The check is advisory to the *user* as well: it is
  * either sure the address is taken or it says nothing, and a spinner on the address line would
  * invite waiting for an answer that may never come.
+ *
+ * **On edit, a rename moves a live address, and the old one keeps working** — the slug-history
+ * table redirects it (decision 4 of docs/plans/recipe-edit/). `redirectsFrom` is that old slug,
+ * set by `RecipeWizard` only while the rename would actually produce a working redirect, and the
+ * line then says so. It is the reassurance the create wizard's decision 9 once planned as a
+ * warning; there is nothing left to warn about. Not shown over a taken or unbuildable address,
+ * where the save is going to be refused anyway.
  */
-function AddressLine({ title, takenSlug }: { title: string; takenSlug?: string }) {
+function AddressLine({ title, takenSlug, redirectsFrom }: { title: string; takenSlug?: string; redirectsFrom?: string | null }) {
   const slug = slugify(title);
   const hasTitle = title.trim().length > 0;
 
@@ -45,33 +52,48 @@ function AddressLine({ title, takenSlug }: { title: string; takenSlug?: string }
   const taken = !!slug && slug === takenSlug;
 
   return (
-    <p className={cn("mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-foreground/5 px-3 py-2 text-xs text-muted-foreground", (unsluggable || taken) && "bg-destructive/10 text-destructive")}>
-      {unsluggable || taken ? <TriangleAlert className="size-3.5 shrink-0" /> : <Link2 className="size-3.5 shrink-0" />}
+    <div className={cn("mt-2 space-y-1 rounded-lg bg-foreground/5 px-3 py-2 text-xs text-muted-foreground", (unsluggable || taken) && "bg-destructive/10 text-destructive")}>
+      <p className="flex flex-wrap items-center gap-2">
+        {unsluggable || taken ? <TriangleAlert className="size-3.5 shrink-0" /> : <Link2 className="size-3.5 shrink-0" />}
 
-      {unsluggable ? (
-        <>
-          <span className="font-mono">No web address</span>
-          <span>— this title has no letters or numbers to build one from</span>
-        </>
-      ) : (
-        <>
-          <span className="font-mono">/recipes/{slug || "…"}</span>
-          <span>{taken ? "— already taken, choose a different title" : "— the address, taken from the title"}</span>
-        </>
-      )}
-    </p>
+        {unsluggable ? (
+          <>
+            <span className="font-mono">No web address</span>
+            <span>— this title has no letters or numbers to build one from</span>
+          </>
+        ) : (
+          <>
+            <span className="font-mono">/recipes/{slug || "…"}</span>
+            <span>{taken ? "— already taken, choose a different title" : "— the address, taken from the title"}</span>
+          </>
+        )}
+      </p>
+
+      {redirectsFrom && !unsluggable && !taken ? (
+        <p className="flex flex-wrap items-center gap-2">
+          <CornerDownRight className="size-3.5 shrink-0" />
+          <span>
+            The old address <span className="font-mono">/recipes/{redirectsFrom}</span> will redirect here
+          </span>
+        </p>
+      ) : null}
+    </div>
   );
 }
 
 type Props = {
   draft: Draft;
   takenSlug?: string;
+
+  /** Edit mode: the published slug a rename is moving away from — see `AddressLine`. */
+  redirectsFrom?: string | null;
+
   onPatch: (patch: Partial<Draft>) => void;
   onCover: (image: StepImage) => void;
   onNext: () => void;
 };
 
-export default function DetailsPanel({ draft, takenSlug, onPatch, onCover, onNext }: Props) {
+export default function DetailsPanel({ draft, takenSlug, redirectsFrom, onPatch, onCover, onNext }: Props) {
   return (
     <Card className="py-6">
       <CardHeader>
@@ -110,7 +132,7 @@ export default function DetailsPanel({ draft, takenSlug, onPatch, onCover, onNex
                 </span>
               </div>
 
-              <AddressLine title={draft.title} takenSlug={takenSlug} />
+              <AddressLine title={draft.title} takenSlug={takenSlug} redirectsFrom={redirectsFrom} />
             </div>
 
             <div className="space-y-2">

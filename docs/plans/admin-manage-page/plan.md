@@ -14,7 +14,9 @@ due here, which is why two of the four row actions ship pointing at routes that 
 
 - **The edit form and its route.** The button ships disabled. Where it points is an open
   question below; decision 12 of the schema redesign means edit is a UI-only addition with no
-  schema or function change, so this stays cheap.
+  schema or function change, so this stays cheap. _Shipped 2026-12-19 by
+  [recipe-edit](../recipe-edit/plan.md): the ✎ links to `/admin/edit/[id]`. UI-only held, apart
+  from a slug-history table so renamed recipes' old URLs redirect._
 - ~~**A public `/recipes/[slug]` to link to.**~~ **No longer a non-goal** — `8bb5c4f` landed
   both `/recipes/[slug]` and `/admin/preview/[slug]` while this plan was being written, so
   _view on site_ became a real link instead of a disabled button. See decision 14.
@@ -187,11 +189,14 @@ The choices that produced this shape, including the ones reversed mid-discussion
 
 ## Open questions
 
-- **Where the edit route lives** — `/admin/edit/[slug]` or `/admin/recipes/[id]/edit`. Whatever
+- ~~**Where the edit route lives** — `/admin/edit/[slug]` or `/admin/recipes/[id]/edit`. Whatever
   is chosen, decision 20 of the schema redesign warns that the slug's title-autosync must stop
   for saved recipes, or fixing a typo silently changes a live URL. Now the only thing standing
   between this page and a complete action row: `RecipeForm` takes no props and is create-only,
-  so edit means threading an optional recipe through it as well as adding the route.
+  so edit means threading an optional recipe through it as well as adding the route.~~ Answered
+  2026-12-19: **`/admin/edit/[id]`** — keyed on id because the slug can change during the edit
+  itself ([recipe-edit decision 5](../recipe-edit/decisions.md)). The autosync did not stop: the
+  slug still follows the title, and the old URL redirects instead (decisions 4 and 13 there).
 - **Whether the slug needs a home.** Decision 12 removed it from this page entirely, so no
   screen currently shows which URL a recipe maps to. Reconsider when the edit form lands, since
   that form will have to show it anyway.

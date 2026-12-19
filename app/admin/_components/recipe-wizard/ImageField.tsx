@@ -5,7 +5,7 @@ import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ImagePlus, RotateCw, TriangleAlert, X } from "lucide-react";
 import { publicImageUrl } from "@/lib/supabase/storage";
-import { decodeImage, removeImage, uploadCrop } from "./upload";
+import { decodeImage, uploadCrop } from "./upload";
 
 // import components
 import CropDialog from "./CropDialog";
@@ -31,6 +31,11 @@ import type { StepImage } from "./draft";
  * that lands after this panel has unmounted still has somewhere to go, and a deleted step takes
  * its photo's state with it. What is local is the pending bitmap between picking a file and
  * confirming a crop, which is genuinely transient — Cancel discards it (decision 29).
+ *
+ * **Neither ✕ nor replace deletes a file.** ✕ only clears the field and replace only swaps the
+ * path; the old photo stays in the bucket until `deleteRecipe` or the orphan sweep takes it
+ * (decision 2 of docs/plans/recipe-edit/). On edit the photo in this field is the live recipe's
+ * photo until a save says otherwise, and an abandoned edit must not have broken it.
  */
 
 type Props = {
@@ -57,10 +62,6 @@ export default function ImageField({ value, onChange, variant, label }: Props) {
   // The decoded source, held only between the file picker closing and the crop being confirmed.
   const [pending, setPending] = useState<ImageBitmap | null>(null);
 
-  // Captured at pick time so a confirmed crop knows what it is replacing. Read here rather than
-  // from `value` at confirm time because the draft may have moved on.
-  const replacing = useRef<string | undefined>(undefined);
-
   // Derived, not stored — the union in the draft is still the whole of this field's state.
   const busy = value?.status === "busy";
 
@@ -83,8 +84,6 @@ export default function ImageField({ value, onChange, variant, label }: Props) {
       toast.info(STILL_UPLOADING);
       return;
     }
-
-    replacing.current = value?.status === "done" ? value.path : undefined;
 
     try {
       setPending(await decodeImage(file));
@@ -109,7 +108,6 @@ export default function ImageField({ value, onChange, variant, label }: Props) {
     if (busy) {
       bitmap.close();
       setPending(null);
-      replacing.current = undefined;
       toast.info(STILL_UPLOADING);
       return;
     }
@@ -118,9 +116,10 @@ export default function ImageField({ value, onChange, variant, label }: Props) {
     onChange({ status: "busy" });
 
     try {
-      // Uploads the new file before removing the old one — a failure here leaves the original
-      // photo intact, where the intuitive order would have already deleted it (decision 24).
-      const path = await uploadCrop(bitmap, rect, replacing.current);
+      // The old photo, if this is a replace, is not touched — only the path in the draft changes,
+      // and only once the new file is safely stored (decision 24; the remove that used to follow
+      // the upload is gone, see above).
+      const path = await uploadCrop(bitmap, rect);
       onChange({ status: "done", path });
     } catch (error) {
       // ⚠ Not `uploadErrorMessage(error)` — `uploadCrop` has already mapped it, and mapping twice
@@ -132,15 +131,13 @@ export default function ImageField({ value, onChange, variant, label }: Props) {
       onChange({ status: "failed", reason: error instanceof Error ? error.message : String(error) });
     } finally {
       bitmap.close();
-      replacing.current = undefined;
     }
   }
 
   function clear() {
-    // The field is cleared whether or not the file goes: an orphaned file is cheap, while a draft
-    // still holding a path the user just deleted saves a recipe with an image they removed.
-    // `removeImage` never throws, for the same reason.
-    if (value?.status === "done") void removeImage(value.path);
+    // Clears the field and nothing else. The file stays in the bucket: on edit the live recipe may
+    // still be showing it, and does until a save stops referencing it — after which the sweep is
+    // what collects it, never this button (decision 2 of docs/plans/recipe-edit/).
     onChange(null);
   }
 
@@ -259,7 +256,6 @@ export default function ImageField({ value, onChange, variant, label }: Props) {
         onCancel={() => {
           pending?.close();
           setPending(null);
-          replacing.current = undefined;
         }}
       />
     </>

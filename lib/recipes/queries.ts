@@ -9,7 +9,7 @@ import type { RecipeListItem, Recipes, RecipeWithChildren } from "@/types/recipe
 /**
  * The children the detail page renders, ordered by their ordering columns rather than by luck.
  *
- * One constant covers `getRecipeBySlug` and `getDraftBySlug`, so the two cannot drift. The images
+ * One constant covers `getRecipeBySlug`, `getDraftBySlug` and `getRecipeForEdit`, so they cannot drift. The images
  * embed is unfiltered here — `toRecipeView()` picks the primary — because the detail page is the
  * surface a gallery would land on first. `getRecipes()` below takes a narrower one on purpose.
  */
@@ -166,13 +166,18 @@ export async function getRecipeBySlug(slug: string): Promise<RecipeWithChildren 
  * sees only published rows under RLS, so a *draft* sitting on the slug would come back as free and
  * the save would then fail on a collision this function had just cleared.
  *
- * Not an availability check for editing. On edit, a recipe's own slug is "taken" — by itself — so
- * the edit path will need to exclude its own id rather than reuse this as-is.
+ * `exceptId` is for editing. A recipe's own slug is "taken" — by itself — so without it every edit
+ * would report its unchanged title as a collision. With it, the recipe being edited does not count
+ * against its own address, and every other recipe still does.
  */
-export async function isSlugTaken(slug: string): Promise<boolean> {
+export async function isSlugTaken(slug: string, exceptId?: number): Promise<boolean> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase.from("recipes").select("id").eq("slug", slug).maybeSingle();
+  let query = supabase.from("recipes").select("id").eq("slug", slug);
+
+  if (exceptId !== undefined) query = query.neq("id", exceptId);
+
+  const { data, error } = await query.maybeSingle();
 
   if (error) {
     throw new Error("Failed to check the recipe address: " + error.message);
@@ -206,4 +211,72 @@ export async function getDraftBySlug(slug: string): Promise<RecipeWithChildren |
   }
 
   return data;
+}
+
+/**
+ * One recipe for the edit wizard, by id — the same read as getDraftBySlug, keyed differently.
+ *
+ * By id rather than slug because the slug is the one thing an edit can change: a rename moves the
+ * address, and an edit URL built from it would stop resolving the moment the save landed. The id
+ * is the recipe's identity for the life of the row.
+ *
+ * The cookie-backed client for the same reason as getDraftBySlug — drafts have to be editable, and
+ * only `authenticated` can see them — and therefore uncacheable. Same select and child ordering, so
+ * the wizard loads the steps in the order the article shows them.
+ */
+export async function getRecipeForEdit(id: number): Promise<RecipeWithChildren | null> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("recipes")
+    .select(RECIPE_WITH_CHILDREN)
+    .eq("id", id)
+    .order("sort_order", { referencedTable: "recipe_ingredients" })
+    .order("step_number", { referencedTable: "recipe_steps" })
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Failed to fetch recipe: " + error.message);
+  }
+
+  return data;
+}
+
+/**
+ * Where an address a recipe has given up now leads: the recipe's *current* slug, or null.
+ *
+ * Reads `recipe_slug_history`, which a trigger on `recipes` fills on every rename. The embed goes
+ * through to the recipe for its slug today rather than storing the destination, so a chain of
+ * renames A → B → C needs no chain of lookups: A and B both point at the recipe, and it knows it is C.
+ *
+ * Cached and public for the same reasons as getRecipeBySlug, and tagged the same way — a rename is
+ * a save, and the save's updateTag("recipes") is what retires a stale answer here. Anonymous, so RLS
+ * only returns old addresses of *published* recipes: an unpublished recipe's former address 404s
+ * like the recipe itself, rather than redirecting a visitor to a page they cannot see.
+ *
+ * **Returns null on error rather than throwing**, unlike the reads above. It only ever runs on a
+ * page that is already a miss, and a failed lookup there should fall through to the 404 the visitor
+ * would have got anyway — not turn a missing page into an error page.
+ */
+export async function getSlugRedirect(slug: string): Promise<string | null> {
+  "use cache";
+
+  cacheTag("recipes");
+
+  const supabase = createPublicClient();
+
+  const { data, error } = await supabase.from("recipe_slug_history").select("recipes(slug)").eq("slug", slug).maybeSingle();
+
+  // ⚠ A failed lookup is cached too — "use cache" stores whatever this returns — and without the
+  // short lifetime it would sit there for the default profile, indistinguishable from a real "no
+  // redirect": one Supabase blip on the first hit after a rename would 404 the old address, and
+  // hand Bingbot and the link previewers a real 404 status, until the next save. Same guard as
+  // getPopularRecipes' error path.
+  if (error) {
+    console.error("Failed to look up an old recipe address; answering 404: " + error.message);
+    cacheLife("minutes");
+    return null;
+  }
+
+  return data?.recipes?.slug ?? null;
 }
