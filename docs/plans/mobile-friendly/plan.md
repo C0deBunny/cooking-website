@@ -73,12 +73,12 @@ Why each option won over its alternatives is in [decisions.md](decisions.md). Th
 
 - **`app/admin/layout.tsx`**: the shell stacks below `md` (`flex-col md:flex-row`, or equivalent on `SidebarProvider`'s class), and the rail's Suspense fallback card is hidden below `md` too, so it doesn't flash a 224px block on phones.
 - **`app/admin/_components/AdminSidebar.tsx`**: the rail is `hidden md:flex`. `sticky top-24` becomes `md:sticky`. The nav groups (`label` + `items`) and the active-row marking move into a piece both the rail and the drawer render. Keep the active-row rules from its docstring: `font-semibold` plus the edge bar, not colour alone.
-- **New: admin menu trigger + drawer** (client): a ☰ button, `md:hidden`, opening a `Sheet` from the left with the same nav list. **It must close on navigation.** Close it from the link's click, or on a `usePathname()` change. Next keeps the route you left mounted but hidden, so "the page changed" does not unmount the Sheet. `usePathname()` here is request data on dynamic routes like `/admin/preview/[slug]`, the same reason the rail sits behind `Suspense`, so give the trigger a boundary as well. Where it renders is an open question below.
+- **New: admin menu trigger + drawer** (client): a ☰ button, `md:hidden`, opening a `Sheet` from the left with the same nav list. **It must close on navigation.** Close it from the link's click, or on a `usePathname()` change. Next keeps the route you left mounted but hidden, so "the page changed" does not unmount the Sheet. `usePathname()` here is request data on dynamic routes like `/admin/preview/[slug]`, the same reason the rail sits behind `Suspense`, so give the trigger a boundary as well. It renders as one compact row at the top of the admin content area, showing the current section's name ([decision 8](decisions.md)).
 - **`app/admin/manage/_components/RecipeTable.tsx` + `RecipeRow.tsx`**: below `sm`, the Status and Updated header cells and body cells are `hidden sm:table-cell`, and the Title cell gains a second line (status badge · relative update time) shown only below `sm`. The four icon buttons are `hidden sm:flex`. A ⋯ `DropdownMenu` (`sm:hidden`) offers Edit · Publish/Unpublish · View on site/Preview draft · Delete, each calling the existing handler. Delete still opens the existing confirm dialog. The menu needs the same `stopPropagation` as today's actions group, or a tap toggles the row. The expanded details row's `px-14` padding shrinks below `sm`. Its `colSpan={5}` (and the empty state's) is harmless when only three columns show: a span wider than the table spans all of it.
-- **`components/ui/dropdown-menu.tsx`**: added with `npx shadcn add dropdown-menu`. Generated, so not hand-edited afterwards.
+- **`components/ui/dropdown-menu.tsx`**: added with `npx shadcn add dropdown-menu`. Generated, except for one hand edit to its `cn` import ([decision 11](decisions.md), known issue 10).
 - **`app/admin/_components/recipe-wizard/IngredientsPanel.tsx`**: below `sm` each row becomes two grid rows via `grid-template-areas`: amount · unit · controls on top, the name full-width below. The column header row (Amount · Unit · Ingredient) is `hidden sm:grid`, since it no longer lines up. The placeholders carry the meaning. From `sm` up, the current one-line grid is unchanged.
 - **`app/admin/_components/recipe-wizard/StepsPanel.tsx`**: below `sm` the number and `RowControls` share a header line, and the instruction, note and `ImageField` take the full width beneath. `ImageField` widens with the column for free, as its placement comment intends. `RowControls` itself does not change.
-- **`app/admin/_components/recipe-wizard/Stepper.tsx`**: below `sm`, one row of four tappable icon circles with the connectors the `lg` layout already draws, and one line beneath with the _current_ step's title and status. Completed steps keep the green fill and ✓, and the changed dot keeps its place on the circle. Each circle's button needs an `aria-label` carrying its title and status (e.g. "Ingredients, complete"), because the visible label is gone for the non-current steps. The existing `sm:grid-cols-2` middle layout can go. Check the 640–1023px range still reads well with whatever replaces it.
+- **`app/admin/_components/recipe-wizard/Stepper.tsx`**: below `sm`, one row of four tappable icon circles with the connectors the `lg` layout already draws, and one line beneath with the _current_ step's title and status. Completed steps keep the green fill and ✓, and the changed dot keeps its place on the circle. Each circle's button needs an `aria-label` carrying its title and status (e.g. "Ingredients, complete"), because the visible label is gone for the non-current steps. The existing `sm:grid-cols-2` tablet layout and the `lg` one-row layout stay as they are ([decision 10](decisions.md)).
 - **`app/admin/_components/recipe-wizard/RecipeWizard.tsx`**: the green/amber banner shortens to one line below `sm`, with shorter wording and the button kept. The banner logic is unchanged.
 - **`components/shared/RecipeArticle.tsx`**:
   - **The pill:** wrap the Ingredients and Method sections in one element and move the `<nav aria-label="Recipe sections">` to the end of it. Its `sticky bottom-5`, `mt-6` and the column's `pb-10` keep their documented jobs. Re-check the rest position against a recipe whose last step is short (`kipsate` was the one that showed the overlap). The `placeholders` branch is unchanged.
@@ -86,7 +86,7 @@ Why each option won over its alternatives is in [decisions.md](decisions.md). Th
 - **`components/feature/layout/footer/Socials.tsx`**: padding on each link to at least 24×24 (ideally 44), icons unchanged.
 - **`SortableHead` in `RecipeTable.tsx`**: the sort button gets `min-h-6` or more padding.
 - **Tag input in `recipe-wizard/TagPicker.tsx`**: `text-base` and a taller hit area.
-- **`Input` call sites that render at `md+` on touch devices**: override `md:text-sm` back to `md:text-base` where it matters (the `/recipes` search, the admin form fields), rather than editing the generated `input.tsx`. Or regenerate it deliberately if every call site wants it. Decide once, in one place.
+- **`app/globals.css`**: one `@media (pointer: coarse)` rule setting form fields to 16px on touch devices, so iOS never zooms on focus. The generated `input.tsx`/`textarea.tsx` stay untouched ([decision 9](decisions.md)).
 
 ## Risks
 
@@ -99,9 +99,9 @@ Why each option won over its alternatives is in [decisions.md](decisions.md). Th
 
 ## Open questions
 
-- **Where does the ☰ trigger render?** Next to each page title, as mocked, means three places: `AdminPageHeader` (manage, tags) and the two `<h1>` headers inside `RecipeWizard` (create, edit). The preview page may need it too. A single row in `app/admin/layout.tsx` above the content is one place but adds a line to every admin page. Settle it at implementation time and record it in `decisions.md`.
-- **`md:text-sm` on shadcn inputs:** override at call sites, or regenerate `input.tsx`/`textarea.tsx` with `text-base` everywhere? It touches every form in the app either way.
-- **The stepper between `sm` and `lg`:** does the icon row carry on up to `lg`, or does the current 2×2 stay for tablets?
+All three were settled at implementation on 2026-12-20, as decisions 8–10 in
+[decisions.md](decisions.md): the ☰ trigger is one row in the admin layout, 16px form text comes
+from one touch-only rule in `globals.css`, and the compact stepper applies only below `sm`.
 
 ## Verification
 

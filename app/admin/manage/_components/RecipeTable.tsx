@@ -35,6 +35,7 @@ type StatusFilter = "all" | "published" | "draft";
 type SortKey = "title" | "updated_at";
 type SortDirection = "asc" | "desc";
 
+/** `min-h-6` on the button: the label alone is ~20px tall, under the 24px minimum touch target. */
 function SortableHead({
   label,
   column,
@@ -59,7 +60,7 @@ function SortableHead({
         type="button"
         onClick={() => onSort(column)}
         aria-label={`Sort by ${label}`}
-        className="inline-flex items-center gap-1.5 rounded-md outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="inline-flex min-h-6 items-center gap-1.5 rounded-md outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {label}
         <Icon className={cn("size-3.5", active ? "text-foreground" : "text-muted-foreground/60")} />
@@ -157,9 +158,10 @@ export default function RecipeTable({ recipes }: { recipes: Recipes }) {
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-10" />
               <SortableHead label="Title" column="title" sortKey={sortKey} direction={direction} onSort={handleSort} />
-              <TableHead className="w-32 text-center">Status</TableHead>
-              <SortableHead label="Updated" column="updated_at" sortKey={sortKey} direction={direction} onSort={handleSort} className="w-32 pl-8" />
-              <TableHead className="w-40" />
+              {/* Status and Updated hide below `sm` and reappear under each title — see RecipeRow. */}
+              <TableHead className="hidden w-32 text-center sm:table-cell">Status</TableHead>
+              <SortableHead label="Updated" column="updated_at" sortKey={sortKey} direction={direction} onSort={handleSort} className="hidden w-32 pl-8 sm:table-cell" />
+              <TableHead className="w-14 sm:w-40" />
             </TableRow>
           </TableHeader>
 

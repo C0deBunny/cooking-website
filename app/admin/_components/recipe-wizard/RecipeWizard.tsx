@@ -593,28 +593,38 @@ function Wizard({ recipe, tags }: { recipe: RecipeWithChildren | null; tags: Tag
 
       {/* On edit the green banner is up from the first render — a saved recipe is complete — so it
           is a standing shortcut to Review rather than news, worded as the mockup has it. The amber
-          one cannot say "unlocks" on edit, where nothing is locked; it says what will happen. */}
+          one cannot say "unlocks" on edit, where nothing is locked; it says what will happen.
+          Below `sm` each says the same thing in fewer words, so it stays about one line under the
+          compact stepper (docs/plans/mobile-friendly, decision 6). The green one also stops
+          wrapping there: its words wrap inside their span instead, so the button keeps its line. */}
       {step !== 3 ? (
         allComplete ? (
-          <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-difficulty-easy/30 bg-difficulty-easy-bg px-4 py-3 text-sm text-difficulty-easy">
+          <div className="mb-5 flex items-center gap-2 rounded-xl border border-difficulty-easy/30 bg-difficulty-easy-bg px-3 py-2 text-sm text-difficulty-easy sm:flex-wrap sm:gap-3 sm:px-4 sm:py-3">
             <Check className="size-4 shrink-0" />
-            <span className="flex-1">{edit ? "All three sections are complete." : "All three sections are filled in."}</span>
+            <span className="flex-1">
+              <span className="sm:hidden">{edit ? "All complete." : "All filled in."}</span>
+              <span className="hidden sm:inline">{edit ? "All three sections are complete." : "All three sections are filled in."}</span>
+            </span>
             <Button type="button" size="sm" onClick={() => go(3)}>
-              {edit ? reviewTitle : `Go to ${reviewTitle}`}
+              <span className="sm:hidden">{reviewTitle}</span>
+              <span className="hidden sm:inline">{edit ? reviewTitle : `Go to ${reviewTitle}`}</span>
             </Button>
           </div>
         ) : edit ? (
-          <p className="mb-5 flex items-center gap-3 rounded-xl border border-difficulty-medium/30 bg-difficulty-medium-bg px-4 py-3 text-sm text-difficulty-medium">
+          <p className="mb-5 flex items-center gap-2 rounded-xl border border-difficulty-medium/30 bg-difficulty-medium-bg px-3 py-2 text-sm text-difficulty-medium sm:gap-3 sm:px-4 sm:py-3">
             <CircleAlert className="size-4 shrink-0" />
             <span>
-              <b>{missing.join(", ")}</b> {missing.length > 1 ? "are" : "is"} not complete. Saving is refused until {missing.length > 1 ? "they are" : "it is"}.
+              <b>{missing.join(", ")}</b> {missing.length > 1 ? "are" : "is"} not complete.
+              <span className="hidden sm:inline"> Saving is refused until {missing.length > 1 ? "they are" : "it is"}.</span>
+              <span className="sm:hidden"> Saving is refused.</span>
             </span>
           </p>
         ) : (
-          <p className="mb-5 flex items-center gap-3 rounded-xl border border-difficulty-medium/30 bg-difficulty-medium-bg px-4 py-3 text-sm text-difficulty-medium">
+          <p className="mb-5 flex items-center gap-2 rounded-xl border border-difficulty-medium/30 bg-difficulty-medium-bg px-3 py-2 text-sm text-difficulty-medium sm:gap-3 sm:px-4 sm:py-3">
             <Lock className="size-4 shrink-0" />
             <span>
-              Review &amp; Publish unlocks once <b>{missing.join(", ")}</b> {missing.length > 1 ? "are" : "is"} complete.
+              <span className="hidden sm:inline">Review &amp; Publish unlocks</span>
+              <span className="sm:hidden">Review unlocks</span> once <b>{missing.join(", ")}</b> {missing.length > 1 ? "are" : "is"} complete.
             </span>
           </p>
         )
