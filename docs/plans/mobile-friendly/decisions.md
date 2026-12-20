@@ -100,3 +100,53 @@ The options for decisions 2–7 are drawn as phone mockups in
   jump-to-Method exactly where it helps most, mid-recipe on a phone. The scroll-driven fade needs
   Safari 26+ / Firefox 159+, so older iPhones would keep today's bug, and an invisible pill still
   takes taps. The icon-only pill still covered part of the 2×2 stat bar.
+
+## 8. Put the ☰ trigger in one row in the admin layout, not beside each page title
+
+- **Date:** 2026-12-20
+- **Considered:** a ☰ button next to each page's title (as mocked) · one compact row at the top of
+  the admin content area, below `md` only, showing ☰ and the current section's name
+- **Chosen:** the layout row. A per-title button needs three places (`AdminPageHeader` and the two
+  `<h1>`s inside `RecipeWizard`) and still misses `/admin/preview/[slug]`, which has no page
+  header. One row in `app/admin/layout.tsx` covers every admin page, present and future, and
+  naming the current section doubles as a "you are here".
+- **Trade-off:** one extra line at the top of every admin page on a phone, roughly what the tab
+  strip in decision 2 would have cost. It's decided at implementation, settling the plan's first
+  open question.
+
+## 9. Fix iOS zoom-on-focus with one touch-only CSS rule, not per input
+
+- **Date:** 2026-12-20
+- **Considered:** overriding `md:text-sm` at every `Input`/`Textarea` call site · regenerating
+  `components/ui/input.tsx` and `textarea.tsx` with `text-base` at all widths · one rule in
+  `app/globals.css` under `@media (pointer: coarse)` setting form fields to 16px
+- **Chosen:** the touch-only rule. iOS zooms on focus only on touch devices, so that is where the
+  16px has to be. Desktop mouse users keep the 14px design, the generated shadcn files stay
+  untouched, and one rule also covers custom inputs like `TagPicker`'s, plus any added later.
+- **Trade-off:** it's a global, unlayered rule that beats Tailwind utilities, so a field
+  deliberately styled smaller on touch devices would be overridden, but none exists. It can't be
+  seen in desktop Chromium without touch emulation.
+
+## 10. Use the compact icon-row stepper only below `sm`; keep the tablet layout
+
+- **Date:** 2026-12-20
+- **Considered:** the icon row up to `lg` · the icon row below `sm` only, keeping today's 2×2 at `sm`
+  and one row at `lg`
+- **Chosen:** below `sm` only. The audit found the stepper too tall only on phones. At `sm`–`lg`
+  the 2×2 has the room it needs, and leaving it alone keeps the change small.
+- **Trade-off:** the stepper has three layouts instead of two.
+
+## 11. Import `cn` from `@/lib/utils` in the generated dropdown menu, not from the `cn` package
+
+- **Date:** 2026-12-20
+- **Considered:** keeping `components/ui/dropdown-menu.tsx` exactly as `npx shadcn add` wrote it,
+  which imports `cn` from shadcn's new `cn` npm package and adds it as a runtime dependency ·
+  changing that one import to `@/lib/utils` and not adding the package · migrating the whole
+  project to the `cn` package
+- **Chosen:** `@/lib/utils`. The registry item now targets shadcn's `cn` package (a compiled
+  replacement for `clsx` + `tailwind-merge`), but every other `components/ui` file, and
+  `CLAUDE.md`'s rule about the `utils` alias, uses `lib/utils.ts`. Keeping the package would put two
+  class-merging implementations in the app for one file.
+- **Trade-off:** a one-line hand edit to a generated file. Re-running `shadcn add dropdown-menu`
+  will bring the `cn` import back, so redo the edit. Moving the project onto `cn` is open as its own
+  change: shadcn ships a migration for it.

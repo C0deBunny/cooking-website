@@ -52,13 +52,18 @@ export default function StepsPanel({ draft, onPatch, onStepImage, onBack, onNext
         <ol>
           {/* Keyed by the row's own id, not by index. Positional keys make React reuse the wrong
               DOM on a reorder, which for a row holding a thumbnail is visible. */}
+          {/* From `sm`: number · text column · controls, side by side. Below it the text column got
+              about 160px, so there the number and controls share a header line and the column takes
+              the full width underneath (docs/plans/mobile-friendly, decision 5) — a grid on phones, the
+              original flex row from `sm`, and the same DOM order in both. Next to the number is also
+              where it is clearest which step "up" moves. */}
           {draft.steps.map((step, index) => (
-            <li key={step.id} className="mb-4 flex items-start gap-3">
-              <span aria-hidden className="mt-1.5 grid size-8 shrink-0 place-items-center rounded-full bg-foreground/5 text-sm font-semibold tabular-nums">
+            <li key={step.id} className="mb-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 [grid-template-areas:'number_controls'_'body_body'] sm:flex sm:items-start sm:gap-3">
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground/5 text-sm font-semibold tabular-nums [grid-area:number] sm:mt-1.5">
                 {index + 1}
               </span>
 
-              <div className="flex-1 space-y-2">
+              <div className="flex-1 space-y-2 [grid-area:body]">
                 <Textarea
                   rows={2}
                   aria-label={`Step ${index + 1}`}
@@ -74,11 +79,12 @@ export default function StepsPanel({ draft, onPatch, onStepImage, onBack, onNext
                 />
 
                 {/* Inside this column rather than a fourth element beside RowControls, so it
-                    inherits whatever responsive behaviour the column already has. */}
+                    inherits whatever responsive behaviour the column already has — on phones,
+                    the full width. */}
                 <ImageField value={step.image} onChange={(image) => onStepImage(step.id, image)} variant="step" label={`Photo for step ${index + 1}`} />
               </div>
 
-              <div className="mt-1.5">
+              <div className="justify-self-end [grid-area:controls] sm:mt-1.5">
                 <RowControls
                   index={index}
                   count={draft.steps.length}

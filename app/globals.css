@@ -424,6 +424,28 @@ body:has([data-plain-page]) [data-navbar-row] {
   padding-inline: 0.75rem;
 }
 
+/* Text fields are 16px on touch screens, because iOS Safari zooms the whole page in on focus when a
+   field's text is smaller, and leaves it zoomed after the keyboard closes (mobile-friendly audit P4,
+   A5). One rule here rather than a fix per field: shadcn's Input and Textarea are
+   `text-base md:text-sm`, so they drop to 14px from 768px — every iPad — and components/ui/ is
+   generated, so the class cannot be edited there; hand-built fields such as TagPicker's are 14px
+   at every width. Gated on `pointer: coarse` so a desktop mouse keeps the 14px the forms were
+   designed at.
+   **Unlayered on purpose, and that is the whole mechanism.** Tailwind v4 puts utilities in
+   `@layer utilities`, and an unlayered declaration beats every layered one whatever its specificity,
+   so this wins over `md:text-sm` and any `text-sm` at a call site. The flip side: it also beats a
+   *larger* size — none exists today; a field that wants one on touch needs its own unlayered rule.
+   A flat 16px and not `max(16px, 1em)`: preflight gives fields `font: inherit`, so 1em is whatever
+   the parent happens to be. Inputs with no keyboard (checkbox, radio, range, file, colour, buttons,
+   hidden) cannot trigger the zoom and are left alone. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 /* Click ripple for the /admin and /dev rails — see lib/ripple.ts.
    The handler sets size and position inline; everything visual lives here. */
 @keyframes sidebar-ripple {

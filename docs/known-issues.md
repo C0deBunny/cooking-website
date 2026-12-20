@@ -148,23 +148,23 @@ itself: it is `security invoker`, so it is only correct while `authenticated` ca
 **every** row of `recipe_images` and `recipe_steps`. Narrow either SELECT policy and unreadable rows
 start reporting as unreferenced.
 
-## 6. `/admin` does not work on a phone, including the photo screens
+## 6. `/admin` on a phone — PARTLY RESOLVED: the photo screens are still unchecked
 
 - **Found:** 2026-08-06, designing the recipe-images work
-- **Status:** accepted and deliberate. Decision 28 of `docs/plans/recipe-images/decisions.md`
-- **Where:** `app/admin/_components/AdminSidebar.tsx`, the whole `recipe-wizard/` folder
+- **Partly resolved:** 2026-12-20, by `docs/plans/mobile-friendly/`
+- **Status:** **the layout works on a phone; taking photos on one is still unverified.** The rail
+  turns into a ☰ drawer below `md`, the recipe table folds to priority columns and a ⋯ menu, and the
+  wizard's stepper, ingredient and step rows reflow below `sm`. Measured at 360/390/768px, no admin
+  page scrolls sideways. What decision 28 of `docs/plans/recipe-images/decisions.md` deferred is
+  still open: `CropDialog` has not been tried with a finger, and `PreviewRail` is still hidden below
+  1024px (the Review step shows the same article full-width, so nothing is lost).
+- **Where:** `recipe-wizard/CropDialog.tsx`, `recipe-wizard/PreviewRail.tsx`
 
-`/admin` is desktop-first: the sidebar is `collapsible="none"` with a fixed 16rem rail, `PreviewRail`
-is hidden below 1024px, and the crop dialog is a centred modal with a drag surface that would fight
-browser chrome on a phone.
-
-The tension worth writing down is that **the photos come from a phone.** The upload pipeline
-compresses in the browser precisely because a phone photo is 4–12MB — and then the only place you
-can run it is a laptop, so the photo has to reach the laptop first. That is the current workflow and
-it is fine for a site updated a few times a month; it is not an oversight.
-
-Making the wizard responsive would mean a narrow layout for `DetailsPanel`'s two-column row, a
-`Sheet` or drawer for the preview, and revisiting `Dialog` for the cropper. All additive.
+The tension worth writing down is still that **the photos come from a phone.** The upload pipeline
+compresses in the browser precisely because a phone photo is 4–12MB. With the layout fixed, a phone
+can now reach the photo field, so the remaining question is whether the cropper's drag surface
+fights browser chrome under a thumb. Check that on a real device before relying on it. Before
+2026-12-20 the only workable place to run the pipeline was a laptop.
 
 ## 7. ~~An existing recipe cannot gain a cover photo~~ — RESOLVED
 
@@ -278,3 +278,16 @@ or storage drift at all (see the drift section of [image-storage.md](image-stora
 switch RLS on for any new table in `public`. Supabase installed them, not a migration, so they are
 drift in the strict sense. They are harmless, though: an `event_trigger` function cannot be called
 through the API. They are also helpful, so they stay unless `db:diff` starts reporting them.
+
+## 10. `components/ui/dropdown-menu.tsx` carries a hand edit that a re-add will undo
+
+- **Found:** 2026-12-20, adding the menu for the mobile recipe table
+- **Status:** accepted. Decision 11 of `docs/plans/mobile-friendly/decisions.md`
+- **Where:** `components/ui/dropdown-menu.tsx`, line 4
+
+The current shadcn registry writes `import { cn } from "cn"` and adds shadcn's `cn` npm package (a
+compiled replacement for `clsx` + `tailwind-merge`) as a dependency. Every other file in
+`components/ui/` imports `cn` from `@/lib/utils`, so that one import was changed by hand and the
+package was not added. **Re-running `npx shadcn add dropdown-menu` brings the `cn` import back** and
+re-adds the dependency. Redo the one-line edit, or decide deliberately to move the whole project
+onto the `cn` package (shadcn ships a migration for it), rather than end up with both.

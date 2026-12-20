@@ -55,7 +55,7 @@ way:
 | Cookie reads                                 | a bare `await requireUser()` at the top of `app/admin/layout.tsx`                                                                                   |
 | `await params` in a page body                | `app/recipes/[slug]/page.tsx` — deliberately **not** `async`; it passes the promise to a Suspended child                                            |
 | A server action bound to `<form action={…}>` | `app/admin/create/page.tsx`                                                                                                                         |
-| `usePathname()` in a client component        | `AdminSidebar`                                                                                                                                      |
+| `usePathname()` in a client component        | `AdminNavList` (the /admin rail) and `AdminMobileNav` (its phone drawer)                                                                            |
 | `crypto.randomUUID()` while rendering        | `recipe-wizard/draft.ts` — `newStep()`, reached from `RecipeWizard`'s `useState(() => emptyDraft())` initialiser (until the autosave's client gate) |
 | `useSearchParams()` in a client component    | `app/recipes/_components/RecipeBrowser.tsx` — inside a `Suspense` whose fallback is the full recipe grid, see below                                 |
 
@@ -65,7 +65,8 @@ Four of those are worth expanding, because the cause is not where the symptom is
   levels down in the Review panel. `useActionState` is called at the wizard's root, where the draft
   lives, so the action is referenced as soon as anything renders.
 - **`usePathname()` is harmless on a static route and request data on a dynamic one.**
-  `AdminSidebar` only became a build blocker once `/admin` gained its first `[slug]` child — so a
+  `AdminSidebar` (whose list is now `AdminNavList`, beside the phone drawer `AdminMobileNav`, each
+  in its own boundary) only became a build blocker once `/admin` gained its first `[slug]` child — so a
   component that has always been fine can start failing because a _sibling route_ was added.
 - **`crypto.randomUUID()` is not request data and is treated as if it were.** Under `cacheComponents`
   Next patches the whole class of non-deterministic platform APIs — `Math.random()`, `Date.now()` and
