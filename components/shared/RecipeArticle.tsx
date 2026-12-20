@@ -170,13 +170,40 @@ type MetaEntry = { icon: LucideIcon; label: string; value: string };
  * `grid-cols-${n}` is the classic Tailwind trap: the scanner reads source text, so a class built at
  * runtime is never generated and the bar silently falls back to one column. Four keys, because
  * `filled` below can produce 0–4 entries and the 0 case renders no bar at all.
+ *
+ * Four values are a 2×2 below `sm` and one row from it. At 360px a phone's column leaves each of
+ * four cells ~77px, where "2 h 30" beside its icon breaks onto two lines (mobile-friendly P2); the
+ * 2×2 is what recipe-detail decision 14 drew for the phone. One to three values stay one row at
+ * every width — three is the case that needs help, and BAR_CELL_LAYOUT gives it (decision 17 still
+ * holds: the count follows the data, it is only the arrangement that changes).
  */
 const BAR_COLUMNS: Record<number, string> = {
   1: "grid-cols-1",
   2: "grid-cols-2",
   3: "grid-cols-3",
-  4: "grid-cols-4",
+  4: "grid-cols-2 sm:grid-cols-4",
 };
+
+/**
+ * Each cell's hairlines, by index, for the four-value bar — static strings for the same scanner
+ * reason as BAR_COLUMNS.
+ *
+ * In the 2×2 the vertical divider runs down the second column only (cells 1 and 3) and the
+ * horizontal one sits on the second row (cells 2 and 3); from `sm` it is the one-row rule again, a
+ * left hairline on every cell after the first. The bar's own `border-t` is the line under the photo,
+ * so the first row needs none. Bars of one to three values use that one-row rule at every width.
+ */
+export const QUAD_HAIRLINES = ["", "border-l", "border-t sm:border-t-0 sm:border-l", "border-t border-l sm:border-t-0"];
+
+/**
+ * How a cell lays out its icon and text. Three values below `sm` stack the icon above the text:
+ * at 360px each of three cells is ~103px, which leaves ~55px beside an 18px icon — "1 h 30" barely
+ * fits and an 11px "COOKING" does not, and three is the common case (Total, Prep and Cooking with
+ * no servings, which is `kipsate` today). Stacked, the text gets the cell's whole width. Every other
+ * count, and three from `sm`, keeps the icon beside the text as designed.
+ */
+const BAR_CELL_LAYOUT = "flex items-center justify-center gap-2.5 px-2.5 py-4";
+const BAR_CELL_STACKED = "flex-col gap-1.5 text-center sm:flex-row sm:gap-2.5 sm:text-start";
 
 /**
  * Two arbitrary shadows, because no `--shadow-*` token is this deep.
@@ -276,22 +303,34 @@ export default function RecipeArticle({ recipe, placeholders = false }: { recipe
    * One column per value it actually has, not a fixed four. `prep_minutes`, `cook_minutes` and
    * `servings` are all optional in `detailsSchema` and `kipsate` has `servings = null` today, so a
    * hardcoded `grid-cols-4` leaves a visibly empty quarter with its hairline on a live recipe.
+   *
+   * Below `sm` four values fold to a 2×2 and three stack each cell — see BAR_COLUMNS,
+   * QUAD_HAIRLINES and BAR_CELL_LAYOUT above. `border-dashed` on a cell dashes whichever of its
+   * hairlines are drawn at that width, so the placeholder bar needs nothing per breakpoint.
+   *
+   * The labels are 11px below `sm` and keep the designed 9px from it. 9px is the audit's P2 on a
+   * phone, where the bar is read at arm's length; the mobile plan changes nothing on desktop beyond
+   * the pill, so raising it there is left to its own change.
    */
+  const dashed = placeholders && filled.length === 0;
+
   const statBar =
     meta.length > 0 ? (
-      <dl className={cn("grid border-t border-border", BAR_COLUMNS[meta.length], placeholders && filled.length === 0 && "border-dashed")}>
+      <dl className={cn("grid border-t border-border", BAR_COLUMNS[meta.length], dashed && "border-dashed")}>
         {meta.map((entry, index) => (
           <div
             key={entry.label}
-            className={cn("flex items-center justify-center gap-2.5 px-2.5 py-4", index > 0 && cn("border-l border-border", placeholders && filled.length === 0 && "border-dashed"))}
+            className={cn(BAR_CELL_LAYOUT, meta.length === 3 && BAR_CELL_STACKED, index > 0 && cn("border-border", meta.length === 4 ? QUAD_HAIRLINES[index] : "border-l", dashed && "border-dashed"))}
           >
             {/* currentColor and no tinted tile, so the icon reads as part of the text rather than
                 as decoration — the same rule the card headings follow (decision 6). */}
             <entry.icon aria-hidden className="size-4.5 shrink-0" strokeWidth={2} />
 
             <div>
-              <dd className="text-[15px] font-extrabold tabular-nums">{entry.value}</dd>
-              <dt className="mt-px text-[9px] font-bold tracking-[0.18em] text-muted-foreground uppercase">{entry.label}</dt>
+              {/* nowrap: "2 h" over "30" reads as two numbers, and a value spilling a few pixels
+                  into the cell's padding is the lesser fault. */}
+              <dd className="text-[15px] font-extrabold whitespace-nowrap tabular-nums">{entry.value}</dd>
+              <dt className="mt-px text-[11px] font-bold tracking-[0.18em] text-muted-foreground uppercase sm:text-[9px]">{entry.label}</dt>
             </div>
           </div>
         ))}
@@ -385,139 +424,162 @@ export default function RecipeArticle({ recipe, placeholders = false }: { recipe
         ) : null}
 
         {/*
-          3 · ingredients. Static — ticking is its own change, deferred rather than dropped, and the
-          row shape below is what it slots into: a 20px checkbox goes left of the amount and the
-          live count goes in the header slot that is deliberately empty today (decisions 7 and 18).
+          The pill's track: Ingredients, Method and the pill, and nothing else. A sticky element
+          never leaves its containing block, so wrapping the two cards it navigates is what keeps it
+          off the first screen — it can only float once this div's top, the Ingredients card, is
+          on screen (mobile-friendly decision 7). Before that it sat in the column itself and floated
+          over the title, photo and stat bar from the first frame; at 390×844 it covered the bar.
+
+          ⚠ A plain block, and it has to stay one. Any `overflow` but visible here makes this div
+          the pill's scroll container, and the pill stops floating altogether — the exact failure
+          ReviewPanel's `overflow-hidden` causes (decision 9). No padding or border either: the
+          Ingredients card's `mt-6` collapses through the top, so this box starts at the card's top
+          edge, which is where the pill should first appear. Always rendered, pill or not, so the
+          placeholders branch lays out identically.
         */}
-        <section aria-labelledby="ingredients-heading" className={cn(CARD, CARD_SHADOW, "mt-6")}>
-          <div className={CARD_HEAD}>
-            <List aria-hidden className="size-4.5 shrink-0" strokeWidth={2} />
-            <h2 id="ingredients-heading" className={CARD_HEADING}>
-              Ingredients
-            </h2>
-          </div>
-
-          <div className="px-6.5 pt-5.5 pb-6">
-            {/* Keyed by index, and step numbers below are index + 1. Both are correct only because
-                the article is a static render of an already-ordered list: getRecipeBySlug and
-                getDraftBySlug order the children in the query, and the wizard's draft is ordered by
-                the array the user arranged. A caller that skips that ordering renumbers the method
-                silently. See decision 7 of the schema plan. */}
-            {recipe.ingredients.length === 0 && placeholders ? (
-              <p className={PLACEHOLDER_TEXT}>No ingredients yet.</p>
-            ) : (
-              <ul>
-                {recipe.ingredients.map((ingredient, index) => (
-                  <li key={index} className="flex items-center gap-3.75 border-t border-border py-2.75 text-[15.5px] first:border-t-0">
-                    {/* Rendered even when empty, and that is the alignment: a fixed 66px column is
-                        what keeps the names in a line down the card when one row has no amount. */}
-                    <span className="min-w-16.5 font-bold tabular-nums">{formatAmount(ingredient)}</span>
-                    <span>{ingredient.name}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-
-        {/* 4 · method. Same card idiom, same header shape — nothing is styled per-section. */}
-        <section aria-labelledby="steps-heading" className={cn(CARD, CARD_SHADOW, "mt-6")}>
-          <div className={CARD_HEAD}>
-            <ChefHat aria-hidden className="size-4.5 shrink-0" strokeWidth={2} />
-            <h2 id="steps-heading" className={CARD_HEADING}>
-              Method
-            </h2>
-          </div>
-
-          <div className="px-6.5 pt-5.5 pb-6">
-            {recipe.steps.length === 0 && placeholders ? (
-              <p className={PLACEHOLDER_TEXT}>No steps yet.</p>
-            ) : (
-              <ol>
-                {recipe.steps.map((step, index) => (
-                  <li key={index} className="flex gap-5 border-t border-border py-5 first:border-t-0 first:pt-0.5 last:pb-0.5">
-                    {/* Filled, not outlined, and no connector line. Outlined circles read as empty
-                        checkboxes — harmless today, a direct collision the moment the card above
-                        becomes tickable, which is deferred rather than dropped. The hairline
-                        between steps already separates them (decision 8). */}
-                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-[14.5px] font-extrabold text-primary-foreground tabular-nums">
-                      {index + 1}
-                    </span>
-
-                    <div>
-                      {/* Reachable only in the wizard: a photo can be attached before the
-                          instruction is typed, and `toPreview()` keeps such a step so the preview
-                          shows the photo that is genuinely about to be saved (decision 26). */}
-                      {step.instruction ? <p className="text-[16px] leading-[1.65]">{step.instruction}</p> : placeholders ? <p className={PLACEHOLDER_TEXT}>No instruction yet.</p> : null}
-
-                      {/* Plain italic, no tint. A coloured callout gave an optional aside more
-                          weight than the instruction it hangs off (decision 15). */}
-                      {step.note ? <p className="mt-2 text-sm text-muted-foreground italic">{step.note}</p> : null}
-
-                      {/* ~300px, indented to the text column, not full card width. The deciding
-                          number is page height: at six steps, a full-width square per step runs to
-                          about nine screens and the method stops reading as a sequence — one step
-                          per screen. 300px is large enough to read as a photograph and small enough
-                          that two or three steps share a screen (decision 22).
-
-                          alt="" because this sits directly beneath the instruction that describes
-                          it, so the accessible name is already adjacent. */}
-                      {step.image_path ? (
-                        <Image src={publicImageUrl(step.image_path)} alt="" width={300} height={300} sizes="300px" className="mt-3.5 aspect-square w-full max-w-75 rounded-[14px] object-cover" />
-                      ) : null}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        </section>
-
-        {/*
-          5 · the floating navigator. Sticky for the whole scroll rather than a sub-bar under the
-          navbar, so it never competes with the chrome above it (decision 9).
-
-          Off under `placeholders`, which is the Review & Publish preview — see the prop's docstring
-          for why it cannot work there. No scrollspy: highlighting the current section needs a
-          client component, and this file adds none. The links are plain anchors, so they work with
-          JavaScript off.
-
-          ⚠ **It sits in flow with a positive margin, not the design's -56px pull.** Sticky handles
-          the floating; the margin only decides where the pill comes to rest at the bottom of the
-          scroll, and a negative one rests it *on top of the last method step*. The mockup could not
-          show this — its last card was taller than the pill's reach, so the overlap fell on card
-          padding rather than on a line of text. Measured against `kipsate`, whose third step the
-          pill covered outright. Keep it positive, and keep `pb-10` on the column below it.
-        */}
-        {placeholders ? null : (
-          <nav aria-label="Recipe sections" className="sticky bottom-5 z-[15] mt-6 flex justify-center">
-            <div className="inline-flex gap-0.75 rounded-full border border-border bg-card/90 p-1.25 shadow-[0_12px_34px_-12px_rgba(0,0,0,0.45)] backdrop-blur-[14px]">
-              <a
-                href="#ingredients-heading"
-                className="inline-flex items-center gap-1.75 rounded-full px-4 py-2.25 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
-              >
-                <List aria-hidden className="size-3.75 shrink-0" strokeWidth={2} />
+        <div>
+          {/*
+            3 · ingredients. Static — ticking is its own change, deferred rather than dropped, and the
+            row shape below is what it slots into: a 20px checkbox goes left of the amount and the
+            live count goes in the header slot that is deliberately empty today (decisions 7 and 18).
+          */}
+          <section aria-labelledby="ingredients-heading" className={cn(CARD, CARD_SHADOW, "mt-6")}>
+            <div className={CARD_HEAD}>
+              <List aria-hidden className="size-4.5 shrink-0" strokeWidth={2} />
+              <h2 id="ingredients-heading" className={CARD_HEADING}>
                 Ingredients
-              </a>
-
-              <a
-                href="#steps-heading"
-                className="inline-flex items-center gap-1.75 rounded-full px-4 py-2.25 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
-              >
-                <ChefHat aria-hidden className="size-3.75 shrink-0" strokeWidth={2} />
-                Method
-              </a>
-
-              <a
-                href="#recipe-top"
-                aria-label="Back to top"
-                className="inline-flex items-center rounded-full px-4 py-2.25 text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
-              >
-                <ArrowUp aria-hidden className="size-3.75 shrink-0" strokeWidth={2} />
-              </a>
+              </h2>
             </div>
-          </nav>
-        )}
+
+            <div className="px-6.5 pt-5.5 pb-6">
+              {/* Keyed by index, and step numbers below are index + 1. Both are correct only because
+                  the article is a static render of an already-ordered list: getRecipeBySlug and
+                  getDraftBySlug order the children in the query, and the wizard's draft is ordered by
+                  the array the user arranged. A caller that skips that ordering renumbers the method
+                  silently. See decision 7 of the schema plan. */}
+              {recipe.ingredients.length === 0 && placeholders ? (
+                <p className={PLACEHOLDER_TEXT}>No ingredients yet.</p>
+              ) : (
+                <ul>
+                  {recipe.ingredients.map((ingredient, index) => (
+                    <li key={index} className="flex items-center gap-3.75 border-t border-border py-2.75 text-[15.5px] first:border-t-0">
+                      {/* Rendered even when empty, and that is the alignment: a fixed 66px column is
+                          what keeps the names in a line down the card when one row has no amount. */}
+                      <span className="min-w-16.5 font-bold tabular-nums">{formatAmount(ingredient)}</span>
+                      <span>{ingredient.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+
+          {/* 4 · method. Same card idiom, same header shape — nothing is styled per-section. */}
+          <section aria-labelledby="steps-heading" className={cn(CARD, CARD_SHADOW, "mt-6")}>
+            <div className={CARD_HEAD}>
+              <ChefHat aria-hidden className="size-4.5 shrink-0" strokeWidth={2} />
+              <h2 id="steps-heading" className={CARD_HEADING}>
+                Method
+              </h2>
+            </div>
+
+            <div className="px-6.5 pt-5.5 pb-6">
+              {recipe.steps.length === 0 && placeholders ? (
+                <p className={PLACEHOLDER_TEXT}>No steps yet.</p>
+              ) : (
+                <ol>
+                  {recipe.steps.map((step, index) => (
+                    <li key={index} className="flex gap-5 border-t border-border py-5 first:border-t-0 first:pt-0.5 last:pb-0.5">
+                      {/* Filled, not outlined, and no connector line. Outlined circles read as empty
+                          checkboxes — harmless today, a direct collision the moment the card above
+                          becomes tickable, which is deferred rather than dropped. The hairline
+                          between steps already separates them (decision 8). */}
+                      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-[14.5px] font-extrabold text-primary-foreground tabular-nums">
+                        {index + 1}
+                      </span>
+
+                      <div>
+                        {/* Reachable only in the wizard: a photo can be attached before the
+                            instruction is typed, and `toPreview()` keeps such a step so the preview
+                            shows the photo that is genuinely about to be saved (decision 26). */}
+                        {step.instruction ? <p className="text-[16px] leading-[1.65]">{step.instruction}</p> : placeholders ? <p className={PLACEHOLDER_TEXT}>No instruction yet.</p> : null}
+
+                        {/* Plain italic, no tint. A coloured callout gave an optional aside more
+                            weight than the instruction it hangs off (decision 15). */}
+                        {step.note ? <p className="mt-2 text-sm text-muted-foreground italic">{step.note}</p> : null}
+
+                        {/* ~300px, indented to the text column, not full card width. The deciding
+                            number is page height: at six steps, a full-width square per step runs to
+                            about nine screens and the method stops reading as a sequence — one step
+                            per screen. 300px is large enough to read as a photograph and small enough
+                            that two or three steps share a screen (decision 22).
+
+                            alt="" because this sits directly beneath the instruction that describes
+                            it, so the accessible name is already adjacent. */}
+                        {step.image_path ? (
+                          <Image src={publicImageUrl(step.image_path)} alt="" width={300} height={300} sizes="300px" className="mt-3.5 aspect-square w-full max-w-75 rounded-[14px] object-cover" />
+                        ) : null}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </section>
+
+          {/*
+            5 · the floating navigator. Bottom-sticky rather than a sub-bar under the navbar, so it
+            never competes with the chrome above it (decision 9). It is the last child of the track
+            div above, so it floats only from the Ingredients card to the end of the method — not
+            over the hero. That is mobile-friendly decision 7, and it applies at every width; it
+            supersedes the "pill hidden" that recipe-detail decision 14 listed among the phone
+            prefixes, which would have removed jump-to-Method where it helps most.
+
+            Off under `placeholders`, which is the Review & Publish preview — see the prop's docstring
+            for why it cannot work there. No scrollspy: highlighting the current section needs a
+            client component, and this file adds none. The links are plain anchors, so they work with
+            JavaScript off.
+
+            ⚠ **It sits in flow with a positive margin, not the design's -56px pull.** Sticky handles
+            the floating; the margin only decides where the pill comes to rest at the bottom of the
+            scroll, and a negative one rests it *on top of the last method step*. The mockup could not
+            show this — its last card was taller than the pill's reach, so the overlap fell on card
+            padding rather than on a line of text. Measured against `kipsate`, whose third step the
+            pill covered outright. Keep it positive, and keep `pb-10` on the column, which closes
+            below the track div. Keep the pill the track's *last* child as well: anything after it
+            inside the track would sit under the floating pill, and its rest position would no
+            longer be below the last step.
+          */}
+          {placeholders ? null : (
+            <nav aria-label="Recipe sections" className="sticky bottom-5 z-[15] mt-6 flex justify-center">
+              <div className="inline-flex gap-0.75 rounded-full border border-border bg-card/90 p-1.25 shadow-[0_12px_34px_-12px_rgba(0,0,0,0.45)] backdrop-blur-[14px]">
+                <a
+                  href="#ingredients-heading"
+                  className="inline-flex items-center gap-1.75 rounded-full px-4 py-2.25 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+                >
+                  <List aria-hidden className="size-3.75 shrink-0" strokeWidth={2} />
+                  Ingredients
+                </a>
+
+                <a
+                  href="#steps-heading"
+                  className="inline-flex items-center gap-1.75 rounded-full px-4 py-2.25 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+                >
+                  <ChefHat aria-hidden className="size-3.75 shrink-0" strokeWidth={2} />
+                  Method
+                </a>
+
+                <a
+                  href="#recipe-top"
+                  aria-label="Back to top"
+                  className="inline-flex items-center rounded-full px-4 py-2.25 text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+                >
+                  <ArrowUp aria-hidden className="size-3.75 shrink-0" strokeWidth={2} />
+                </a>
+              </div>
+            </nav>
+          )}
+        </div>
       </div>
     </article>
   );

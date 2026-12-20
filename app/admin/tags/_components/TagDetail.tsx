@@ -45,7 +45,7 @@ function TagRecipes({ tag }: { tag: TagWithRecipes }) {
               <li key={recipe.id} className="flex items-center justify-between gap-3 text-sm">
                 <Link
                   href={`/admin/edit/${recipe.id}`}
-                  className="min-w-0 truncate rounded-sm underline underline-offset-3 outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="-my-0.5 min-w-0 truncate rounded-sm py-0.5 underline underline-offset-3 outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {recipe.title}
                 </Link>

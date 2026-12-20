@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { getRecipeBySlug, getSlugRedirect } from "@/lib/recipes/queries";
 
 // import components
-import RecipeArticle, { toRecipeView, RECIPE_BAND_TINT } from "@/components/shared/RecipeArticle";
+import RecipeArticle, { toRecipeView, QUAD_HAIRLINES, RECIPE_BAND_TINT } from "@/components/shared/RecipeArticle";
 import RecipeViewBeacon from "./_components/RecipeViewBeacon";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -118,10 +118,11 @@ function RecipeFallback() {
 
           {/* Four cells with their hairlines kept. The live bar renders one column per value it
               has, but the skeleton cannot know the count before the recipe lands, and four is the
-              shape the design is drawn at. */}
-          <div className="grid grid-cols-4 border-t border-border">
+              shape the design is drawn at. Four is 2×2 below `sm`, so the cells borrow the live
+              bar's QUAD_HAIRLINES — a one-row skeleton would jump to twice its height on a phone. */}
+          <div className="grid grid-cols-2 border-t border-border sm:grid-cols-4">
             {[0, 1, 2, 3].map((cell) => (
-              <div key={cell} className={cn("flex items-center justify-center gap-2.5 px-2.5 py-4", cell > 0 && "border-l border-border")}>
+              <div key={cell} className={cn("flex items-center justify-center gap-2.5 border-border px-2.5 py-4", QUAD_HAIRLINES[cell])}>
                 <Skeleton className="size-4.5 shrink-0 rounded-full bg-foreground/8" />
                 <div>
                   <Skeleton className="h-4 w-12 bg-foreground/8" />

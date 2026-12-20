@@ -7,7 +7,7 @@ import { getDraftBySlug } from "@/lib/recipes/queries";
 
 // import components
 import { SquarePen } from "lucide-react";
-import RecipeArticle, { toRecipeView, RECIPE_BAND_TINT } from "@/components/shared/RecipeArticle";
+import RecipeArticle, { toRecipeView, QUAD_HAIRLINES, RECIPE_BAND_TINT } from "@/components/shared/RecipeArticle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -97,9 +97,9 @@ function PreviewFallback() {
         <div className="overflow-hidden rounded-[18px] border border-border bg-card">
           <Skeleton className="aspect-square w-full rounded-none bg-foreground/8" />
 
-          <div className="grid grid-cols-4 border-t border-border">
+          <div className="grid grid-cols-2 border-t border-border sm:grid-cols-4">
             {[0, 1, 2, 3].map((cell) => (
-              <div key={cell} className={cn("flex items-center justify-center gap-2.5 px-2.5 py-4", cell > 0 && "border-l border-border")}>
+              <div key={cell} className={cn("flex items-center justify-center gap-2.5 border-border px-2.5 py-4", QUAD_HAIRLINES[cell])}>
                 <Skeleton className="size-4.5 shrink-0 rounded-full bg-foreground/8" />
                 <div>
                   <Skeleton className="h-4 w-12 bg-foreground/8" />

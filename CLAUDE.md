@@ -336,6 +336,17 @@ line it never registers, and nothing reports it.
   adds no frame or padding of its own, and draws no full-bleed band or tinted slab. `/dev` alone
   opts out of the kraft, by rendering `<PlainPage />` — **never a bare `data-plain-page`
   attribute:** Next keeps a route you left in the DOM, hidden, and the attribute would keep matching.
+- **Phone layout is chosen by CSS breakpoints, never by JavaScript.** Don't import
+  `hooks/use-mobile.ts` (`useIsMobile`) or branch on `matchMedia`/`window.innerWidth` to decide what
+  renders: the server has no viewport, so every phone gets the desktop markup and then a jump. That
+  hook exists only for shadcn's `Sidebar`, whose mobile mode `/admin` deliberately doesn't use; its
+  phone drawer is the CSS-toggled `AdminMobileNav`. Phone-width changes go below `sm` (or `md` for
+  the admin rail). Re-run the audit in
+  [docs/plans/mobile-friendly/plan.md](docs/plans/mobile-friendly/plan.md) after touching a layout.
+- **On touch devices every form field renders at 16px, whatever its classes say.** An unlayered
+  `@media (pointer: coarse)` rule in `app/globals.css` stops iOS zooming in on focus, and it beats
+  any Tailwind `text-*` on an input, textarea or select. That's deliberate; a field that must differ
+  on touch needs that rule changed, not a stronger class.
 - Filenames are inconsistent (`heroSection.tsx` vs `RecipeCard.tsx`). Prefer PascalCase for new
   files; don't churn existing ones.
 

@@ -44,45 +44,62 @@ export default function IngredientsPanel({ draft, onPatch, onBack, onNext }: Pro
           <p className="text-xs text-muted-foreground">The amounts below make this many portions.</p>
         </div>
 
-        <div className="mt-7 grid grid-cols-[5rem_5.5rem_minmax(0,1fr)_auto] gap-2 px-0.5 pb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        {/* Hidden on phones, where the rows split in two and nothing lines up under it any more —
+            there the placeholders say which field is which (docs/plans/mobile-friendly, decision 4). */}
+        <div className="mt-7 hidden grid-cols-[5rem_5.5rem_minmax(0,1fr)_auto] gap-2 px-0.5 pb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase sm:grid">
           <span>Amount</span>
           <span>Unit</span>
           <span>Ingredient</span>
           <span className="w-26" />
         </div>
 
-        <ul>
+        {/* One line per ingredient from `sm`: amount · unit · name · controls. Below it, two
+            (decision 4): amount · unit · controls on top, the name full width underneath — on one
+            line at 360px the name was 22px wide. The phone tracks are `minmax(0, …)` so amount and
+            unit give way before anything overflows, and a hairline between rows keeps each pair of
+            lines reading as one ingredient. DOM order is the same in both, so Tab still goes
+            amount → unit → name → controls. */}
+        <ul className="mt-5 sm:mt-0">
           {draft.ingredients.map((ingredient, index) => (
-            <li key={index} className="mb-2 grid grid-cols-[5rem_5.5rem_minmax(0,1fr)_auto] items-center gap-2">
+            <li
+              key={index}
+              className="mb-3 grid grid-cols-[minmax(0,5rem)_minmax(0,5.5rem)_minmax(0,1fr)] items-center gap-2 border-b border-border pb-3 [grid-template-areas:'amount_unit_controls'_'name_name_name'] last:border-b-0 sm:mb-2 sm:grid-cols-[5rem_5.5rem_minmax(0,1fr)_auto] sm:border-b-0 sm:pb-0 sm:[grid-template-areas:'amount_unit_name_controls']"
+            >
               {/* amountChars, not digitsOnly: this one takes a comma, a dot or a fraction, because
                   "0,5" and "1/2" are both how a recipe gets written. See decision 5. */}
               <Input
                 inputMode="decimal"
                 aria-label={`Amount for ingredient ${index + 1}`}
+                className="[grid-area:amount]"
                 value={ingredient.amount}
                 placeholder="4"
                 onChange={(event) => setRows(replaceAt(draft.ingredients, index, { amount: amountChars(event.target.value) }))}
               />
               <Input
                 aria-label={`Unit for ingredient ${index + 1}`}
+                className="[grid-area:unit]"
                 value={ingredient.unit}
                 placeholder="ml"
                 onChange={(event) => setRows(replaceAt(draft.ingredients, index, { unit: event.target.value }))}
               />
               <Input
                 aria-label={`Ingredient ${index + 1}`}
+                className="[grid-area:name]"
                 value={ingredient.name}
                 placeholder="bakbananen"
                 onChange={(event) => setRows(replaceAt(draft.ingredients, index, { name: event.target.value }))}
               />
 
-              <RowControls
-                index={index}
-                count={draft.ingredients.length}
-                label="ingredient"
-                onMove={(from, to) => setRows(move(draft.ingredients, from, to))}
-                onRemove={(i) => setRows(draft.ingredients.filter((_, r) => r !== i))}
-              />
+              {/* Wrapped because RowControls is shared with the steps and takes no className. */}
+              <div className="justify-self-end [grid-area:controls]">
+                <RowControls
+                  index={index}
+                  count={draft.ingredients.length}
+                  label="ingredient"
+                  onMove={(from, to) => setRows(move(draft.ingredients, from, to))}
+                  onRemove={(i) => setRows(draft.ingredients.filter((_, r) => r !== i))}
+                />
+              </div>
             </li>
           ))}
         </ul>

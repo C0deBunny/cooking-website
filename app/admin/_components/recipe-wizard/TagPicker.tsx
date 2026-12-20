@@ -84,7 +84,8 @@ export default function TagPicker({ value, tags, onChange }: { value: number[]; 
           onClick={() => (managing.current = true)}
           // A middle-click opens the tab too, and fires auxclick rather than click.
           onAuxClick={() => (managing.current = true)}
-          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          // The -my/py pair makes a 28px-tall tap target out of a 16px line without moving anything.
+          className="-my-1.5 inline-flex items-center gap-1 py-1.5 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
           Manage tags
           <ArrowUpRight className="size-3.5" />
@@ -129,7 +130,10 @@ export default function TagPicker({ value, tags, onChange }: { value: number[]; 
               )}
             </ComboboxChip>
           ))}
-          <ComboboxChipsInput id={INPUT_ID} placeholder={selected.length ? "" : "Add tags…"} />
+          {/* -my-1 py-1: the input grows into the chips box's own padding, so a tap on the box's
+              top or bottom edge still lands in it, and the box stays the height it was. Font size
+              is not set here — the touch-only 16px rule in globals.css covers it (docs/plans/mobile-friendly, decision 9). */}
+          <ComboboxChipsInput id={INPUT_ID} placeholder={selected.length ? "" : "Add tags…"} className="-my-1 py-1" />
         </ComboboxChips>
 
         <ComboboxContent anchor={anchor}>
