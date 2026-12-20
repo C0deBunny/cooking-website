@@ -63,7 +63,7 @@ lib/<domain>/actions.ts   writes — "use server". Only async functions may be e
 lib/<domain>/schema.ts    zod schemas + the useActionState state type.
 ```
 
-`lib/auth/` and `lib/recipes/` both follow it in full; follow the same shape for new domains. The one
+`lib/auth/`, `lib/recipes/` and `lib/tags/` all follow it in full; follow the same shape for new domains. The one
 exception is `lib/images/`, which holds a single plain module — the shape has no slot for an internal
 server-side write that must not become an endpoint. See the storage rule under Auth & permissions
 before adding a second one.
@@ -100,9 +100,10 @@ any new client.
 
 ## Database
 
-Six tables — `recipes` (`slug` unique, `published`, …), plus `recipe_steps`, `recipe_ingredients`,
-`recipe_images`, `recipe_views` (the home page's per-day view counter) and `recipe_slug_history`
-(every slug a recipe has given up), each keyed on `recipe_id`. **`recipe_images` has no `alt`
+Eight tables — `recipes` (`slug` unique, `published`, …), plus `recipe_steps`, `recipe_ingredients`,
+`recipe_images`, `recipe_views` (the home page's per-day view counter), `recipe_slug_history`
+(every slug a recipe has given up) and `recipe_tags`, each keyed on `recipe_id`; and `tags`, the
+owner's master list that `recipe_tags` links to. **`recipe_images` has no `alt`
 column** — it was dropped deliberately, and all three image placements (cover, step photo, grid
 card) pass `alt=""` because the accessible name is always adjacent; see
 [docs/image-storage.md](docs/image-storage.md). The schema is `supabase/migrations/`;
@@ -123,6 +124,14 @@ no hand-kept or derived schema document — it detaches from the real schema.
   up while published is recorded (a draft's working titles never were public), and only a
   _published_ recipe taking a slug deletes its history row — a draft doing so would turn a working
   redirect into a 404. `anon` reads only rows whose recipe is published.
+- **Tags: `save_recipe()` owns `recipe_tags`, and two tags are locked.** A recipe's tags travel as
+  `payload.tag_ids` and are replaced wholesale; ids of deleted tags drop out through a join rather
+  than failing the save. **Vegetarian and Vegan are built in** (`locked`, seeded by
+  `20261220120000_recipe_tags.sql`): the write policies refuse to rename or delete them, and the app
+  finds them by slug (`lib/tags/schema.ts`) for the cards' leaf, the filter order and the rule that
+  **vegan implies vegetarian** — enforced in the wizard _and_ in `save_recipe()`. A locked row makes
+  an update or delete match zero rows silently, so tag actions check the returned rows. `anon` sees a
+  tag only while it is on a published recipe. [docs/plans/recipe-tags/](docs/plans/recipe-tags/plan.md).
 - **Never change structure in the Supabase Table Editor.** A clicked column enters no migration file,
   and drift is caught only when someone runs `npm run db:diff` — nothing warns at the moment of the
   click. The Table Editor is for _rows_ only.
@@ -179,9 +188,10 @@ Four things are load-bearing and easy to undo by accident:
   `recipe-wizard/draft.ts`. Add a field with a validation rule and no sanitiser and the tick goes
   green over a value the server rejects. **Nothing enforces this.** Where an invalid state can't be
   sanitised away (a title that slugifies to nothing), the wizard explains it on the panel instead.
-  The rule is about _typed_ input: `ImageField` has no sanitiser because it has no text input — it
-  yields either `null` or a path its own pipeline just built, so the invalid state is unreachable by
-  construction. Don't bolt a meaningless sanitiser onto a field with no keystrokes, and don't read
+  The rule is about _typed values_: `ImageField` has no sanitiser because it has no text input — it
+  yields either `null` or a path its own pipeline just built — and `TagPicker`'s text input only
+  searches; the value it yields is ids picked from the tag list it was given. Either way the invalid
+  state is unreachable by construction. Don't bolt a meaningless sanitiser onto a field with no keystrokes, and don't read
   that carve-out as the rule being optional.
 
 The slug is derived from the title, never editable, and follows it forever — including on edit, where
@@ -246,7 +256,8 @@ leaves photos to the sweep; never delete a draft's paths, a saved recipe may sha
   platform APIs — `randomUUID`, `getRandomValues`, `Math.random`, `Date.now` — and aborts a prerender
   that reaches one without a `Suspense` frame above it. `recipe-wizard/draft.ts` calls it; the
   wizard's client gate now keeps it (and `useActionState`) out of prerender, but the
-  `/admin/create` boundary still wraps the whole wizard as a backstop — don't narrow it.
+  `/admin/create` boundary still wraps the whole wizard — a backstop for that, and **required again**
+  since the page reads the tag list (`getTags()`, a cookie read) inside it. Don't narrow it.
 - **`useSearchParams()` needs `Suspense` too, and the build doesn't check the fallback.** On
   `/recipes` the fallback _is_ the static shell, so it must be the full unfiltered grid — a skeleton
   passes the build and ships a page with no recipes. Dev never shows this; check with `npm run build`
@@ -273,7 +284,8 @@ Cache lifetimes, each request-data trap with the file it bit, and the `/admin` p
   anyone can call the Supabase API as `anon` directly.
 
 **There are two roles, not three: visitor and admin.** Every logged-in account is an admin. Write
-policies are `using (true)` and no table has a `user_id` — recipes are not owned by an account.
+policies are `using (true)` — except the locked-tag policies on `tags`, which restrict _which rows_
+(not who; see Database) — and no table has a `user_id` — recipes are not owned by an account.
 **Don't "fix" this by adding one.** The consequence: **public signups must stay disabled in Supabase
 Auth**, because account creation is the only admission control.
 

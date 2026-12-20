@@ -1,22 +1,25 @@
 "use client";
 
 // import lib
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, X } from "lucide-react";
+import { Search, Tag, X } from "lucide-react";
 import { MAX_QUERY_LENGTH } from "@/lib/recipes/schema";
-import { EMPTY_FILTERS, filterRecipes, formatMaxTime, parseFilters, toSearchString } from "./filters";
+import { isDietSlug } from "@/lib/tags/schema";
+import { EMPTY_FILTERS, collectTags, filterRecipes, formatMaxTime, knownTagsOnly, parseFilters, toSearchString } from "./filters";
 
 // import components
 import RecipesShell, { ResultBar } from "./RecipesShell";
 import RecipeGrid from "./RecipeGrid";
 import FiltersMenu from "./FilterControls";
+import DietIcon from "@/components/shared/DietIcon";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 
 // import types
 import type { RecipeFilters } from "@/lib/recipes/schema";
+import type { Diet } from "@/lib/tags/schema";
 import type { RecipeDifficulty, RecipeListItem } from "@/types/recipes";
 
 /**
@@ -26,8 +29,15 @@ import type { RecipeDifficulty, RecipeListItem } from "@/types/recipes";
  */
 const URL_WRITE_DELAY_MS = 250;
 
-/** An applied-filter chip. Tagged by filter, so removing one can never fall through to another's field. */
-type FilterChip = { kind: "difficulty"; value: RecipeDifficulty; label: string } | { kind: "max"; label: string };
+/**
+ * An applied-filter chip. Tagged by filter, so removing one can never fall through to another's
+ * field — and keyed by kind as well as value, because a tag's slug can equal a difficulty ("easy").
+ */
+type FilterChip = { kind: "difficulty"; value: RecipeDifficulty; label: string } | { kind: "max"; label: string } | { kind: "tag"; value: string; label: string; diet: Diet | null };
+
+function chipKey(chip: FilterChip): string {
+  return chip.kind === "max" ? "max" : `${chip.kind}:${chip.value}`;
+}
 
 /**
  * The one client boundary on /recipes: it owns the search and filter state, keeps it in the URL,
@@ -44,7 +54,10 @@ type FilterChip = { kind: "difficulty"; value: RecipeDifficulty; label: string }
  */
 export default function RecipeBrowser({ recipes }: { recipes: RecipeListItem[] }) {
   const searchParams = useSearchParams();
-  const [filters, setFilters] = useState<RecipeFilters>(() => parseFilters(searchParams));
+  // Every tag on the loaded recipes: the filter's chips, and the only slugs the state may hold.
+  // Each URL read goes through `knownTagsOnly` against it, so a stale `?tag=` never empties the grid.
+  const tags = useMemo(() => collectTags(recipes), [recipes]);
+  const [filters, setFilters] = useState<RecipeFilters>(() => knownTagsOnly(parseFilters(searchParams), tags));
   // The query string this component last *successfully* wrote — or, before its first write, the one
   // it was loaded with. `null` until the layout effect below has read it; see the sync comment.
   const lastWritten = useRef<string | null>(null);
@@ -115,32 +128,54 @@ export default function RecipeBrowser({ recipes }: { recipes: RecipeListItem[] }
    *
    * A layout effect, so a correction on reveal lands before paint rather than flashing the old
    * filters for a frame. On the very first run it only records the URL the page loaded with.
+   *
+   * **The tag list can change under an unchanged URL**, and the state must follow that too. On
+   * `?tag=soep`, rename or delete Soep in /admin/tags (or unpublish its last recipe) and press Back:
+   * Activity reveals this page with the new `tags` but its old `useState`, and the URL is still ours,
+   * so the branch below never runs. Left alone, the AND filter would hold a slug no recipe carries —
+   * an empty grid with no chip to remove it. So prune on every run; `knownTagsOnly` hands back the
+   * same object when nothing is dropped, so this costs no render in the common case.
    */
   useLayoutEffect(() => {
     const current = window.location.search;
     if (lastWritten.current === null || current === lastWritten.current) {
       lastWritten.current = current;
+      setFilters((previous) => knownTagsOnly(previous, tags));
       return;
     }
     if (writeTimer.current !== null) window.clearTimeout(writeTimer.current);
     writeTimer.current = null;
     lastWritten.current = current;
-    setFilters(parseFilters(new URLSearchParams(current)));
-  }, [searchParams]);
+    setFilters(knownTagsOnly(parseFilters(new URLSearchParams(current)), tags));
+  }, [searchParams, tags]);
 
   const visible = filterRecipes(recipes, filters);
   const query = filters.q.trim();
   const filterChips: FilterChip[] = [
     ...filters.difficulty.map((value): FilterChip => ({ kind: "difficulty", value, label: value.charAt(0).toUpperCase() + value.slice(1) })),
     ...(filters.max !== null ? [{ kind: "max", label: formatMaxTime(filters.max) } satisfies FilterChip] : []),
+    // In chip order (`tags` is sorted), not URL order. Every selected slug is in `tags` — the state
+    // only ever holds known ones — so the lookup always finds its label.
+    ...tags.filter((tag) => filters.tags.includes(tag.slug)).map((tag): FilterChip => ({ kind: "tag", value: tag.slug, label: tag.label, diet: isDietSlug(tag.slug) ? tag.slug : null })),
   ];
   const hasFilterChips = filterChips.length > 0;
 
   // A chip's ✕ and "Clear filters" remove the very button that was pressed, which would drop
   // keyboard focus to <body>. The search box is the stable control nearest to them.
   function removeChip(chip: FilterChip) {
-    if (chip.kind === "max") update({ ...filters, max: null });
-    else update({ ...filters, difficulty: filters.difficulty.filter((value) => value !== chip.value) });
+    switch (chip.kind) {
+      case "max":
+        update({ ...filters, max: null });
+        break;
+      case "difficulty":
+        update({ ...filters, difficulty: filters.difficulty.filter((value) => value !== chip.value) });
+        break;
+      case "tag":
+        update({ ...filters, tags: filters.tags.filter((value) => value !== chip.value) });
+        break;
+      default:
+        chip satisfies never;
+    }
     searchInput.current?.focus();
   }
 
@@ -187,7 +222,7 @@ export default function RecipeBrowser({ recipes }: { recipes: RecipeListItem[] }
           </InputGroupAddon>
         )}
       </InputGroup>
-      <FiltersMenu filters={filters} onChange={update} recipes={recipes} />
+      <FiltersMenu filters={filters} onChange={update} recipes={recipes} tags={tags} />
     </>
   );
 
@@ -203,7 +238,9 @@ export default function RecipeBrowser({ recipes }: { recipes: RecipeListItem[] }
     <RecipesShell controls={controls}>
       <ResultBar shown={visible.length} total={recipes.length} q={filters.q}>
         {filterChips.map((chip) => (
-          <span key={chip.kind === "max" ? "max" : chip.value} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card py-0.5 pr-1 pl-3 text-sm">
+          <span key={chipKey(chip)} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card py-0.5 pr-1 pl-3 text-sm">
+            {/* A tag says it is one — "Soep" beside "Easy" could be either — and a diet tag shows its leaf. */}
+            {chip.kind === "tag" ? chip.diet ? <DietIcon diet={chip.diet} className="-ml-0.5 size-3.5" /> : <Tag aria-hidden className="-ml-0.5 size-3.5 text-muted-foreground" /> : null}
             {chip.label}
             <button
               type="button"

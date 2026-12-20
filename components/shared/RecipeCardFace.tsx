@@ -7,9 +7,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Clock, Users } from "lucide-react";
 import { DIFFICULTY_STYLES } from "./DifficultyBadge";
+import DietIcon, { DIET_LABEL } from "./DietIcon";
 import { formatMinutes } from "./RecipeArticle";
 
 // import types
+import type { Diet } from "@/lib/tags/schema";
 import type { RecipeDifficulty } from "@/types/recipes";
 
 /**
@@ -42,6 +44,12 @@ import type { RecipeDifficulty } from "@/types/recipes";
  *   face to a shared height gets ruled lines in the extra space, not a short card.
  * - **The photo is the uploader's square, untouched** (recipe-images decision 13) and `alt=""`,
  *   because the title right below it is the accessible name.
+ * - **The diet leaf is the only tag a card shows** (recipe-tags decisions 5 and 13), which is why the
+ *   prop is a `Diet` and not the recipe's tags. It sits at the right end of the time/servings row,
+ *   and it is lifted above the stretched link (`relative`) on purpose: under the link's `::after`
+ *   its `title` tooltip never fires. The cost is an 18px spot that hovers the leaf instead of
+ *   clicking through to the recipe. Its word is also in a `sr-only` span, because the icon is
+ *   `aria-hidden` and a tooltip is not read reliably.
  * - **The shadow is `box-shadow`, never `drop-shadow`.** Any `filter` on a rotated card makes the
  *   browser paint it flat into a bitmap and then rotate the bitmap, which resamples it: text and
  *   photo go soft at rest and snap sharp on hover, when the rotation is 0. Measured: a filter
@@ -67,6 +75,8 @@ type RecipeCardFaceProps = {
   cookMinutes: number | null;
   servings: number | null;
   difficulty: RecipeDifficulty | null;
+  /** `dietOf(recipe.tags)`: the corner leaf, or nothing. One per card — vegan wins (decision 13 of recipe-tags). */
+  diet?: Diet | null;
   /** One level below the page's or section's own heading. */
   heading: "h2" | "h3";
   /** The rendered width of the card, which only the wrapper knows. */
@@ -88,6 +98,7 @@ export default function RecipeCardFace({
   cookMinutes,
   servings,
   difficulty,
+  diet = null,
   heading: Heading,
   sizes,
   eager = false,
@@ -123,7 +134,7 @@ export default function RecipeCardFace({
           {description ? <p className={cn("text-sm leading-[30px]", cover ? "line-clamp-2" : "line-clamp-4")}>{description}</p> : null}
         </div>
 
-        {total || servings !== null ? (
+        {total || servings !== null || diet ? (
           <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 px-1.5 text-[13px]">
             {total ? (
               <span className="inline-flex items-center gap-1.5">
@@ -137,6 +148,12 @@ export default function RecipeCardFace({
                 <Users aria-hidden className="size-[15px]" />
                 <span className="sr-only">Serves </span>
                 {servings}
+              </span>
+            ) : null}
+            {diet ? (
+              <span title={DIET_LABEL[diet]} className="relative ml-auto inline-flex">
+                <DietIcon diet={diet} className="size-[18px]" />
+                <span className="sr-only">{DIET_LABEL[diet]}</span>
               </span>
             ) : null}
           </div>

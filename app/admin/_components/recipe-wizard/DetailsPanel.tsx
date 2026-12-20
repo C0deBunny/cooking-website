@@ -6,6 +6,7 @@ import { digitsOnly, NO_DIFFICULTY } from "./draft";
 // import components
 import ImageField from "./ImageField";
 import PanelNav from "./PanelNav";
+import TagPicker from "./TagPicker";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 // import types
 import type { Draft, StepImage } from "./draft";
+import type { Tag } from "@/types/recipes";
 
 const TITLE_MAX = 100;
 const DESCRIPTION_MAX = 160;
@@ -83,6 +85,10 @@ function AddressLine({ title, takenSlug, redirectsFrom }: { title: string; taken
 
 type Props = {
   draft: Draft;
+
+  /** Every tag that exists, for the picker. */
+  tags: Tag[];
+
   takenSlug?: string;
 
   /** Edit mode: the published slug a rename is moving away from — see `AddressLine`. */
@@ -93,7 +99,7 @@ type Props = {
   onNext: () => void;
 };
 
-export default function DetailsPanel({ draft, takenSlug, redirectsFrom, onPatch, onCover, onNext }: Props) {
+export default function DetailsPanel({ draft, tags, takenSlug, redirectsFrom, onPatch, onCover, onNext }: Props) {
   return (
     <Card className="py-6">
       <CardHeader>
@@ -182,6 +188,10 @@ export default function DetailsPanel({ draft, takenSlug, redirectsFrom, onPatch,
             <MinutesField id="prep" label="Prep time" value={draft.prep_minutes} placeholder="15" onChange={(value) => onPatch({ prep_minutes: value })} />
             <MinutesField id="cook" label="Cook time" value={draft.cook_minutes} placeholder="30" onChange={(value) => onPatch({ cook_minutes: value })} />
           </div>
+
+          {/* Optional, so it sits last and never moves the ✓ (docs/plans/recipe-tags, decision 14).
+              No helper line under it, on purpose. */}
+          <TagPicker value={draft.tag_ids} tags={tags} onChange={(tag_ids) => onPatch({ tag_ids })} />
         </div>
 
         <PanelNav onNext={onNext} nextLabel="Next: Ingredients" />

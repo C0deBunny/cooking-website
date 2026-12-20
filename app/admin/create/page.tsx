@@ -1,5 +1,6 @@
 // import lib
 import { Suspense } from "react";
+import { getTags } from "@/lib/tags/queries";
 
 // import components
 import RecipeWizard from "@/app/admin/_components/recipe-wizard/RecipeWizard";
@@ -34,12 +35,22 @@ import WizardSkeleton from "@/app/admin/_components/recipe-wizard/WizardSkeleton
  * neither is reached while prerendering any more. Keep the boundary anyway, and don't narrow it:
  * without it that client gate silently becomes the only thing keeping the build passing, and the
  * next change to the gate would find out the hard way.
+ *
+ * Since recipe tags it is load-bearing again, for a third reason: the picker's tag list comes from
+ * `getTags()`, which reads cookies (only `authenticated` sees a tag no published recipe uses yet).
+ * That read lives in `CreateContent`, inside the boundary.
  */
+async function CreateContent() {
+  const tags = await getTags();
+
+  return <RecipeWizard tags={tags} />;
+}
+
 export default function CreateRecipesPage() {
   return (
     <div className="flex-1">
       <Suspense fallback={<WizardSkeleton />}>
-        <RecipeWizard />
+        <CreateContent />
       </Suspense>
     </div>
   );

@@ -1,5 +1,6 @@
 // import lib
 import { cn } from "@/lib/utils";
+import { dietOf } from "@/lib/tags/schema";
 
 // import components
 import LuggageTag from "@/components/scrapbook/LuggageTag";
@@ -148,6 +149,7 @@ export default function ChiquesHand({ recipes }: { recipes: RecipeListItem[] }) 
                     cookMinutes={recipe.cook_minutes}
                     servings={recipe.servings}
                     difficulty={recipe.difficulty}
+                    diet={dietOf(recipe.tags)}
                     heading="h3"
                     sizes="15rem"
                     // The #1 card's photo is the page's LCP on a desktop screen (it peeks above the

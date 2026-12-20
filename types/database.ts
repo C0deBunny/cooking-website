@@ -165,6 +165,37 @@ export type Database = {
           },
         ];
       };
+      recipe_tags: {
+        Row: {
+          recipe_id: number;
+          tag_id: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          recipe_id: number;
+          tag_id: number;
+        };
+        Update: {
+          recipe_id?: number;
+          tag_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_tags_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_tags_tag_id_fkey";
+            columns: ["tag_id"];
+            isOneToOne: false;
+            referencedRelation: "tags";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       recipe_views: {
         Row: {
           day: string;
@@ -235,6 +266,31 @@ export type Database = {
           slug?: string;
           title?: string;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      tags: {
+        Row: {
+          created_at: string;
+          id: number;
+          label: string;
+          locked: boolean;
+          slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          label: string;
+          locked?: boolean;
+          slug: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          label?: string;
+          locked?: boolean;
+          slug?: string;
         };
         Relationships: [];
       };

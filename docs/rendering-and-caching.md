@@ -87,6 +87,8 @@ Four of those are worth expanding, because the cause is not where the symptom is
   `WizardSkeleton` until a `useSyncExternalStore` check says it is in the browser, so the server and
   hydration passes never reach `emptyDraft()` or `useActionState`. The boundary is kept as a
   backstop: without it, that client gate would silently become the thing keeping the build green.
+  **And since recipe tags it is required again:** the page reads the tag list with `getTags()`, a
+  cookie-backed read, inside the boundary (`CreateContent`).
 
 - **`useSearchParams()` passes the build with the wrong fallback, and then ships an empty page.**
   The build only insists that a `Suspense` boundary exists; it says nothing about what the fallback

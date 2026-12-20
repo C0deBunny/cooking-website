@@ -1,10 +1,12 @@
 // import lib
 import { cn } from "@/lib/utils";
 import { publicImageUrl } from "@/lib/supabase/storage";
+import { dietOf, isDietSlug } from "@/lib/tags/schema";
 
 // import components
 import Image from "next/image";
 import DifficultyBadge from "@/components/shared/DifficultyBadge";
+import { DietBadge } from "@/components/shared/DietIcon";
 import { Separator } from "@/components/ui/separator";
 
 // import types
@@ -54,7 +56,8 @@ import type { RecipeView } from "@/types/recipes";
  * that caller is still `"use client"`.
  *
  * The whole import list, so an addition is something you can check against this paragraph:
- * `next/image`, `cn`, `publicImageUrl`, DifficultyBadge, Separator, and types. `publicImageUrl` is
+ * `next/image`, `cn`, `publicImageUrl`, two helpers from `lib/tags/schema` (zod and `slugify`, both
+ * client-safe), DifficultyBadge, DietBadge, Separator, and types. `publicImageUrl` is
  * the one that could break the rule from outside this file — it is string concatenation over a
  * `NEXT_PUBLIC_*` env var precisely so it needs no client, and `lib/supabase/storage.ts` records in
  * its own header that `getPublicUrl()` off a Supabase client was turned down to keep that file
@@ -167,6 +170,31 @@ export default function RecipeArticleCompact({ recipe, placeholders = false }: {
   const bodyText = onCover ? "text-white/80" : "text-muted-foreground";
   const mutedText = onCover ? "text-white/70" : "text-muted-foreground";
 
+  // The same split as the shared article: the diet once, as its badge, and every other tag as a
+  // chip. Plain text here, never links — this rail sits inside the wizard, and a link would walk the
+  // owner out of an unsaved draft. The chips follow the surface, like the text below.
+  const diet = dietOf(recipe.tags);
+  const otherTags = recipe.tags.filter((tag) => !isDietSlug(tag.slug));
+
+  const badges = (
+    <div className="flex flex-wrap items-center gap-2 mb-4">
+      <DifficultyBadge difficulty={recipe.difficulty} />
+      {diet ? <DietBadge diet={diet} /> : null}
+      {otherTags.length > 0 ? (
+        <ul aria-label="Tags" className="flex flex-wrap items-center gap-1.5">
+          {otherTags.map((tag) => (
+            <li
+              key={tag.slug}
+              className={cn("inline-flex h-5 items-center rounded-full border px-2 text-xs font-medium", onCover ? "border-white/40 text-white/90" : "border-border text-muted-foreground")}
+            >
+              {tag.label}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+
   const heading = <h1 className={cn("text-4xl font-bold mb-4", placeholders && !title && cn("font-semibold italic", mutedText))}>{placeholders && !title ? "Untitled recipe" : recipe.title}</h1>;
 
   const description = recipe.description ? (
@@ -223,9 +251,7 @@ export default function RecipeArticleCompact({ recipe, placeholders = false }: {
             {/* alt="" on the image above, deliberately. The title is overlaid on this photo, so
                 the accessible name is already adjacent and a description would be a duplicate. */}
             <div className="absolute inset-x-0 bottom-0 px-6 py-8 text-white">
-              <div className="flex flex-wrap items-center gap-2 mb-4">
-                <DifficultyBadge difficulty={recipe.difficulty} />
-              </div>
+              {badges}
 
               {/* The same two elements the cover-less branch renders, placeholders and all: a
                   cover can be attached before the title is typed, which is the natural order of
@@ -254,9 +280,7 @@ export default function RecipeArticleCompact({ recipe, placeholders = false }: {
               because there is no photo to sit on. Off it, this is exactly the band the article had
               before covers existed. */}
           <div className={cn(column, "px-6 py-8", placeholders && "flex aspect-square flex-col justify-end border-2 border-dashed border-border")}>
-            <div className="flex flex-wrap items-center gap-2 mb-4">
-              <DifficultyBadge difficulty={recipe.difficulty} />
-            </div>
+            {badges}
 
             {heading}
             {description}

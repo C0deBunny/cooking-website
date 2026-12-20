@@ -12,8 +12,12 @@ import type { RecipeListItem, Recipes, RecipeWithChildren } from "@/types/recipe
  * One constant covers `getRecipeBySlug`, `getDraftBySlug` and `getRecipeForEdit`, so they cannot drift. The images
  * embed is unfiltered here — `toRecipeView()` picks the primary — because the detail page is the
  * surface a gallery would land on first. `getRecipes()` below takes a narrower one on purpose.
+ *
+ * `tags(*)` goes through `recipe_tags` — PostgREST finds the many-to-many on its own because the
+ * junction's primary key is exactly its two foreign keys. Every read using this constant also orders
+ * the tags by label, so the article and the wizard list them the same way.
  */
-const RECIPE_WITH_CHILDREN = "*, recipe_ingredients(*), recipe_steps(*), recipe_images(*)";
+const RECIPE_WITH_CHILDREN = "*, recipe_ingredients(*), recipe_steps(*), recipe_images(*), tags(*)";
 
 /**
  * The recipe list. Cached and tagged, so saveRecipe can invalidate it — uses the public client
@@ -33,7 +37,12 @@ export async function getRecipes(): Promise<RecipeListItem[]> {
   // this one row per recipe once a gallery exists, so `RecipeCard` never has to pick; the single
   // column ships one string to a card that needs one string rather than every image column.
   // `getRecipesForAdmin` stays a bare select — the manage page shows no covers (decision 36).
-  const { data, error } = await supabase.from("recipes").select("*, recipe_images(storage_path)").eq("recipe_images.is_primary", true).order("created_at", { ascending: false });
+  //
+  // `tags(slug, label)` feeds the Tags filter and the cards' diet leaf. RLS on `tags` and
+  // `recipe_tags` means anon only ever sees tags of published recipes, so a tag used only on a draft
+  // never reaches the filter. Keep the `is_primary` filter scoped to `recipe_images` — it must not
+  // become a filter on the recipes themselves.
+  const { data, error } = await supabase.from("recipes").select("*, recipe_images(storage_path), tags(slug, label)").eq("recipe_images.is_primary", true).order("created_at", { ascending: false });
 
   if (error) {
     throw new Error("Failed to fetch recipes: " + error.message);
@@ -146,6 +155,7 @@ export async function getRecipeBySlug(slug: string): Promise<RecipeWithChildren 
     .eq("slug", slug)
     .order("sort_order", { referencedTable: "recipe_ingredients" })
     .order("step_number", { referencedTable: "recipe_steps" })
+    .order("label", { referencedTable: "tags" })
     .maybeSingle();
 
   if (error) {
@@ -204,6 +214,7 @@ export async function getDraftBySlug(slug: string): Promise<RecipeWithChildren |
     .eq("slug", slug)
     .order("sort_order", { referencedTable: "recipe_ingredients" })
     .order("step_number", { referencedTable: "recipe_steps" })
+    .order("label", { referencedTable: "tags" })
     .maybeSingle();
 
   if (error) {
@@ -233,6 +244,7 @@ export async function getRecipeForEdit(id: number): Promise<RecipeWithChildren |
     .eq("id", id)
     .order("sort_order", { referencedTable: "recipe_ingredients" })
     .order("step_number", { referencedTable: "recipe_steps" })
+    .order("label", { referencedTable: "tags" })
     .maybeSingle();
 
   if (error) {
