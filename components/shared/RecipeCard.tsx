@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import RecipeCardFace, { CARD_FRAME } from "./RecipeCardFace";
 
 // import types
+import type { Diet } from "@/lib/tags/schema";
 import type { RecipeDifficulty } from "@/types/recipes";
 
 /**
@@ -38,6 +39,8 @@ type RecipeCardProps = {
   cookMinutes: number | null;
   servings: number | null;
   difficulty: RecipeDifficulty | null;
+  /** The corner leaf — `dietOf(recipe.tags)`; the face explains why a card gets no other tag. */
+  diet: Diet | null;
   /** First-row cards: their photo is above the fold and likely the LCP, so it must not lazy-load. */
   eager?: boolean;
 };

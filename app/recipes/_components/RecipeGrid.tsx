@@ -1,3 +1,6 @@
+// import lib
+import { dietOf } from "@/lib/tags/schema";
+
 // import components
 import RecipeCard from "@/components/shared/RecipeCard";
 
@@ -37,6 +40,7 @@ export default function RecipeGrid({ recipes }: { recipes: RecipeListItem[] }) {
           cookMinutes={recipe.cook_minutes}
           servings={recipe.servings}
           difficulty={recipe.difficulty}
+          diet={dietOf(recipe.tags)}
           eager={index < 4}
         />
       ))}

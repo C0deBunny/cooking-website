@@ -11,6 +11,14 @@ export type Recipes = Recipe[];
 export type RecipeStep = Database["public"]["Tables"]["recipe_steps"]["Row"];
 export type RecipeIngredient = Database["public"]["Tables"]["recipe_ingredients"]["Row"];
 export type RecipeImage = Database["public"]["Tables"]["recipe_images"]["Row"];
+export type Tag = Database["public"]["Tables"]["tags"]["Row"];
+
+/**
+ * A tag as every public surface carries it: the slug is its identity (the `?tag=` value, and how the
+ * two built-in diet tags are recognised), the label is what is shown. Narrow on purpose — visitors
+ * never need `locked` or `created_at`, and the list read ships one of these per tag per recipe.
+ */
+export type TagRef = Pick<Tag, "slug" | "label">;
 
 export type RecipeDifficulty = Database["public"]["Enums"]["recipe_difficulty"];
 
@@ -23,6 +31,8 @@ export type RecipeWithChildren = Recipe & {
   recipe_ingredients: RecipeIngredient[];
   recipe_steps: RecipeStep[];
   recipe_images: RecipeImage[];
+  /** Through `recipe_tags`, which PostgREST resolves on its own (docs/plans/recipe-tags). Ordered by label. */
+  tags: Tag[];
 };
 
 /**
@@ -36,6 +46,8 @@ export type RecipeWithChildren = Recipe & {
  */
 export type RecipeListItem = Recipe & {
   recipe_images: Pick<RecipeImage, "storage_path">[];
+  /** For the /recipes Tags filter and the cards' diet leaf. Not shown as chips on a card (decision 5). */
+  tags: TagRef[];
 };
 
 /**
@@ -80,4 +92,11 @@ export type RecipeView = Pick<Recipe, "title" | "description" | "difficulty" | "
 
   ingredients: Pick<RecipeIngredient, "name" | "amount" | "unit">[];
   steps: Pick<RecipeStep, "instruction" | "note" | "image_path">[];
+
+  /**
+   * Ordered by `compareTags` (built-in diet tags first, then label). Both renderers show the diet
+   * badge from it (the built-in slugs) and the remaining tags as chips. `toRecipeView()` maps the
+   * rows; the wizard's `toPreview()` resolves its draft's ids against the tag list it was given.
+   */
+  tags: TagRef[];
 };

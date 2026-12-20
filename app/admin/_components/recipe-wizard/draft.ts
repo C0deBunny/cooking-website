@@ -2,10 +2,11 @@
 import { detailsSchema, ingredientsSchema, stepsSchema } from "@/lib/recipes/schema";
 import { Constants } from "@/types/database";
 import { slugify } from "@/lib/utils";
+import { compareTags, VEGAN_SLUG, VEGETARIAN_SLUG } from "@/lib/tags/schema";
 
 // import types
 import type { RecipeInput } from "@/lib/recipes/schema";
-import type { Recipe, RecipeView, RecipeWithChildren } from "@/types/recipes";
+import type { Recipe, RecipeView, RecipeWithChildren, Tag } from "@/types/recipes";
 
 /**
  * The wizard's client state, and the two things it turns into: the payload the server action
@@ -62,6 +63,15 @@ export type Draft = {
   cook_minutes: string;
   servings: string;
   cover: StepImage;
+
+  /**
+   * The picked tags, as ids — the one field here that is not a string, because it is not typed:
+   * `TagPicker` only ever yields ids it was handed by the tag list, so there is nothing for a
+   * sanitiser to do at the keystroke (the same carve-out the image fields have). Order means
+   * nothing; `toPayload()` sorts, so edit mode's "changed" never fires on a reorder alone.
+   */
+  tag_ids: number[];
+
   ingredients: IngredientDraft[];
   steps: StepDraft[];
   published: boolean;
@@ -90,6 +100,7 @@ export function emptyDraft(): Draft {
     cook_minutes: "",
     servings: "",
     cover: null,
+    tag_ids: [],
     ingredients: [{ ...EMPTY_INGREDIENT }],
     steps: [newStep()],
     published: false,
@@ -165,6 +176,54 @@ export function parseAmount(value: string): number | null {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
+/* ------------------------------------------------------------------------------------------ *
+ * Tags
+ *
+ * Not sanitisers — a tag id is never typed — but they guard the same doors. Ids can reach the
+ * draft from the picker, from a restored draft and from a saved recipe, and all three go through
+ * `withDietRule()`; the two that arrive without the picker also go through `knownTagIds()`.
+ *
+ * The built-in diet tags are found by slug, never by id: the slugs are locked in the database
+ * (recipe-tags decision 11), the ids are whatever the sequence handed out.
+ * ------------------------------------------------------------------------------------------ */
+
+type TagIdentity = Pick<Tag, "id" | "slug">;
+
+function dietTagIds(tags: readonly TagIdentity[]) {
+  return { vegetarian: tags.find((tag) => tag.slug === VEGETARIAN_SLUG)?.id, vegan: tags.find((tag) => tag.slug === VEGAN_SLUG)?.id };
+}
+
+/**
+ * Vegan implies Vegetarian (recipe-tags decision 12): if the vegan tag is picked and the
+ * vegetarian one is not, it is added. Never removes anything. `save_recipe()` enforces the same
+ * rule, so this is what makes the wizard *show* what the server is going to save.
+ */
+export function withDietRule(ids: readonly number[], tags: readonly TagIdentity[]): number[] {
+  const { vegetarian, vegan } = dietTagIds(tags);
+
+  if (vegetarian === undefined || vegan === undefined || !ids.includes(vegan) || ids.includes(vegetarian)) return [...ids];
+  return [...ids, vegetarian];
+}
+
+/**
+ * The tag id that cannot be removed right now — Vegetarian while Vegan is picked — or null. The
+ * picker draws that chip without its ✕ and its option disabled, with "with Vegan" beside it.
+ */
+export function heldTagId(ids: readonly number[], tags: readonly TagIdentity[]): number | null {
+  const { vegetarian, vegan } = dietTagIds(tags);
+  return vegetarian !== undefined && vegan !== undefined && ids.includes(vegan) ? vegetarian : null;
+}
+
+/**
+ * Only ids that are still in the tag list, once each. A stored draft can be six days old and a
+ * tag can be deleted meanwhile; `save_recipe()` would drop the id silently, but the picker could
+ * show no chip for it and the preview no label, so the draft is not left holding it either.
+ */
+export function knownTagIds(ids: readonly number[], tags: readonly TagIdentity[]): number[] {
+  const known = new Set(tags.map((tag) => tag.id));
+  return [...new Set(ids)].filter((id) => known.has(id));
+}
+
 /**
  * Every sanitiser above, applied to a whole draft at once — for values that enter wizard state
  * without a keystroke. There are two such doors, and each one is a way round the rule that keeps
@@ -179,13 +238,18 @@ export function parseAmount(value: string): number | null {
  * One function for both, so a field added with a sanitiser has one more line to add here and no
  * second list to forget. Nothing enforces that. A difficulty the generated enum does not know
  * becomes `NO_DIFFICULTY` rather than a value the schema would reject.
+ *
+ * The same two doors are where tag ids arrive without the picker, so the tag guards above run here
+ * too, against `tags` — the current tag list: ids no longer in it are dropped, and the vegan rule is
+ * applied to what remains.
  */
-export function sanitiseDraft(draft: Draft): Draft {
+export function sanitiseDraft(draft: Draft, tags: readonly TagIdentity[]): Draft {
   const difficulties: readonly string[] = Constants.public.Enums.recipe_difficulty;
 
   return {
     ...draft,
     difficulty: difficulties.includes(draft.difficulty) ? draft.difficulty : NO_DIFFICULTY,
+    tag_ids: withDietRule(knownTagIds(draft.tag_ids, tags), tags),
     prep_minutes: digitsOnly(draft.prep_minutes),
     cook_minutes: digitsOnly(draft.cook_minutes),
     servings: digitsOnly(draft.servings),
@@ -205,12 +269,16 @@ export function sanitiseDraft(draft: Draft): Draft {
  * here as well as in the query — the order *is* the content (`save_recipe()` numbers steps by
  * array position), so it is not left to whichever query happens to call this.
  *
- * The result goes through `sanitiseDraft()` because it enters wizard state without a keystroke.
+ * The result goes through `sanitiseDraft()` because it enters wizard state without a keystroke —
+ * which is also what applies the vegan rule to the loaded tags, against `tags`, the current tag
+ * list. `save_recipe()` already holds that rule, so on any recipe it saved this changes nothing,
+ * and the baseline `changedSteps()` compares against is what would be saved.
+ *
  * An empty list gains one blank row, as `emptyDraft()` has: the panels have no "add the first
  * row" state. A saved recipe cannot have an empty list (`.min(1)` on both), so that is a guard,
  * not a path anything takes today.
  */
-export function fromRecipe(recipe: RecipeWithChildren): Draft {
+export function fromRecipe(recipe: RecipeWithChildren, tags: readonly Tag[]): Draft {
   const text = (value: number | string | null) => (value === null ? "" : String(value));
   const done = (path: string | null): StepImage => (path ? { status: "done", path } : null);
 
@@ -222,18 +290,22 @@ export function fromRecipe(recipe: RecipeWithChildren): Draft {
     .sort((a, b) => a.step_number - b.step_number)
     .map((step) => ({ id: String(step.id), instruction: step.instruction, note: text(step.note), image: done(step.image_path) }));
 
-  return sanitiseDraft({
-    title: recipe.title,
-    description: text(recipe.description),
-    difficulty: recipe.difficulty ?? NO_DIFFICULTY,
-    prep_minutes: text(recipe.prep_minutes),
-    cook_minutes: text(recipe.cook_minutes),
-    servings: text(recipe.servings),
-    cover: done(recipe.recipe_images.find((image) => image.is_primary)?.storage_path ?? null),
-    ingredients: ingredients.length ? ingredients : [{ ...EMPTY_INGREDIENT }],
-    steps: steps.length ? steps : [newStep()],
-    published: recipe.published,
-  });
+  return sanitiseDraft(
+    {
+      title: recipe.title,
+      description: text(recipe.description),
+      difficulty: recipe.difficulty ?? NO_DIFFICULTY,
+      prep_minutes: text(recipe.prep_minutes),
+      cook_minutes: text(recipe.cook_minutes),
+      servings: text(recipe.servings),
+      cover: done(recipe.recipe_images.find((image) => image.is_primary)?.storage_path ?? null),
+      tag_ids: recipe.tags.map((tag) => tag.id),
+      ingredients: ingredients.length ? ingredients : [{ ...EMPTY_INGREDIENT }],
+      steps: steps.length ? steps : [newStep()],
+      published: recipe.published,
+    },
+    tags
+  );
 }
 
 /**
@@ -291,6 +363,11 @@ export function toPayload(draft: Draft, saved?: Pick<Recipe, "id" | "notes">): R
     // sort_order and one primary, so shaping the payload this way makes a gallery later a UI
     // change rather than a payload change (decision 1).
     images: draft.cover?.status === "done" ? [{ storage_path: draft.cover.path, is_primary: true }] : [],
+
+    // Sorted and deduped so the payload is canonical: the order ids were picked in means nothing to
+    // `save_recipe()`, and `changedSteps()` compares payloads as JSON, so without this un-picking
+    // and re-picking a tag would mark Details changed over an identical recipe.
+    tag_ids: [...new Set(draft.tag_ids)].sort((a, b) => a - b),
   };
 }
 
@@ -348,8 +425,12 @@ export function changedSteps(draft: Draft, loaded: Draft): boolean[] {
  * genuinely about to be saved. The article renders "No instruction yet." beneath it under
  * `placeholders`, which is only ever reachable here — the prop is off on both saved-recipe routes
  * (decision 26).
+ *
+ * Tags are resolved against `tags`, the current tag list, and sorted the way every tag list is
+ * (`compareTags`): diet tags first. An id the list no longer has is left out rather than shown
+ * nameless — `save_recipe()` would drop it too.
  */
-export function toPreview(draft: Draft): RecipeView {
+export function toPreview(draft: Draft, tags: readonly Tag[]): RecipeView {
   const minutes = (value: string) => {
     const parsed = Number(value);
     return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
@@ -378,6 +459,10 @@ export function toPreview(draft: Draft): RecipeView {
     steps: draft.steps
       .filter((step) => step.instruction.trim() || step.image?.status === "done")
       .map((step) => ({ instruction: step.instruction.trim(), note: step.note.trim() || null, image_path: step.image?.status === "done" ? step.image.path : null })),
+    tags: tags
+      .filter((tag) => draft.tag_ids.includes(tag.id))
+      .map((tag) => ({ slug: tag.slug, label: tag.label }))
+      .sort(compareTags),
   };
 }
 

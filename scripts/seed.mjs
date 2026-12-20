@@ -184,6 +184,11 @@ function validate(recipe, index) {
   for (const source of photoSources(recipe)) {
     if (typeof source.url !== "string" || !source.url.startsWith("https://")) fail("every photo needs an https url");
   }
+
+  // Tags are ids, and ids are whatever the database's sequence handed out, so a data file cannot
+  // name them. Refused rather than ignored, so a tag typed in here is not silently lost: tag the
+  // seeded recipes in the wizard instead (docs/plans/recipe-tags).
+  if (recipe.tags !== undefined || recipe.tag_ids !== undefined) fail("tags are not supported in the seed data — add them in the wizard after seeding");
 }
 
 /** The cover and any step photos, as the objects that will receive `webp` and `path`. */
@@ -211,6 +216,9 @@ function toPayload(recipe) {
     // Flagged primary explicitly: an image row without the flag renders nowhere (see the
     // save_recipe_images migration).
     images: recipe.cover ? [{ storage_path: recipe.cover.path, is_primary: true }] : [],
+    // Always empty — see the end of validate(). Sent anyway so this stays the wizard's shape, as
+    // `detailsSchema.tag_ids` has it.
+    tag_ids: [],
   };
 }
 
