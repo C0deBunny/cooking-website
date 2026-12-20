@@ -120,6 +120,15 @@ export const detailsSchema = z.object({
   // wizard writes at most one: `save_recipe()` reads it as an array, so a gallery later is a UI
   // change and not a payload change (decision 1).
   images: z.array(recipeImageSchema).default([]),
+
+  // The recipe's tags, as ids (docs/plans/recipe-tags). Optional — an empty list is valid — so it
+  // never changes the Details ✓. Ids rather than slugs because a tag can be renamed while a draft
+  // holds it; `save_recipe()` joins them to `tags`, so an id deleted in the meantime just drops out.
+  // Deduped here so the payload is canonical and edit mode's "changed" compares like with like.
+  tag_ids: z
+    .array(z.number().int().positive())
+    .default([])
+    .transform((ids) => [...new Set(ids)]),
 });
 
 export const ingredientsSchema = z.object({
@@ -226,7 +235,7 @@ export type MaxTimeStop = (typeof MAX_TIME_STOPS)[number];
 export const MAX_QUERY_LENGTH = 100;
 
 /**
- * The /recipes search and filter state, parsed out of the URL (`?q=…&difficulty=easy,medium&max=45`).
+ * The /recipes search and filter state, parsed out of the URL (`?q=…&difficulty=easy,medium&max=45&tag=soep`).
  *
  * **The URL is user input.** Anyone can hand-edit it or follow a stale link, so every field is
  * parsed on its own and falls back to "no filter" through `.catch` rather than failing the whole
@@ -239,8 +248,14 @@ export const MAX_QUERY_LENGTH = 100;
  *   becomes `["easy", "hard"]` and the URL written back is canonical.
  * - `max` must be one of the stops, compared as a string so `45.0`, ` 45` and `4.5e1` are refused
  *   rather than coerced into something the slider cannot show.
+ * - `tags` is the repeated `?tag=` param (`?tag=soep&tag=winter`), as slugs: trimmed, lowercased,
+ *   deduped and sorted, so the order a link lists them in never makes two URLs for one filter.
+ *   **Which slugs exist is not checked here** — this schema cannot know, and a slug from a stale
+ *   link (a renamed or deleted tag) would turn the AND filter into an empty grid. `RecipeBrowser`
+ *   drops those against the tags it loaded (`knownTagsOnly` in app/recipes/_components/filters.ts).
  *
- * Feed it plain strings or `undefined`: `{ q: params.get("q") ?? undefined, … }`.
+ * Feed it plain strings or `undefined`: `{ q: params.get("q") ?? undefined, … }` — and `tags` the
+ * array `params.getAll("tag")`.
  */
 export const recipeFiltersSchema = z.object({
   q: z
@@ -258,6 +273,10 @@ export const recipeFiltersSchema = z.object({
     .string()
     .transform((value) => MAX_TIME_STOPS.find((stop) => String(stop) === value) ?? null)
     .catch(null),
+  tags: z
+    .array(z.string())
+    .transform((values) => [...new Set(values.map((value) => value.trim().toLowerCase()).filter(Boolean))].sort())
+    .catch([]),
 });
 
 export type RecipeFilters = z.output<typeof recipeFiltersSchema>;

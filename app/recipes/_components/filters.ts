@@ -1,11 +1,12 @@
 // import lib
 import { formatMinutes } from "@/components/shared/RecipeArticle";
 import { recipeFiltersSchema } from "@/lib/recipes/schema";
+import { compareTags } from "@/lib/tags/schema";
 import { Constants } from "@/types/database";
 
 // import types
 import type { MaxTimeStop, RecipeFilters } from "@/lib/recipes/schema";
-import type { Recipe } from "@/types/recipes";
+import type { Recipe, TagRef } from "@/types/recipes";
 
 /**
  * The /recipes search and filter rules, as plain functions with no React in them.
@@ -15,24 +16,29 @@ import type { Recipe } from "@/types/recipes";
  * the whole list is loaded at once; **the first pagination of `/recipes` breaks it**, because a
  * browser filter over one page answers wrongly. Filtering moves into the query then.
  *
- * Each filter's *matching* is a definition in `FILTERS` below. That is narrower than the plan's
- * "slot for tags" (one definition carrying the URL key, schema, match rule and chip label), on
- * purpose: generalising URL encoding and chips for a filter that does not exist yet would be
- * guesswork. Adding tags touches, deliberately and visibly:
- * - `RecipeFilters` / `recipeFiltersSchema` in lib/recipes/schema.ts — a `tags` field;
- * - `parseFilters` and `toSearchString` here — repeated params (`?tag=a&tag=b`) need `getAll`,
- *   which the `Pick<URLSearchParams, "get">` signature will force you to widen;
+ * Each filter's *matching* is a definition in `FILTERS` below. That is narrower than the search
+ * plan's "slot for tags" (one definition carrying the URL key, schema, match rule and chip label),
+ * on purpose. Tags (docs/plans/recipe-tags) were the first filter added after it, and a new filter
+ * touches the same places they did, deliberately and visibly:
+ * - `RecipeFilters` / `recipeFiltersSchema` in lib/recipes/schema.ts — a field;
+ * - `EMPTY_FILTERS`, `parseFilters` and `toSearchString` here — tags are a repeated param
+ *   (`?tag=a&tag=b`), which is why `parseFilters` takes `getAll`;
  * - a `FILTERS` entry here;
  * - a `FilterChip` kind and its removal in `RecipeBrowser` — a tagged union, so a forgotten case is
  *   a compile error rather than a ✕ that removes the wrong filter;
  * - a group in `FilterGroups` (FilterControls.tsx). `EMPTY_FILTERS` makes both "clear" buttons
  *   cover the new field without being touched.
+ *
+ * Tags add one thing the others don't have: **which values exist depends on the data**, not on an
+ * enum or a list of stops. So the zod schema only normalises slugs, and `knownTagsOnly` drops the
+ * ones no loaded recipe carries (decision 8 of recipe-tags) — always against the same list
+ * `collectTags` builds the chips from.
  */
 
 /** The columns the filters read. A `RecipeListItem` satisfies it, and so does a test fixture. */
-export type FilterableRecipe = Pick<Recipe, "title" | "description" | "difficulty" | "prep_minutes" | "cook_minutes">;
+export type FilterableRecipe = Pick<Recipe, "title" | "description" | "difficulty" | "prep_minutes" | "cook_minutes"> & { tags: TagRef[] };
 
-export const EMPTY_FILTERS: RecipeFilters = { q: "", difficulty: [], max: null };
+export const EMPTY_FILTERS: RecipeFilters = { q: "", difficulty: [], max: null, tags: [] };
 
 /**
  * Lowercased with accents stripped, so "creme" finds "crème" and "SOEP" finds "soep". NFD splits
@@ -98,6 +104,14 @@ const FILTERS: FilterDefinition[] = [
     },
     inBadge: true,
   },
+  {
+    // Every selected tag must be on the recipe: "vegetarian, soep" is a vegetarian soup (decision 3
+    // of recipe-tags). Vegetarian also finds vegan recipes with no rule here, because `save_recipe`
+    // puts both tags on every vegan recipe (decision 12).
+    isActive: (filters) => filters.tags.length > 0,
+    matches: (recipe, filters) => filters.tags.every((slug) => recipe.tags.some((tag) => tag.slug === slug)),
+    inBadge: true,
+  },
 ];
 
 /** The recipes passing every active filter — filters combine with AND — in their original order. */
@@ -117,23 +131,79 @@ export function hasAnyFilter(filters: RecipeFilters): boolean {
   return FILTERS.some((filter) => filter.isActive(filters));
 }
 
-/** Read the filters out of the URL. Never throws; invalid values become "no filter". */
-export function parseFilters(params: Pick<URLSearchParams, "get">): RecipeFilters {
+/**
+ * Read the filters out of the URL. Never throws; invalid values become "no filter".
+ *
+ * Tag slugs come back normalised but **unchecked** — pass the result through `knownTagsOnly`
+ * before using it, or a stale `?tag=` empties the grid.
+ */
+export function parseFilters(params: Pick<URLSearchParams, "get" | "getAll">): RecipeFilters {
   return recipeFiltersSchema.parse({
     q: params.get("q") ?? undefined,
     difficulty: params.get("difficulty") ?? undefined,
     max: params.get("max") ?? undefined,
+    tags: params.getAll("tag"),
   });
 }
 
 /**
- * The query string for a filter state — `"?q=soep&difficulty=easy,medium&max=45"`, or `""` when
- * nothing is set. Canonical: `q` trimmed, difficulty in enum order whatever order it was given in,
- * empty fields omitted — so two states that filter the same way always produce the same string.
- * `RecipeBrowser`'s URL sync compares states through this, and relies on exactly that.
+ * Every tag on the loaded recipes, once each, in `compareTags` order (Vegetarian, Vegan, then the
+ * rest by label). These are the filter's chips and the only slugs the URL may keep.
+ *
+ * Built from the recipes rather than read from `tags`, so a tag that is only on drafts never shows —
+ * which the database already guarantees for visitors (its anon policy hides those tags), and which
+ * this keeps true for the owner, whose session reads /recipes through the same cached public query.
+ */
+export function collectTags(recipes: Pick<FilterableRecipe, "tags">[]): TagRef[] {
+  const bySlug = new Map<string, TagRef>();
+  for (const recipe of recipes) for (const tag of recipe.tags) if (!bySlug.has(tag.slug)) bySlug.set(tag.slug, { slug: tag.slug, label: tag.label });
+  return [...bySlug.values()].sort(compareTags);
+}
+
+/**
+ * The filters with every tag slug no loaded recipe carries removed — a renamed or deleted tag from
+ * an old link (decision 8 of recipe-tags). Under AND one such slug would match nothing and empty the
+ * grid; dropped, the link still filters by everything else. Because the state never holds the dead
+ * slug, the URL written back after the next change is canonical without it.
+ *
+ * Returns the same object when nothing was dropped.
+ */
+export function knownTagsOnly(filters: RecipeFilters, known: readonly TagRef[]): RecipeFilters {
+  const tags = filters.tags.filter((slug) => known.some((tag) => tag.slug === slug));
+  return tags.length === filters.tags.length ? filters : { ...filters, tags };
+}
+
+/** A chip in the filter's Tags group. */
+export type TagOption = { tag: TagRef; selected: boolean };
+
+/**
+ * The chips the Tags group shows for a filter state: every tag that is selected, plus every tag that
+ * would still leave at least one recipe if it were added to the current filters — search, difficulty
+ * and max time included. A chip that would lead to an empty grid is hidden, not disabled (decision 7
+ * of recipe-tags); a selected one always stays, so it can be turned off.
+ */
+export function tagOptions(recipes: FilterableRecipe[], tags: readonly TagRef[], filters: RecipeFilters): TagOption[] {
+  const current = filterRecipes(recipes, filters);
+  return tags
+    .map((tag) => ({ tag, selected: filters.tags.includes(tag.slug) }))
+    .filter((option) => option.selected || current.some((recipe) => recipe.tags.some((tag) => tag.slug === option.tag.slug)));
+}
+
+/** `tags` with `slug` switched on or off, kept in the schema's sorted order so the state stays canonical. */
+export function toggleTag(tags: readonly string[], slug: string): string[] {
+  return tags.includes(slug) ? tags.filter((value) => value !== slug) : [...tags, slug].sort();
+}
+
+/**
+ * The query string for a filter state — `"?q=soep&difficulty=easy,medium&max=45&tag=soep&tag=winter"`,
+ * or `""` when nothing is set. Canonical: `q` trimmed, difficulty in enum order whatever order it
+ * was given in, tags deduped and sorted, empty fields omitted — so two states that filter the same
+ * way always produce the same string. `RecipeBrowser`'s URL sync compares states through this, and
+ * relies on exactly that.
  *
  * Written by hand rather than with `URLSearchParams.toString()`, which would encode the commas as
- * `%2C`. The parser reads both.
+ * `%2C`. The parser reads both. Tags repeat the key rather than joining with commas, the shape the
+ * search plan chose for them.
  */
 export function toSearchString(filters: RecipeFilters): string {
   const parts: string[] = [];
@@ -142,6 +212,7 @@ export function toSearchString(filters: RecipeFilters): string {
   const difficulty = Constants.public.Enums.recipe_difficulty.filter((value) => filters.difficulty.includes(value));
   if (difficulty.length > 0) parts.push("difficulty=" + difficulty.join(","));
   if (filters.max !== null) parts.push("max=" + filters.max);
+  for (const slug of [...new Set(filters.tags)].sort()) parts.push("tag=" + encodeURIComponent(slug));
   return parts.length > 0 ? "?" + parts.join("&") : "";
 }
 

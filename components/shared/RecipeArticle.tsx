@@ -1,10 +1,13 @@
 // import lib
 import { cn } from "@/lib/utils";
 import { publicImageUrl } from "@/lib/supabase/storage";
+import { compareTags, dietOf, isDietSlug } from "@/lib/tags/schema";
 
 // import components
 import Image from "next/image";
+import Link from "next/link";
 import DifficultyBadge from "@/components/shared/DifficultyBadge";
+import { DietBadge } from "@/components/shared/DietIcon";
 import { ArrowUp, ChefHat, Clock, Flame, List, Timer, Users } from "lucide-react";
 
 // import types
@@ -42,7 +45,8 @@ import type { RecipeView, RecipeWithChildren } from "@/types/recipes";
  * boundary. This file adds no client code at all.
  *
  * The whole import list, so an addition is something you can check against this paragraph:
- * `next/image`, `cn`, `publicImageUrl`, DifficultyBadge, seven `lucide-react` icons, and types.
+ * `next/image`, `next/link`, `cn`, `publicImageUrl`, three helpers from `lib/tags/schema` (zod and
+ * `slugify`, both client-safe), DifficultyBadge, DietBadge, seven `lucide-react` icons, and types.
  * `publicImageUrl` is the one that could break the rule from outside this file — it is string
  * concatenation over a `NEXT_PUBLIC_*` env var precisely so it needs no client, and
  * `lib/supabase/storage.ts` records in its own header that `getPublicUrl()` off a Supabase client
@@ -77,6 +81,10 @@ export function toRecipeView(recipe: RecipeWithChildren): RecipeView {
 
     ingredients: recipe.recipe_ingredients,
     steps: recipe.recipe_steps,
+
+    // Narrowed to the two columns a view carries, and put in the order every visitor-facing tag
+    // list uses — built-ins first — rather than the query's alphabetical one.
+    tags: recipe.tags.map(({ slug, label }) => ({ slug, label })).sort(compareTags),
   };
 }
 
@@ -199,6 +207,13 @@ const CARD_SHADOW = "shadow-[0_1px_3px_rgba(0,0,0,0.06),0_8px_20px_-14px_rgba(0,
 export const RECIPE_BAND_TINT =
   "border-b border-foreground/10 bg-linear-to-b from-[color-mix(in_oklab,var(--accent)_34%,transparent)] to-transparent dark:from-[color-mix(in_oklab,var(--accent)_10%,transparent)]";
 
+/**
+ * A tag on the recipe page: a touch taller than the badges (24px, a fair tap target for a link), outlined on a translucent card rather than
+ * tinted, so it reads as a way into the grid and not as another fact about this recipe. Translucent
+ * because the band sits on the kraft on the public page and on the plain background in the preview.
+ */
+const TAG_CHIP = "inline-flex h-6 items-center rounded-full border border-foreground/15 bg-card/60 px-2.5 text-xs font-medium text-muted-foreground";
+
 /** One card idiom, so nothing is styled per-section. */
 const CARD = "overflow-hidden rounded-2xl border border-border bg-card";
 const CARD_HEAD = "flex items-center gap-2.75 border-b border-border px-6.5 pt-4.5 pb-3.75";
@@ -234,6 +249,11 @@ export default function RecipeArticle({ recipe, placeholders = false }: { recipe
   const total = (recipe.prep_minutes ?? 0) + (recipe.cook_minutes ?? 0);
 
   const title = recipe.title.trim();
+
+  // The diet shows once, as the green badge; the chips are every *other* tag. A "Vegan" chip under
+  // a "Vegan" badge would say it twice (the plan's open question, settled this way).
+  const diet = dietOf(recipe.tags);
+  const otherTags = recipe.tags.filter((tag) => !isDietSlug(tag.slug));
 
   // Total leads, then prep, cooking, serves — the order the reserved shape above uses too.
   // `.filter(Boolean)` does not narrow away null in TypeScript, so the predicate is explicit.
@@ -300,8 +320,38 @@ export default function RecipeArticle({ recipe, placeholders = false }: { recipe
 
           {/* No icon on the badge, and DifficultyBadge is not touched: it is also rendered by the
               manage table, so an icon added here would restyle a page outside this change — and its
-              map is Record<RecipeDifficulty, string>, so one icon is really three (decision 19). */}
-          <DifficultyBadge difficulty={recipe.difficulty} />
+              map is Record<RecipeDifficulty, string>, so one icon is really three (decision 19).
+              The diet badge beside it does carry an icon: the leaf or sprout is the same mark the
+              card's corner shows, so a visitor learns it here (recipe-tags decision 13).
+
+              Then the other tags, as quiet outlined chips that open the grid filtered to that tag
+              (decision 5). Only links on a saved recipe: under `placeholders` this is the wizard's
+              Review & Publish panel, where a link would walk the owner out of an unsaved draft. */}
+          <div className="flex flex-wrap items-center gap-2">
+            <DifficultyBadge difficulty={recipe.difficulty} />
+            {diet ? <DietBadge diet={diet} /> : null}
+            {otherTags.length > 0 ? (
+              <ul aria-label="Tags" className="flex flex-wrap items-center gap-1.5">
+                {otherTags.map((tag) => (
+                  <li key={tag.slug}>
+                    {placeholders ? (
+                      <span className={TAG_CHIP}>{tag.label}</span>
+                    ) : (
+                      <Link
+                        href={`/recipes?tag=${encodeURIComponent(tag.slug)}`}
+                        className={cn(
+                          TAG_CHIP,
+                          "transition-colors hover:border-foreground/40 hover:bg-card hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                        )}
+                      >
+                        {tag.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         </div>
       </header>
 

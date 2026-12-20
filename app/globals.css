@@ -84,6 +84,10 @@
   --color-difficulty-medium-bg: var(--difficulty-medium-bg);
   --color-difficulty-hard: var(--difficulty-hard);
   --color-difficulty-hard-bg: var(--difficulty-hard-bg);
+  --color-diet-veg: var(--diet-veg);
+  --color-diet-veg-bg: var(--diet-veg-bg);
+  --color-diet-vegan: var(--diet-vegan);
+  --color-diet-vegan-bg: var(--diet-vegan-bg);
   --color-paper: var(--paper);
   --color-paper-ink: var(--paper-ink);
   --color-paper-muted: var(--paper-muted);
@@ -182,6 +186,14 @@
   --difficulty-medium-bg: oklch(0.94 0.06 65);
   --difficulty-hard: oklch(0.51 0.19 25);
   --difficulty-hard-bg: oklch(0.94 0.05 25);
+  /* The two built-in diet tags (docs/plans/recipe-tags, decision 13). Their own pair rather than
+     --difficulty-easy: both are green, so these sit yellower (hue 128/138 against 150) and "easy"
+     and "vegetarian" never read as one signal. Vegan is the deeper of the two. Colour is never the
+     only cue — vegetarian is a leaf, vegan a sprout. */
+  --diet-veg: oklch(0.56 0.15 128);
+  --diet-veg-bg: oklch(0.94 0.07 125);
+  --diet-vegan: oklch(0.44 0.12 138);
+  --diet-vegan-bg: oklch(0.92 0.06 135);
   /* The recipe cards' paper (RecipeCard). Its own surface rather than --card: a cream form
      written on in blue ballpoint, not a UI panel. --paper-ink is the pen, --paper-accent the
      printed frame and "Recipe" label — deliberately darker than --primary, which is too pale
@@ -307,6 +319,10 @@
   --difficulty-medium-bg: oklch(0.31 0.06 65);
   --difficulty-hard: oklch(0.8 0.15 25);
   --difficulty-hard-bg: oklch(0.31 0.07 25);
+  --diet-veg: oklch(0.84 0.15 128);
+  --diet-veg-bg: oklch(0.31 0.06 125);
+  --diet-vegan: oklch(0.78 0.13 138);
+  --diet-vegan-bg: oklch(0.29 0.06 135);
   /* Dark card stock rather than cream: a light card would be the brightest thing on the page.
      The ink flips to a pale blue so the "ballpoint" still reads. */
   --paper: oklch(0.285 0.022 70);

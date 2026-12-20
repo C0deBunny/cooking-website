@@ -94,7 +94,7 @@ export default function StartOverDialog({
 /** What the draft holds, as phrases: only the parts actually filled in, and never an empty list. */
 function describeLoss(draft: Draft, photoCount: number) {
   const title = draft.title.trim();
-  const hasDetails = [draft.description, draft.prep_minutes, draft.cook_minutes, draft.servings].some((value) => value.trim()) || draft.difficulty !== NO_DIFFICULTY;
+  const hasDetails = [draft.description, draft.prep_minutes, draft.cook_minutes, draft.servings].some((value) => value.trim()) || draft.difficulty !== NO_DIFFICULTY || draft.tag_ids.length > 0;
   const ingredients = draft.ingredients.filter((ingredient) => ingredient.name.trim()).length;
   const steps = draft.steps.filter((step) => step.instruction.trim() || step.note.trim()).length;
 

@@ -153,3 +153,14 @@
   decision 5 reserved, and it keeps every filter in one place.
 - **Trade-off:** the picker has to be opened to see which tags exist, and tags in the filter stay one
   click away behind the Filters button.
+
+## 15. Leave the diet tags out of the recipe page's tag chips
+
+- **Date:** 2026-12-20
+- **Considered:** every tag as a chip, the diet tags included · the diet badge only, with the diet
+  tags left out of the chip row
+- **Chosen:** left out. The green badge beside the difficulty already says "Vegan" with its sprout, so
+  a "Vegan" chip under it would say the same thing twice. They stay chips everywhere else: the
+  filter, the wizard picker and `/admin/tags`. Settles the plan's open question.
+- **Trade-off:** on the recipe page the diet tag is the one tag that isn't a link to
+  `/recipes?tag=…`. A visitor reaches the Vegetarian filter from the Filters popover instead.

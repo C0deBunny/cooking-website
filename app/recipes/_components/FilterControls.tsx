@@ -5,22 +5,24 @@ import { useId, useState } from "react";
 import { Slider as SliderPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { MAX_TIME_STOPS } from "@/lib/recipes/schema";
+import { isDietSlug } from "@/lib/tags/schema";
 import { Constants } from "@/types/database";
-import { EMPTY_FILTERS, activeFilterCount, filterRecipes, formatMaxTime } from "./filters";
+import { EMPTY_FILTERS, activeFilterCount, filterRecipes, formatMaxTime, tagOptions, toggleTag } from "./filters";
 
 // import components
-import { SlidersHorizontal } from "lucide-react";
+import { Check, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { DIFFICULTY_STYLES } from "@/components/shared/DifficultyBadge";
+import DietIcon from "@/components/shared/DietIcon";
 
 // import types
 import type { ComponentProps } from "react";
-import type { FilterableRecipe } from "./filters";
+import type { FilterableRecipe, TagOption } from "./filters";
 import type { MaxTimeStop, RecipeFilters } from "@/lib/recipes/schema";
-import type { RecipeDifficulty } from "@/types/recipes";
+import type { RecipeDifficulty, TagRef } from "@/types/recipes";
 
 /**
  * The Filters button beside the /recipes search, and the panel it opens.
@@ -37,7 +39,9 @@ import type { RecipeDifficulty } from "@/types/recipes";
  *   "Show N recipes". Any other way of closing it throws the copy away.
  *
  * The groups inside are one component, `FilterGroups`, so the two can't drift. A new filter group
- * (tags) goes there, and nowhere else in this file.
+ * goes there, and nowhere else in this file. Each container works out its own Tags chips, because
+ * which chips show depends on the filters *that container* holds: the live ones in the popover, the
+ * pending copy in the sheet.
  */
 
 export type FiltersMenuProps = {
@@ -45,22 +49,24 @@ export type FiltersMenuProps = {
   filters: RecipeFilters;
   /** Called with the next filters: at once on desktop, on "Show N recipes" on mobile. Always carries `filters.q` through unchanged. */
   onChange: (next: RecipeFilters) => void;
-  /** The full, unfiltered list — the mobile sheet counts its pending result against it. */
+  /** The full, unfiltered list — the sheet counts its pending result against it, and both containers hide the tag chips that would match none of it. */
   recipes: FilterableRecipe[];
+  /** Every tag on `recipes` (`collectTags`), in chip order. Empty means no Tags group at all. */
+  tags: TagRef[];
 };
 
-export default function FiltersMenu({ filters, onChange, recipes }: FiltersMenuProps) {
+export default function FiltersMenu({ filters, onChange, recipes, tags }: FiltersMenuProps) {
   const count = activeFilterCount(filters);
 
   return (
     <>
-      <FiltersPopover filters={filters} onChange={onChange} count={count} />
-      <FiltersSheet filters={filters} onChange={onChange} recipes={recipes} count={count} />
+      <FiltersPopover filters={filters} onChange={onChange} recipes={recipes} tags={tags} count={count} />
+      <FiltersSheet filters={filters} onChange={onChange} recipes={recipes} tags={tags} count={count} />
     </>
   );
 }
 
-/** Everything but the search cleared. Spread from EMPTY_FILTERS so a future group (tags) clears too. */
+/** Everything but the search cleared. Spread from EMPTY_FILTERS so every group, tags included, clears. */
 function clearedKeepingSearch(filters: RecipeFilters): RecipeFilters {
   return { ...EMPTY_FILTERS, q: filters.q };
 }
@@ -92,7 +98,7 @@ function FiltersButton({ count, className, ...props }: ComponentProps<typeof But
 
 /* -------------------------------------------------------------------------------------- desktop */
 
-function FiltersPopover({ filters, onChange, count }: { filters: RecipeFilters; onChange: (next: RecipeFilters) => void; count: number }) {
+function FiltersPopover({ filters, onChange, recipes, tags, count }: FiltersMenuProps & { count: number }) {
   // Controlled because "Done" has to close it, and the generated popover exports no Close.
   const [open, setOpen] = useState(false);
 
@@ -101,8 +107,10 @@ function FiltersPopover({ filters, onChange, count }: { filters: RecipeFilters; 
       <PopoverTrigger asChild>
         <FiltersButton count={count} className="hidden md:inline-flex" />
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} aria-label="Filters" className="w-88 gap-5 rounded-2xl p-5">
-        <FilterGroups value={filters} onChange={onChange} />
+      {/* Capped at the room Radix measured, and scrolling past it: a long tag list makes the popover
+          taller than a short laptop screen, and "Done" must stay reachable. */}
+      <PopoverContent align="end" sideOffset={8} aria-label="Filters" className="max-h-(--radix-popover-content-available-height) w-88 gap-5 overflow-y-auto rounded-2xl p-5">
+        <FilterGroups value={filters} onChange={onChange} tagOptions={tags.length > 0 ? tagOptions(recipes, tags, filters) : null} />
         <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
           <Button type="button" variant="ghost" className="h-9 rounded-full px-3" disabled={count === 0} onClick={() => onChange(clearedKeepingSearch(filters))}>
             Clear filters
@@ -118,7 +126,7 @@ function FiltersPopover({ filters, onChange, count }: { filters: RecipeFilters; 
 
 /* --------------------------------------------------------------------------------------- mobile */
 
-function FiltersSheet({ filters, onChange, recipes, count }: FiltersMenuProps & { count: number }) {
+function FiltersSheet({ filters, onChange, recipes, tags, count }: FiltersMenuProps & { count: number }) {
   const [open, setOpen] = useState(false);
   // What the sheet's controls edit. Copied from the live filters each time the sheet opens — in the
   // open handler rather than an effect, so the first frame of the sheet already shows the copy.
@@ -150,7 +158,8 @@ function FiltersSheet({ filters, onChange, recipes, count }: FiltersMenuProps & 
           <SheetDescription className="sr-only">Nothing changes until you press Show recipes. Closing the sheet discards your changes.</SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-6 overflow-y-auto px-5 pt-2 pb-5">
-          <FilterGroups value={pending} onChange={setPending} />
+          {/* Chips are worked out from `next`, not `pending`: the live search narrows them too. */}
+          <FilterGroups value={pending} onChange={setPending} tagOptions={tags.length > 0 ? tagOptions(recipes, tags, next) : null} />
         </div>
         <SheetFooter className="flex-row items-center gap-3 border-t border-border px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button type="button" variant="ghost" className="h-11 rounded-full px-3" disabled={activeFilterCount(pending) === 0} onClick={() => setPending(clearedKeepingSearch(pending))}>
@@ -175,12 +184,19 @@ const ANY_INDEX = MAX_TIME_STOPS.length;
 
 const groupLabelClass = "text-xs font-semibold tracking-wider text-muted-foreground uppercase";
 
-/** The filter groups, rendered unchanged in both containers. `onChange` always gets a full copy of `value`. */
-function FilterGroups({ value, onChange }: { value: RecipeFilters; onChange: (next: RecipeFilters) => void }) {
+/** The toggle chip both Difficulty and Tags use; each adds its own colours for the two states. */
+const chipClass = "inline-flex h-9 items-center rounded-full border px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+
+/**
+ * The filter groups, rendered unchanged in both containers. `onChange` always gets a full copy of `value`.
+ * `tagOptions` is null when no loaded recipe has a tag, and then the Tags group is left out entirely.
+ */
+function FilterGroups({ value, onChange, tagOptions }: { value: RecipeFilters; onChange: (next: RecipeFilters) => void; tagOptions: TagOption[] | null }) {
   return (
     <>
       <DifficultyGroup selected={value.difficulty} onChange={(difficulty) => onChange({ ...value, difficulty })} />
       <MaxTimeGroup max={value.max} onChange={(max) => onChange({ ...value, max })} />
+      {tagOptions ? <TagsGroup options={tagOptions} selected={value.tags} onChange={(tags) => onChange({ ...value, tags })} /> : null}
     </>
   );
 }
@@ -212,10 +228,7 @@ function DifficultyGroup({ selected, onChange }: { selected: RecipeDifficulty[];
               type="button"
               aria-pressed={on}
               onClick={() => toggle(difficulty)}
-              className={cn(
-                "inline-flex h-9 items-center rounded-full border px-4 text-sm font-medium capitalize transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                on ? DIFFICULTY_STYLES[difficulty] : "border-border bg-card text-foreground hover:bg-foreground/5"
-              )}
+              className={cn(chipClass, "capitalize", on ? DIFFICULTY_STYLES[difficulty] : "border-border bg-card text-foreground hover:bg-foreground/5")}
             >
               {difficulty}
             </button>
@@ -285,6 +298,56 @@ function MaxTimeGroup({ max, onChange }: { max: MaxTimeStop | null; onChange: (n
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The tags, as the same toggle chips as Difficulty (decision 14 of docs/plans/recipe-tags) — but
+ * combined with AND, not OR (decision 3), which the hint beside the label says out loud.
+ *
+ * `options` already has the dead ends taken out (`tagOptions`, decision 7), so a chip here always
+ * leads somewhere, and a selected chip is always here to be turned off. When every unselected tag
+ * would empty the grid and none is selected, the group says so rather than vanishing, so the list
+ * doesn't seem to have lost its tags.
+ *
+ * A selected chip is inverted rather than tinted: tags have no colour of their own (decision 6). The
+ * check mark repeats that for anyone who can't see the swap; the diet leaf drops its green there,
+ * since green on near-black is a contrast it can't hold.
+ */
+function TagsGroup({ options, selected, onChange }: { options: TagOption[]; selected: string[]; onChange: (next: string[]) => void }) {
+  const labelId = useId();
+  const hintId = useId();
+
+  return (
+    <div role="group" aria-labelledby={labelId} aria-describedby={hintId} className="flex flex-col gap-2.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <span id={labelId} className={groupLabelClass}>
+          Tags
+        </span>
+        <span id={hintId} className="text-xs text-muted-foreground">
+          Recipes with all chosen
+        </span>
+      </div>
+      {options.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {options.map(({ tag, selected: on }) => (
+            <button
+              key={tag.slug}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(toggleTag(selected, tag.slug))}
+              className={cn(chipClass, "gap-1.5", on ? "border-foreground bg-foreground text-background hover:bg-foreground/85" : "border-border bg-card text-foreground hover:bg-foreground/5")}
+            >
+              {on ? <Check aria-hidden className="-ml-1 size-3.5" /> : null}
+              {isDietSlug(tag.slug) ? <DietIcon diet={tag.slug} colored={!on} className="size-3.5" /> : null}
+              {tag.label}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">No tags left with these filters.</p>
+      )}
     </div>
   );
 }

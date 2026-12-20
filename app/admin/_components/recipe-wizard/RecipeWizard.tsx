@@ -32,7 +32,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { Draft, StepImage } from "./draft";
 import type { ReadResult } from "./persist";
 import type { RecipeFormState, RecipeInput } from "@/lib/recipes/schema";
-import type { Recipe, RecipeWithChildren } from "@/types/recipes";
+import type { Recipe, RecipeWithChildren, Tag } from "@/types/recipes";
 
 /**
  * The recipe creator and editor: four steps over one submit.
@@ -83,15 +83,19 @@ const WARNING_TOAST_MS = 10_000;
  * Edit mode reads no storage, and goes through the same gate anyway: one way into the wizard, and
  * no server/browser render pair to keep identical for anything mode-specific.
  *
- * The props are a union so that `<RecipeWizard />` stays create, exactly as before, and edit cannot
- * be asked for without the recipe it edits.
+ * The props are a union so that `<RecipeWizard tags={…} />` stays create, and edit cannot be asked
+ * for without the recipe it edits.
+ *
+ * `tags` is every tag that exists, for the picker on Details (docs/plans/recipe-tags). Both modes
+ * need it, and it is read live rather than captured: the initial draft is checked against it once,
+ * but the picker and the preview follow whatever the route last rendered.
  */
-type Props = { mode?: "create" } | { mode: "edit"; recipe: RecipeWithChildren };
+type Props = ({ mode?: "create" } | { mode: "edit"; recipe: RecipeWithChildren }) & { tags: Tag[] };
 
 export default function RecipeWizard(props: Props) {
   const inBrowser = useSyncExternalStore(subscribeToNothing, isBrowser, isServer);
 
-  return inBrowser ? <Wizard recipe={props.mode === "edit" ? props.recipe : null} /> : <WizardSkeleton />;
+  return inBrowser ? <Wizard recipe={props.mode === "edit" ? props.recipe : null} tags={props.tags} /> : <WizardSkeleton />;
 }
 
 function subscribeToNothing() {
@@ -103,7 +107,7 @@ const isServer = () => false;
 /** What `saveRecipe` returned, plus the payload string it was answering — see `saveError`. */
 type WizardFormState = RecipeFormState & { submitted?: string };
 
-function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
+function Wizard({ recipe, tags }: { recipe: RecipeWithChildren | null; tags: Tag[] }) {
   /* ---------------------------------------------------------------------------------------- *
    * Create or edit
    *
@@ -120,7 +124,7 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
    * anything added here.
    * ---------------------------------------------------------------------------------------- */
 
-  const [edit] = useState(() => (recipe ? { recipe, loaded: fromRecipe(recipe) } : null));
+  const [edit] = useState(() => (recipe ? { recipe, loaded: fromRecipe(recipe, tags) } : null));
 
   // Read once, here, before anything can write — on create. Lazy throughout: the restored draft
   // decides the initial state, and `emptyDraft()` mints a uuid for its first step — the eager form
@@ -128,7 +132,7 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
   //
   // On edit storage is not read at all. "none" is what every create-only effect below already
   // treats as nothing to announce, and each of them checks `edit` outright as well.
-  const [stored] = useState<ReadResult>(() => (edit ? { kind: "none" } : readStoredDraft(Date.now())));
+  const [stored] = useState<ReadResult>(() => (edit ? { kind: "none" } : readStoredDraft(Date.now(), tags)));
   const [draft, setDraft] = useState<Draft>(() => edit?.loaded ?? (stored.kind === "restored" ? stored.draft : emptyDraft()));
   const [step, setStep] = useState(() => initialStep(stored));
   const [startOverOpen, setStartOverOpen] = useState(false);
@@ -337,7 +341,7 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
   // will actually be submitted rather than something adjacent to it. On edit it carries the
   // recipe's id, which makes the save an update of that row, and its notes (see `toPayload`).
   const payload = useMemo(() => toPayload(draft, edit?.recipe), [draft, edit]);
-  const preview = useMemo(() => toPreview(draft), [draft]);
+  const preview = useMemo(() => toPreview(draft, tags), [draft, tags]);
 
   // Serialised once, here: Review's hidden input submits this exact string, and the error check
   // below compares against it, so "the payload that was refused" and "the payload on screen" are
@@ -626,7 +630,7 @@ function Wizard({ recipe }: { recipe: RecipeWithChildren | null }) {
           anywhere from here up kills the sticky silently. */}
       <div className={step === 3 ? "grid grid-cols-1 gap-5" : "grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.85fr)_minmax(19rem,0.95fr)]"}>
         <div className="min-w-0">
-          {step === 0 ? <DetailsPanel draft={draft} takenSlug={takenSlug} redirectsFrom={redirectsFrom} onPatch={patch} onCover={setCover} onNext={() => go(1)} /> : null}
+          {step === 0 ? <DetailsPanel draft={draft} tags={tags} takenSlug={takenSlug} redirectsFrom={redirectsFrom} onPatch={patch} onCover={setCover} onNext={() => go(1)} /> : null}
           {step === 1 ? <IngredientsPanel draft={draft} onPatch={patch} onBack={() => go(0)} onNext={() => go(2)} /> : null}
           {step === 2 ? (
             <StepsPanel draft={draft} onPatch={patch} onStepImage={setStepImage} onBack={() => go(1)} onNext={() => go(3)} nextDisabled={!allComplete && !edit} nextLabel={`Next: ${reviewTitle}`} />

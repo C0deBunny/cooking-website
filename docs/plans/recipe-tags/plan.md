@@ -79,7 +79,7 @@ sees it** (decision 10).
 | table         | anon (visitors)                                | authenticated (the owner)                  |
 | ------------- | ---------------------------------------------- | ------------------------------------------ |
 | `tags`        | select, only tags used on ≥ 1 published recipe | select, insert, update, delete — see locks |
-| `recipe_tags` | select, only rows whose recipe is published    | select, insert, update, delete             |
+| `recipe_tags` | select, only rows whose recipe is published    | select, insert, delete (no update)         |
 
 A tag used only on drafts stays invisible to visitors. A tag name can give an unpublished recipe
 away, which is the same reasoning `recipe_slug_history` follows.
@@ -249,9 +249,8 @@ signal. Colour is never the only cue: one leaf vs a sprout, and the word whereve
 
 ## Open questions
 
-- **Diet tags on the recipe page.** The green badge beside the difficulty already says "Vegan", and
-  a tag chip saying "Vegan" below it says it twice. The lean is to leave the two diet tags out of the
-  chip row there, and keep them as chips everywhere else (filter, wizard, admin).
+- ~~**Diet tags on the recipe page.**~~ Settled during the build as decision 15: the two diet tags
+  are left out of the recipe page's chip row.
 - **Chip order in the filter beyond the two built-ins.** Alphabetical is the default. Revisit only if
   the list grows.
 

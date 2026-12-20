@@ -4,6 +4,7 @@ import { NO_DIFFICULTY, sanitiseDraft } from "./draft";
 
 // import types
 import type { Draft, StepImage } from "./draft";
+import type { Tag } from "@/types/recipes";
 
 /**
  * The wizard's draft, mirrored into `localStorage` so a refresh, a closed tab or a crash does not
@@ -30,8 +31,10 @@ const STORAGE_KEY = "recipe-wizard:draft";
  * other version is discarded as if it were not there — which loses that draft, but a stale shape
  * hydrated into the wizard would be worse: a missing field reads as `undefined` in an input the
  * sanitisers never saw.
+ *
+ * 2 — `tag_ids` (docs/plans/recipe-tags). A version-1 draft is discarded on the first load after it.
  */
-const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 2;
 
 /**
  * Six days from when the draft was **started**, not last saved (decision 3).
@@ -59,6 +62,7 @@ const draftSchema: z.ZodType<Draft> = z.object({
   cook_minutes: z.string(),
   servings: z.string(),
   cover: stepImageSchema,
+  tag_ids: z.array(z.number().int().positive()),
   ingredients: z.array(z.object({ amount: z.string(), unit: z.string(), name: z.string() })).min(1),
   steps: z.array(z.object({ id: z.string().min(1), instruction: z.string(), note: z.string(), image: stepImageSchema })).min(1),
   published: z.boolean(),
@@ -87,8 +91,12 @@ export type ReadResult =
  * Pure apart from the read: it never removes an expired or invalid entry itself, because it runs
  * inside a `useState` initialiser, which Strict Mode calls twice. The wizard clears on its own
  * schedule, and the next write overwrites a bad entry anyway.
+ *
+ * `tags` is the tag list as it is now. A draft can be six days old, and a tag picked in it may have
+ * been deleted since: `sanitiseDraft()` drops such ids without a word, as `save_recipe()` would.
+ * No toast — the tag is gone from the site too, so there is nothing to add back.
  */
-export function readStoredDraft(now: number): ReadResult {
+export function readStoredDraft(now: number, tags: readonly Tag[]): ReadResult {
   let raw: string | null;
 
   try {
@@ -124,8 +132,9 @@ export function readStoredDraft(now: number): ReadResult {
   // A restored draft enters wizard state without a keystroke, so it gets the keystroke's treatment
   // (decision 12). `draftSchema` above only checks that these are strings; a sanitiser tightened
   // after the draft was stored, or a difficulty renamed in the database, would otherwise restore a
-  // value the schema rejects — a step that un-ticks with every field looking fine.
-  const draft = sanitiseDraft({ ...parsed.draft, cover: settle(parsed.draft.cover), steps: parsed.draft.steps.map((step) => ({ ...step, image: settle(step.image) })) });
+  // value the schema rejects — a step that un-ticks with every field looking fine. Tag ids go through
+  // it too, against the current list (see above).
+  const draft = sanitiseDraft({ ...parsed.draft, cover: settle(parsed.draft.cover), steps: parsed.draft.steps.map((step) => ({ ...step, image: settle(step.image) })) }, tags);
 
   if (isPristine(draft)) return { kind: "none", droppedUploads };
 
@@ -152,7 +161,9 @@ export function clearStoredDraft() {
  * Nothing typed, nothing chosen, no photo. A pristine draft is never stored, so an untouched
  * wizard never produces a "picked up where you left off" toast on the next visit.
  *
- * `published` counts as a change too: flipping the switch on Review is a choice worth keeping.
+ * `published` counts as a change too: flipping the switch on Review is a choice worth keeping. So
+ * does a picked tag — without it a draft holding only tags would never be stored, and Start over
+ * would not be offered for it.
  */
 export function isPristine(draft: Draft) {
   const blank = (value: string) => value.trim() === "";
@@ -165,6 +176,7 @@ export function isPristine(draft: Draft) {
     blank(draft.cook_minutes) &&
     blank(draft.servings) &&
     draft.cover === null &&
+    draft.tag_ids.length === 0 &&
     !draft.published &&
     draft.ingredients.every((ingredient) => blank(ingredient.amount) && blank(ingredient.unit) && blank(ingredient.name)) &&
     draft.steps.every((step) => blank(step.instruction) && blank(step.note) && step.image === null)

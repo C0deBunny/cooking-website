@@ -37,9 +37,27 @@ so. Its reads are like the recipe tables': `anon` sees a row only while its reci
 because a former address is usually a former title and would leak a draft's; `authenticated` sees
 every row.
 
+**`tags` and `recipe_tags` follow the recipe tables, with two twists** (recipe-tags decisions 1 and
+11). `recipe_tags` is an ordinary child table: `anon` reads a link only while its recipe is
+published, `authenticated` reads every one, and `save_recipe()` replaces a recipe's links wholesale
+(so it holds insert and delete, but no update — its rows are nothing but their primary key).
+
+- **A tag is only as public as the recipes it is on.** `anon` reads a `tags` row only if it is linked
+  to at least one published recipe. A tag used only on drafts ("Kerst 2027") can give an unpublished
+  recipe away, which is the same reasoning `recipe_slug_history` follows.
+- **Two tags are locked, and the database enforces it.** Vegetarian and Vegan are seeded with
+  `locked = true`, and the app finds them by slug (the card's leaf, the filter's order, the vegan
+  rule). `authenticated`'s write policies on `tags` are split per verb so the lock holds: update and
+  delete match only `not locked` rows, and insert and update both check `not locked`, so no one can
+  create a second locked tag or lock an ordinary one. **These are the only write policies in the
+  project that are not `using (true)`** — they restrict _which rows_, not _who_, so they don't
+  contradict the section below. A locked row makes an update or delete affect zero rows without an
+  error, which is why the tag actions check the returned rows.
+
 ## Why the policies look permissive
 
-Every write policy is `using (true) with check (true)`, and no table has a `user_id`. Both are
+Every write policy is `using (true) with check (true)` — the locked-tag policies above aside — and no
+table has a `user_id`. Both are
 correct for this model:
 
 - Any admin may edit any recipe, so there is no per-row condition to test. `using (true)` is the
@@ -60,6 +78,9 @@ grant select                 on <all four> to anon, authenticated;
 grant insert, update, delete on <all four> to authenticated;
 grant select                 on recipe_views to anon, authenticated;   -- no write grant for anyone
 grant select                 on recipe_slug_history to anon, authenticated;   -- written only by a trigger
+grant select                 on tags, recipe_tags to anon, authenticated;
+grant insert, update, delete on tags to authenticated;                -- policies refuse locked rows
+grant insert, delete         on recipe_tags to authenticated;         -- replaced wholesale, never updated
 ```
 
 So an anonymous write is refused twice over — no grant, and no policy. The exceptions are the two
@@ -94,8 +115,8 @@ npx supabase db query --remote --read-only "select relname, relacl from pg_class
 
 Expected on each table: `anon=r` and `authenticated=arwd` (plus `postgres` and `service_role`,
 which are untouched) — except `recipe_views` and `recipe_slug_history`, which are `anon=r` and
-`authenticated=r`. The slug-history migration checks this about itself and rolls back if it is not
-so, as `20261215214044` does.
+`authenticated=r`, and `recipe_tags`, which is `authenticated=ard`. The slug-history and tags
+migrations check this about themselves and roll back if it is not so, as `20261215214044` does.
 
 ## What the app-level checks are, and aren't
 
@@ -128,8 +149,9 @@ is precisely why it is written down here.
 ## If personal accounts are ever added, this needs a partial rebuild
 
 The moment a non-admin can log in, `authenticated` stops meaning "admin" — and every write policy is
-written against `authenticated`. So each `to authenticated ... using (true)` policy becomes wrong at
-exactly that moment, not gradually. Plan on rebuilding these pieces:
+written against `authenticated`. So each `to authenticated` write policy becomes wrong at exactly
+that moment, not gradually — the `using (true)` ones and the three locked-tag policies on `tags` alike:
+`not locked` says which tags may change, not who may change them. Plan on rebuilding these pieces:
 
 **1. A way to tell an admin from a normal user.** The policies need something to test. Options,
 roughly cheapest first:
@@ -143,7 +165,8 @@ roughly cheapest first:
 > own `user_metadata` through the client SDK, so a policy trusting it lets anyone promote themselves
 > to admin. `app_metadata` is writable only with the service-role key.
 
-**2. Rewrite the four write policies** to test admin-ness instead of mere authentication, and split
+**2. Rewrite every `to authenticated` write policy** — the recipe tables', `recipe_tags`' and the
+three on `tags` (keeping their `not locked` condition alongside the new test) — to test admin-ness instead of mere authentication, and split
 the "reads everything including drafts" policy the same way — a normal user should see drafts no more
 than a visitor does.
 
