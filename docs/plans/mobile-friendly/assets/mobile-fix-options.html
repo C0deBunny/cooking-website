@@ -1,0 +1,2087 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mobile fixes — pick an option per section</title>
+    <style>
+      /* Light theme from app/globals.css :root — this is a mockup of the site's own UI. */
+      :root {
+        --background: oklch(0.98 0.016 73.684);
+        --foreground: oklch(0.147 0.004 49.25);
+        --card: oklch(1 0 0);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-fg: oklch(1 0 0);
+        --muted: oklch(0.9702 0 0);
+        --muted-fg: oklch(0.437 0.034 65);
+        --border: oklch(0.9219 0 0);
+        --destructive: oklch(0.637 0.237 25.331);
+        --easy: oklch(0.45 0.13 150);
+        --easy-bg: oklch(0.93 0.06 150);
+        --medium: oklch(0.5 0.13 70);
+        --medium-bg: oklch(0.95 0.06 85);
+        --paper: oklch(0.985 0.02 85);
+        --paper-ink: oklch(0.38 0.15 262);
+        --kraft: oklch(0.87 0.035 75);
+        --kraft-deep: oklch(0.8 0.04 70);
+        --bezel: oklch(0.22 0.01 75);
+        --bad: oklch(0.6 0.2 25);
+        --bad-bg: oklch(0.96 0.03 25);
+        --rec: oklch(0.45 0.13 150);
+        --font: "Alan Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --hand: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: 64px;
+      }
+      body {
+        margin: 0;
+        font-family: var(--font);
+        background: var(--background);
+        color: var(--foreground);
+        line-height: 1.5;
+        padding-bottom: 140px;
+      }
+      a {
+        color: var(--paper-ink);
+      }
+      code {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.86em;
+        background: var(--muted);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+
+      /* ---------- page chrome ---------- */
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in oklch, var(--background) 92%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      .top nav {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 10px 24px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .top nav b {
+        margin-right: 10px;
+        font-size: 14px;
+      }
+      .top nav a {
+        font-size: 13px;
+        text-decoration: none;
+        color: var(--muted-fg);
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+      }
+      .top nav a.done {
+        border-color: color-mix(in oklch, var(--easy) 40%, transparent);
+        color: var(--easy);
+        background: var(--easy-bg);
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      header.intro {
+        padding: 36px 0 8px;
+      }
+      header.intro h1 {
+        margin: 0 0 8px;
+        font-size: 30px;
+        letter-spacing: -0.02em;
+      }
+      header.intro p {
+        margin: 0 0 10px;
+        max-width: 78ch;
+        color: var(--muted-fg);
+      }
+
+      section.issue {
+        padding: 34px 0 10px;
+        border-top: 1px dashed var(--kraft-deep);
+        margin-top: 26px;
+      }
+      .issue-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 28px;
+        align-items: start;
+      }
+      .issue-head h2 {
+        margin: 0 0 4px;
+        font-size: 22px;
+        letter-spacing: -0.01em;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted-fg);
+        margin-bottom: 6px;
+      }
+      .tag.pub {
+        color: var(--paper-ink);
+      }
+      .issue-head p {
+        margin: 6px 0;
+        max-width: 70ch;
+      }
+      .constraints {
+        margin: 12px 0 0;
+        padding: 12px 14px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: 13.5px;
+      }
+      .constraints b {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted-fg);
+        margin-bottom: 4px;
+      }
+      .constraints ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .today-cap {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--bad);
+        text-align: center;
+        margin-top: 8px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .options {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 18px;
+        margin-top: 22px;
+      }
+      label.opt {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: var(--card);
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      label.opt:hover {
+        border-color: color-mix(in oklch, var(--primary) 50%, var(--border));
+      }
+      label.opt:has(input:checked) {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px color-mix(in oklch, var(--primary) 22%, transparent);
+      }
+      label.opt:has(input:focus-visible) {
+        outline: 3px solid var(--paper-ink);
+        outline-offset: 3px;
+      }
+      label.opt input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .opt-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: 16px;
+      }
+      .opt-title .letter {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: var(--muted);
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+      label.opt:has(input:checked) .letter {
+        background: var(--primary);
+        color: var(--primary-fg);
+      }
+      .badge-rec {
+        margin-left: auto;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--rec);
+        background: var(--easy-bg);
+        padding: 2px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .badge-warn {
+        margin-left: auto;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--bad);
+        background: var(--bad-bg);
+        padding: 2px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .opt p.sum {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--muted-fg);
+      }
+      .pc {
+        font-size: 13px;
+        display: grid;
+        gap: 6px;
+      }
+      .pc div {
+        padding-left: 20px;
+        position: relative;
+      }
+      .pc .pro::before {
+        content: "+";
+        position: absolute;
+        left: 3px;
+        font-weight: 800;
+        color: var(--easy);
+      }
+      .pc .con::before {
+        content: "−";
+        position: absolute;
+        left: 3px;
+        font-weight: 800;
+        color: var(--bad);
+      }
+      .cost {
+        font-size: 12px;
+        color: var(--muted-fg);
+        border-top: 1px solid var(--border);
+        padding-top: 8px;
+        margin-top: auto;
+      }
+      .cost b {
+        color: var(--foreground);
+      }
+      .picked-note {
+        display: none;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--primary);
+      }
+      label.opt:has(input:checked) .picked-note {
+        display: block;
+      }
+
+      .settled {
+        margin-top: 26px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px 20px;
+      }
+      .settled table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+      .settled td,
+      .settled th {
+        text-align: left;
+        padding: 8px 10px;
+        border-top: 1px solid var(--border);
+        vertical-align: top;
+      }
+      .settled th {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted-fg);
+        border-top: 0;
+      }
+
+      .sources {
+        font-size: 12.5px;
+        color: var(--muted-fg);
+        margin-top: 40px;
+      }
+      .sources a {
+        color: var(--muted-fg);
+      }
+
+      /* ---------- summary bar ---------- */
+      .summary {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        background: var(--foreground);
+        color: var(--background);
+      }
+      .summary .in {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 12px 24px;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      .summary ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        font-size: 12.5px;
+        flex: 1;
+      }
+      .summary li b {
+        color: var(--primary);
+      }
+      .summary li.none {
+        opacity: 0.55;
+      }
+      .summary button {
+        font: inherit;
+        font-weight: 700;
+        font-size: 13px;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 18px;
+        background: var(--primary);
+        color: var(--primary-fg);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .summary button.ghost {
+        background: transparent;
+        color: var(--background);
+        border: 1px solid color-mix(in oklch, var(--background) 35%, transparent);
+      }
+
+      /* ---------- phone mockups ---------- */
+      .phone {
+        --w: 230px;
+        width: var(--w);
+        height: 400px;
+        margin: 0 auto;
+        border: 7px solid var(--bezel);
+        border-radius: 28px;
+        background: var(--kraft);
+        overflow: hidden;
+        position: relative;
+        font-size: 9.5px;
+        line-height: 1.35;
+        color: var(--foreground);
+        box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.5);
+        flex-shrink: 0;
+      }
+      .phone.short {
+        height: 330px;
+      }
+      .phone.mini {
+        --w: 122px;
+        height: 250px;
+        border-width: 5px;
+        border-radius: 18px;
+        font-size: 7px;
+      }
+      .twin {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .twin figure {
+        margin: 0;
+        text-align: center;
+      }
+      .twin figcaption {
+        font-size: 10.5px;
+        color: var(--muted-fg);
+        margin-top: 4px;
+      }
+      .pnav {
+        height: 30px;
+        background: var(--paper);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 9px;
+        border-bottom: 2px dotted var(--kraft-deep);
+        position: relative;
+        z-index: 3;
+      }
+      .pnav .logo {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--bezel);
+        flex-shrink: 0;
+      }
+      .pnav .ln {
+        font-family: var(--hand);
+        color: var(--paper-ink);
+        font-size: 9px;
+      }
+      .pnav .ln.dd {
+        background: var(--card);
+        border-radius: 4px;
+        padding: 0 4px;
+        outline: 1px solid var(--border);
+      }
+      .pnav .icons {
+        margin-left: auto;
+        color: var(--paper-ink);
+        font-size: 9px;
+        letter-spacing: 4px;
+      }
+      .scr {
+        padding: 9px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        padding: 8px;
+      }
+      .h {
+        font-weight: 800;
+        font-size: 12px;
+        letter-spacing: -0.01em;
+      }
+      .sub {
+        color: var(--muted-fg);
+        font-size: 8.5px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      .inp {
+        height: 17px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 0 5px;
+        display: flex;
+        align-items: center;
+        background: var(--card);
+        font-size: 9px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .inp.ta {
+        height: auto;
+        min-height: 30px;
+        align-items: flex-start;
+        padding: 3px 5px;
+        white-space: normal;
+      }
+      .inp.ph {
+        color: var(--muted-fg);
+      }
+      .ic {
+        width: 15px;
+        height: 15px;
+        display: grid;
+        place-items: center;
+        border-radius: 4px;
+        color: var(--muted-fg);
+        font-size: 9px;
+        flex-shrink: 0;
+      }
+      .ic.big {
+        width: 20px;
+        height: 20px;
+        border: 1px solid var(--border);
+        background: var(--card);
+      }
+      .btn {
+        background: var(--primary);
+        color: var(--primary-fg);
+        border-radius: 999px;
+        padding: 3px 8px;
+        font-weight: 700;
+        font-size: 8.5px;
+        white-space: nowrap;
+        display: inline-block;
+      }
+      .btn.out {
+        background: var(--card);
+        color: var(--foreground);
+        border: 1px solid var(--border);
+      }
+      .pill-badge {
+        font-size: 7.5px;
+        font-weight: 700;
+        padding: 1px 5px;
+        border-radius: 999px;
+        background: oklch(0.88 0.17 125);
+        white-space: nowrap;
+      }
+      .pill-badge.draft {
+        background: var(--card);
+        border: 1px solid var(--border);
+      }
+      .num {
+        width: 17px;
+        height: 17px;
+        border-radius: 999px;
+        background: var(--muted);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 8.5px;
+        flex-shrink: 0;
+      }
+      .num.on {
+        background: var(--primary);
+        color: var(--primary-fg);
+      }
+      .num.ok {
+        background: var(--easy-bg);
+        color: var(--easy);
+        border: 1px solid color-mix(in oklch, var(--easy) 35%, transparent);
+      }
+      .line {
+        height: 5px;
+        border-radius: 3px;
+        background: var(--muted);
+      }
+      .bad-outline {
+        outline: 2px dashed var(--bad);
+        outline-offset: 1px;
+      }
+      .note-bad {
+        position: absolute;
+        z-index: 9;
+        background: var(--bad);
+        color: #fff;
+        font-size: 8px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+      .note-good {
+        position: absolute;
+        z-index: 9;
+        background: var(--easy);
+        color: #fff;
+        font-size: 8px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+      .menu {
+        position: absolute;
+        z-index: 8;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
+        padding: 4px;
+        font-size: 9px;
+        display: grid;
+        gap: 1px;
+      }
+      .menu div {
+        padding: 4px 8px;
+        border-radius: 5px;
+        white-space: nowrap;
+      }
+      .menu div.danger {
+        color: var(--destructive);
+      }
+      .menu div:first-child {
+        background: var(--muted);
+      }
+      .dim {
+        position: absolute;
+        inset: 0;
+        background: rgba(20, 15, 10, 0.35);
+        z-index: 5;
+      }
+      .home-ind {
+        position: absolute;
+        bottom: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 70px;
+        height: 3px;
+        border-radius: 3px;
+        background: var(--bezel);
+        z-index: 10;
+      }
+
+      /* recipe page bits */
+      .r-title {
+        font-weight: 900;
+        font-size: 17px;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      .photo {
+        border-radius: 8px 8px 0 0;
+        height: 120px;
+        background:
+          radial-gradient(circle at 40% 55%, oklch(0.78 0.14 85) 0 22%, transparent 23%), radial-gradient(circle at 62% 40%, oklch(0.7 0.16 40) 0 12%, transparent 13%),
+          radial-gradient(circle at 50% 50%, oklch(0.96 0.01 80) 0 42%, oklch(0.62 0.17 30) 43%);
+      }
+      .stats {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-top: 0;
+        border-radius: 0 0 8px 8px;
+        display: grid;
+      }
+      .stats.four {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .stats.two {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stats div {
+        padding: 5px 4px;
+        text-align: center;
+        border-left: 1px solid var(--border);
+        font-weight: 800;
+        font-size: 9px;
+      }
+      .stats.two div:nth-child(odd) {
+        border-left: 0;
+      }
+      .stats.two div:nth-child(n + 3) {
+        border-top: 1px solid var(--border);
+      }
+      .stats.four div:first-child {
+        border-left: 0;
+      }
+      .stats small {
+        display: block;
+        font-size: 6.5px;
+        letter-spacing: 0.12em;
+        color: var(--muted-fg);
+        font-weight: 700;
+      }
+      .stats.two small {
+        font-size: 7px;
+      }
+      .fpill {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 12px;
+        z-index: 6;
+        background: color-mix(in oklch, var(--card) 92%, transparent);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px;
+        display: flex;
+        gap: 2px;
+        box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.45);
+        font-size: 8.5px;
+        font-weight: 700;
+        color: var(--muted-fg);
+        white-space: nowrap;
+      }
+      .fpill span {
+        padding: 4px 8px;
+        border-radius: 999px;
+      }
+      .fpill.icons span {
+        padding: 4px 7px;
+      }
+
+      /* table bits */
+      .tbl {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      .tr {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 7px;
+        border-top: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      .tr:first-child {
+        border-top: 0;
+      }
+      .tr.head {
+        font-weight: 700;
+        font-size: 8.5px;
+        color: var(--muted-fg);
+      }
+
+      /* stepper bits */
+      .stepper-row {
+        display: flex;
+        align-items: center;
+      }
+      .stepper-row .conn {
+        flex: 1;
+        height: 2px;
+        background: var(--border);
+        margin: 0 2px;
+      }
+      .stepper-row .conn.ok {
+        background: color-mix(in oklch, var(--easy) 55%, transparent);
+      }
+      .bar {
+        height: 5px;
+        border-radius: 3px;
+        background: var(--muted);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 50%;
+        background: var(--primary);
+      }
+      .banner {
+        border-radius: 8px;
+        padding: 5px 7px;
+        font-size: 8.5px;
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        background: var(--easy-bg);
+        color: var(--easy);
+        border: 1px solid color-mix(in oklch, var(--easy) 30%, transparent);
+      }
+
+      @media (max-width: 760px) {
+        .issue-head {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <nav id="jump">
+        <b>Mobile fixes</b>
+        <a href="#rail" data-sec="rail">1 · Admin rail</a>
+        <a href="#table" data-sec="table">2 · Recipe table</a>
+        <a href="#ingr" data-sec="ingr">3 · Ingredient rows</a>
+        <a href="#steps" data-sec="steps">4 · Step rows</a>
+        <a href="#stepper" data-sec="stepper">5 · Wizard stepper</a>
+        <a href="#pill" data-sec="pill">6 · Recipe page pill</a>
+        <a href="#settled">Settled</a>
+      </nav>
+    </div>
+
+    <main class="wrap">
+      <header class="intro">
+        <h1>Mobile fixes: pick one option per section</h1>
+        <p>
+          These are the six problems from the 2026-12-20 mobile audit that have more than one reasonable fix. Each section shows the problem as measured, then the options. Every option is drawn at
+          phone width (about 360px, scaled down). Click a card to pick it. Your picks are kept in this browser and collected in the bar at the bottom. <b>Copy picks</b> gives you text to paste back
+          into the chat.
+        </p>
+        <p>
+          "Recommended" is my suggestion, based on the research and on what this codebase already relies on. It's a starting point, not a verdict. The <a href="#settled">settled</a> list at the end
+          covers the fixes that are obvious and need no choice.
+        </p>
+      </header>
+
+      <!-- ============================================================ 1 · ADMIN RAIL -->
+      <section class="issue" id="rail" data-sec="rail" data-name="Admin rail">
+        <div class="issue-head">
+          <div>
+            <span class="tag">Admin · A1 · the big one</span>
+            <h2>The admin rail never collapses</h2>
+            <p>
+              The rail is a fixed 14rem (224px) column beside the page at every width. At 360px that leaves the page <b>49px</b>, and every admin page scrolls sideways by 20–101px. With the rail
+              hidden, the overflow on every admin page dropped to zero, so this is the fix that unlocks the rest of the admin.
+            </p>
+            <p>
+              There are only <b>three</b> destinations (Manage recipes, Create recipe, Manage tags). Research on mobile navigation favours visible tabs over a hamburger for 3–5 items, because a hidden
+              menu is easy to miss.
+            </p>
+            <div class="constraints">
+              <b>Constraints in the code</b>
+              <ul>
+                <li>The rail uses <code>collapsible="none"</code> on purpose: shadcn's default off-canvas mode is <code>fixed h-svh</code> and slid under the navbar and over the footer.</li>
+                <li>
+                  shadcn's built-in mobile drawer switches on <code>useIsMobile()</code>, which is JavaScript. The server can't know the screen width, so it renders the desktop rail first and the
+                  layout jumps once the page loads.
+                </li>
+                <li>The rail is <code>sticky top-24</code>, a value derived from the navbar's <code>h-16</code>.</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr" style="flex-direction: row; width: 290px">
+                <div class="card" style="width: 140px; flex-shrink: 0">
+                  <div style="font-weight: 800; margin-bottom: 6px">♨ Admin</div>
+                  <div class="sub" style="margin-bottom: 3px">Recipes</div>
+                  <div style="padding: 3px 0; font-weight: 700; border-left: 2px solid var(--primary); padding-left: 4px">▤ Manage Recipes</div>
+                  <div style="padding: 3px 0">+ Create Recipes</div>
+                  <div class="sub" style="margin: 5px 0 3px">Tags</div>
+                  <div style="padding: 3px 0">◈ Manage Tags</div>
+                </div>
+                <div class="bad-outline" style="width: 48px; overflow: hidden">
+                  <div class="h">Manage recipes</div>
+                  <div class="sub">Every recipe, drafts…</div>
+                  <div class="btn" style="margin-top: 6px">+ New recipe</div>
+                  <div class="tbl" style="margin-top: 6px; width: 120px">
+                    <div class="tr">› Poffertjes</div>
+                    <div class="tr">› Pom</div>
+                    <div class="tr">› Nasi goreng</div>
+                  </div>
+                </div>
+              </div>
+              <span class="note-bad" style="left: 150px; top: 200px">49px</span>
+            </div>
+            <div class="today-cap">Today · 360px</div>
+          </div>
+        </div>
+
+        <div class="options">
+          <label class="opt">
+            <input type="radio" name="rail" value="Tab strip above the page" />
+            <div class="opt-title"><span class="letter">A</span>Tab strip above the page<span class="badge-rec">Recommended</span></div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="card" style="padding: 4px; display: flex; gap: 3px">
+                  <span style="flex: 1; text-align: center; padding: 4px 0; border-radius: 6px; background: var(--muted); font-weight: 800">▤ Recipes</span>
+                  <span style="flex: 1; text-align: center; padding: 4px 0">+ New</span>
+                  <span style="flex: 1; text-align: center; padding: 4px 0">◈ Tags</span>
+                </div>
+                <div class="row">
+                  <div class="grow">
+                    <div class="h">Manage recipes</div>
+                    <div class="sub">Every recipe, drafts included.</div>
+                  </div>
+                  <span class="btn">+ New recipe</span>
+                </div>
+                <div class="tbl">
+                  <div class="tr">› Poffertjes <span class="grow"></span><span class="pill-badge">Published</span></div>
+                  <div class="tr">› Spekpannenkoeken <span class="grow"></span><span class="pill-badge">Published</span></div>
+                  <div class="tr">› Pom <span class="grow"></span><span class="pill-badge">Published</span></div>
+                  <div class="tr">› Nasi goreng <span class="grow"></span><span class="pill-badge draft">Draft</span></div>
+                </div>
+              </div>
+            </div>
+            <p class="sum">
+              Below <code>md</code>, the layout stacks and the rail turns into one white card with three tabs in a row, scrolling with the page. From <code>md</code> up nothing changes.
+            </p>
+            <div class="pc">
+              <div class="pro">CSS only: <code>flex-col md:flex-row</code> on the shell and a row layout for the menu. No JavaScript, so no layout jump on load.</div>
+              <div class="pro">Stays in the normal page flow, like the rest of the admin, so nothing floats over the wizard's buttons or the toasts.</div>
+              <div class="pro">All three destinations are always visible.</div>
+              <div class="con">Scrolls away with the page and sits at the top, away from your thumb. On long wizard pages you scroll back up to switch.</div>
+              <div class="con">Uses about 40px at the top of every admin page.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small. It touches <code>admin/layout.tsx</code> and <code>AdminSidebar.tsx</code>. <code>sticky top-24</code> becomes <code>md:sticky</code>.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="rail" value="Bottom tab bar" />
+            <div class="opt-title"><span class="letter">B</span>Bottom tab bar</div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="row">
+                  <div class="grow">
+                    <div class="h">Manage recipes</div>
+                    <div class="sub">Every recipe, drafts included.</div>
+                  </div>
+                  <span class="btn">+ New recipe</span>
+                </div>
+                <div class="tbl">
+                  <div class="tr">› Poffertjes <span class="grow"></span><span class="pill-badge">Published</span></div>
+                  <div class="tr">› Spekpannenkoeken <span class="grow"></span><span class="pill-badge">Published</span></div>
+                  <div class="tr">› Pom <span class="grow"></span><span class="pill-badge">Published</span></div>
+                  <div class="tr">› Nasi goreng <span class="grow"></span><span class="pill-badge draft">Draft</span></div>
+                  <div class="tr">› Surinaamse roti met kip</div>
+                  <div class="tr">› Erwtensoep</div>
+                </div>
+              </div>
+              <div
+                style="
+                  position: absolute;
+                  left: 0;
+                  right: 0;
+                  bottom: 0;
+                  z-index: 7;
+                  background: var(--card);
+                  border-top: 1px solid var(--border);
+                  display: flex;
+                  padding: 5px 0 13px;
+                  box-shadow: 0 -6px 14px -10px rgba(0, 0, 0, 0.3);
+                "
+              >
+                <span style="flex: 1; text-align: center; font-weight: 800; color: var(--primary)">▤<br />Recipes</span>
+                <span style="flex: 1; text-align: center; color: var(--muted-fg)">＋<br />New</span>
+                <span style="flex: 1; text-align: center; color: var(--muted-fg)">◈<br />Tags</span>
+              </div>
+              <div class="home-ind"></div>
+            </div>
+            <p class="sum">Below <code>md</code>, the rail becomes a bar fixed to the bottom of the screen with three icon + label tabs, like a native app.</p>
+            <div class="pc">
+              <div class="pro">Always on screen and in thumb reach. The research favours this for 3–5 destinations.</div>
+              <div class="pro">Looks and feels most like an app.</div>
+              <div class="con">A layer that floats over content: every admin page needs bottom padding, plus <code>env(safe-area-inset-bottom)</code> for the iPhone home bar.</div>
+              <div class="con">Shares the bottom edge with the sonner toasts and sits right under the wizard's Back / Next row. Both need checking.</div>
+              <div class="con">Takes about 50px of screen permanently while you type in the wizard.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> medium. A new fixed component, padding on the admin shell, a safe-area check on a real iPhone.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="rail" value="Menu button + drawer" />
+            <div class="opt-title"><span class="letter">C</span>Menu button + slide-out drawer</div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="row">
+                  <span class="ic big">☰</span>
+                  <div class="h">Manage recipes</div>
+                </div>
+                <div class="tbl">
+                  <div class="tr">› Poffertjes</div>
+                  <div class="tr">› Spekpannenkoeken</div>
+                  <div class="tr">› Pom</div>
+                  <div class="tr">› Nasi goreng</div>
+                </div>
+              </div>
+              <div class="dim"></div>
+              <div style="position: absolute; top: 0; bottom: 0; left: 0; width: 150px; z-index: 7; background: var(--card); padding: 12px 10px; box-shadow: 8px 0 20px -10px rgba(0, 0, 0, 0.4)">
+                <div style="font-weight: 800; margin-bottom: 8px">♨ Admin <span style="float: right; color: var(--muted-fg)">✕</span></div>
+                <div class="sub" style="margin-bottom: 3px">Recipes</div>
+                <div style="padding: 4px; font-weight: 700; background: var(--muted); border-radius: 5px">▤ Manage Recipes</div>
+                <div style="padding: 4px">+ Create Recipes</div>
+                <div class="sub" style="margin: 6px 0 3px">Tags</div>
+                <div style="padding: 4px">◈ Manage Tags</div>
+              </div>
+            </div>
+            <p class="sum">Below <code>md</code>, the rail is hidden. A ☰ button next to each page title opens it as a drawer (shadcn <code>Sheet</code>).</p>
+            <div class="pc">
+              <div class="pro">Uses no space when closed.</div>
+              <div class="pro">The drawer looks exactly like today's rail, so desktop and phone feel related.</div>
+              <div class="con">Hides three items behind a tap. Research: hamburger menus hurt discoverability, and they suit secondary navigation better.</div>
+              <div class="con">
+                shadcn's ready-made version decides "mobile" in JavaScript (<code>useIsMobile</code>), so the page would load with the desktop rail and jump. Avoiding that means a CSS-toggled custom
+                button, so more work.
+              </div>
+            </div>
+            <div class="cost"><b>Effort:</b> medium. A client button, a Sheet, and CSS to show the rail or the button.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="rail" value="Navbar Admin dropdown" />
+            <div class="opt-title"><span class="letter">D</span>Fold it into the navbar's "Admin"</div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln dd">Admin ▾</span><span class="icons">☼ ☺</span></div>
+              <div class="menu" style="left: 78px; top: 30px">
+                <div>▤ Manage recipes</div>
+                <div>+ Create recipe</div>
+                <div>◈ Manage tags</div>
+              </div>
+              <div class="scr">
+                <div class="row">
+                  <div class="grow">
+                    <div class="h">Manage recipes</div>
+                    <div class="sub">Every recipe, drafts included.</div>
+                  </div>
+                  <span class="btn">+ New recipe</span>
+                </div>
+                <div class="tbl">
+                  <div class="tr">› Poffertjes</div>
+                  <div class="tr">› Spekpannenkoeken</div>
+                  <div class="tr">› Pom</div>
+                  <div class="tr">› Nasi goreng</div>
+                  <div class="tr">› Erwtensoep</div>
+                </div>
+              </div>
+            </div>
+            <p class="sum">Below <code>md</code>, the rail is gone. The navbar's existing "Admin" link becomes a small menu with the three destinations.</p>
+            <div class="pc">
+              <div class="pro">No extra chrome on the admin pages at all. The navigation lives where "Admin" already is.</div>
+              <div class="con">The navbar is shared, public chrome, and <code>Navigators</code> is a server component. A dropdown needs a client piece inside it.</div>
+              <div class="con">The navbar row is already tight at 360px (the Dev link is hidden there for that reason). A ▾ adds width.</div>
+              <div class="con">Mixes admin structure into the public header, which an admin-only change shouldn't touch.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> medium. A client dropdown in the navbar, rail hidden below <code>md</code>.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+        </div>
+      </section>
+
+      <!-- ============================================================ 2 · RECIPE TABLE -->
+      <section class="issue" id="table" data-sec="table" data-name="Recipe table">
+        <div class="issue-head">
+          <div>
+            <span class="tag">Admin · A3</span>
+            <h2>The recipe table is twice as wide as the phone</h2>
+            <p>
+              With the rail fixed, the table is still <b>644px wide inside a 325px card</b>. Status, Updated and the four row actions (edit, publish, view, delete) sit off-screen behind a sideways
+              scroll. The actions are the reason this page exists.
+            </p>
+            <p>
+              Research consensus: pick by how the table is read. Use cards for records you read one at a time, priority columns when secondary data can safely collapse, and horizontal scroll for dense
+              comparison. Mixing them is normal.
+            </p>
+            <div class="constraints">
+              <b>Constraints in the code</b>
+              <ul>
+                <li>A row already expands (›) into a details panel with description, time, serves and created. That's the natural home for hidden columns.</li>
+                <li>The actions group stops click propagation so clicking a button doesn't also toggle the row. A menu needs the same.</li>
+                <li>Each action has a tooltip, which does nothing on touch, but the <code>aria-label</code>s carry the name.</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="h">Manage recipes</div>
+                <div class="tbl bad-outline" style="width: 100%">
+                  <div class="tr head" style="width: 420px"><span style="width: 12px"></span>Title <span style="margin-left: 90px">Status</span></div>
+                  <div class="tr" style="width: 420px">› <span style="width: 105px; font-weight: 700">Poffertjes</span><span class="pill-badge">Publi</span></div>
+                  <div class="tr" style="width: 420px">› <span style="width: 105px; font-weight: 700">Spekpannenkoeken</span><span class="pill-badge">Publi</span></div>
+                  <div class="tr" style="width: 420px">› <span style="width: 105px; font-weight: 700">Pom</span><span class="pill-badge">Publi</span></div>
+                  <div class="tr" style="width: 420px">› <span style="width: 105px; font-weight: 700">Nasi goreng</span><span class="pill-badge">Publi</span></div>
+                </div>
+              </div>
+              <span class="note-bad" style="right: 8px; top: 150px">actions → off-screen</span>
+            </div>
+            <div class="today-cap">Today · rail removed</div>
+          </div>
+        </div>
+
+        <div class="options">
+          <label class="opt">
+            <input type="radio" name="table" value="Priority columns + ⋯ menu" />
+            <div class="opt-title"><span class="letter">A</span>Priority columns + ⋯ menu<span class="badge-rec">Recommended</span></div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="h">Manage recipes</div>
+                <div class="tbl">
+                  <div class="tr head">Title ↕<span class="grow"></span></div>
+                  <div class="tr">
+                    ›
+                    <div class="grow">
+                      <b>Poffertjes</b>
+                      <div class="sub"><span class="pill-badge">Published</span> · Today</div>
+                    </div>
+                    <span class="ic big">⋯</span>
+                  </div>
+                  <div class="tr">
+                    ›
+                    <div class="grow">
+                      <b>Spekpannenkoeken</b>
+                      <div class="sub"><span class="pill-badge">Published</span> · Today</div>
+                    </div>
+                    <span class="ic big" style="outline: 2px solid var(--primary)">⋯</span>
+                  </div>
+                  <div class="tr">
+                    ›
+                    <div class="grow">
+                      <b>Pom</b>
+                      <div class="sub"><span class="pill-badge">Published</span> · 2 days ago</div>
+                    </div>
+                    <span class="ic big">⋯</span>
+                  </div>
+                  <div class="tr">
+                    ›
+                    <div class="grow">
+                      <b>Nasi goreng</b>
+                      <div class="sub"><span class="pill-badge draft">Draft</span> · 2 days ago</div>
+                    </div>
+                    <span class="ic big">⋯</span>
+                  </div>
+                </div>
+              </div>
+              <div class="menu" style="right: 14px; top: 150px">
+                <div>✎ Edit</div>
+                <div>◌ Unpublish</div>
+                <div>↗ View on site</div>
+                <div class="danger">🗑 Delete</div>
+              </div>
+            </div>
+            <p class="sum">Below <code>sm</code>, the Status and Updated columns hide and reappear as one small line under the title. The four action icons collapse into one ⋯ menu.</p>
+            <div class="pc">
+              <div class="pro">Still one table, one set of markup. Row expansion, sorting and the empty state work unchanged.</div>
+              <div class="pro">This is the "priority columns + expand" pattern the research recommends for admin lists.</div>
+              <div class="pro">Desktop keeps its one-click icons.</div>
+              <div class="con">On a phone every action is two taps (⋯, then the action).</div>
+              <div class="con">The actions exist twice (icons for <code>sm+</code>, menu for phone), both calling the same handlers.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small–medium. <code>RecipeTable</code> + <code>RecipeRow</code>, using shadcn's <code>DropdownMenu</code>.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="table" value="Stacked cards" />
+            <div class="opt-title"><span class="letter">B</span>Stacked cards</div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="h">Manage recipes</div>
+                <div class="card">
+                  <div class="row"><b class="grow">Poffertjes</b><span class="pill-badge">Published</span></div>
+                  <div class="sub">Updated today</div>
+                  <div class="row" style="margin-top: 5px; gap: 5px">
+                    <span class="ic big">✎</span><span class="ic big">◌</span><span class="ic big">↗</span><span class="grow"></span><span class="ic big" style="color: var(--destructive)">🗑</span>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="row"><b class="grow">Spekpannenkoeken</b><span class="pill-badge">Published</span></div>
+                  <div class="sub">Updated today</div>
+                  <div class="row" style="margin-top: 5px; gap: 5px">
+                    <span class="ic big">✎</span><span class="ic big">◌</span><span class="ic big">↗</span><span class="grow"></span><span class="ic big" style="color: var(--destructive)">🗑</span>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="row"><b class="grow">Pom</b><span class="pill-badge">Published</span></div>
+                  <div class="sub">Updated 2 days ago</div>
+                  <div class="row" style="margin-top: 5px; gap: 5px">
+                    <span class="ic big">✎</span><span class="ic big">◌</span><span class="ic big">↗</span><span class="grow"></span><span class="ic big" style="color: var(--destructive)">🗑</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="sum">Below <code>sm</code>, each recipe becomes its own card with the title, status, update time and a row of four large action buttons.</p>
+            <div class="pc">
+              <div class="pro">Every action is one tap, with big targets.</div>
+              <div class="pro">The most "mobile-native" look.</div>
+              <div class="con">
+                Two layouts to keep in sync: a table for <code>sm+</code> and a card list for phones. Or CSS that un-tables the table, which strips table semantics from screen readers unless the roles
+                are put back.
+              </div>
+              <div class="con">Roughly three times taller per recipe, so a long list means a lot of scrolling. Research notes cards lose the at-a-glance comparison.</div>
+              <div class="con">The expand-for-details panel needs a new home inside the card.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> medium. A second rendering of the list.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="table" value="Sticky title column + sideways scroll" />
+            <div class="opt-title"><span class="letter">C</span>Sticky title column + sideways scroll</div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="h">Manage recipes</div>
+                <div class="tbl" style="position: relative">
+                  <div class="tr head"><span style="width: 92px; flex-shrink: 0">Title</span><span>Status</span><span style="margin-left: 14px">Updated</span></div>
+                  <div class="tr"><b style="width: 92px; flex-shrink: 0; box-shadow: 6px 0 6px -6px rgba(0, 0, 0, 0.4)">Poffertjes</b><span class="pill-badge">Published</span><span>Today</span></div>
+                  <div class="tr">
+                    <b style="width: 92px; flex-shrink: 0; box-shadow: 6px 0 6px -6px rgba(0, 0, 0, 0.4)">Spekpannenk…</b><span class="pill-badge">Published</span><span>Today</span>
+                  </div>
+                  <div class="tr"><b style="width: 92px; flex-shrink: 0; box-shadow: 6px 0 6px -6px rgba(0, 0, 0, 0.4)">Pom</b><span class="pill-badge">Published</span><span>2 days</span></div>
+                  <div class="tr">
+                    <b style="width: 92px; flex-shrink: 0; box-shadow: 6px 0 6px -6px rgba(0, 0, 0, 0.4)">Nasi goreng</b><span class="pill-badge draft">Draft</span><span>2 days</span>
+                  </div>
+                </div>
+                <div class="sub" style="text-align: right">scroll → for actions</div>
+              </div>
+            </div>
+            <p class="sum">Keep the wide table and its sideways scroll, but pin the title column so you always know which row you're on.</p>
+            <div class="pc">
+              <div class="pro">Smallest change: one <code>sticky left-0</code> column plus a shadow.</div>
+              <div class="con">The actions are still off-screen. You scroll sideways to reach edit or delete.</div>
+              <div class="con">Research: not recommended when there are more rows than fit on screen. It's easy to lose your place.</div>
+              <div class="con">A sideways scroll inside a page that scrolls vertically is fiddly with one thumb.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+        </div>
+      </section>
+
+      <!-- ============================================================ 3 · INGREDIENT ROWS -->
+      <section class="issue" id="ingr" data-sec="ingr" data-name="Ingredient rows">
+        <div class="issue-head">
+          <div>
+            <span class="tag">Admin · Wizard · A2</span>
+            <h2>The ingredient name gets one letter of space</h2>
+            <p>
+              Each row is a fixed grid: <code>5rem 5.5rem 1fr auto</code>, which is amount, unit, <i>name</i>, then ↑ ↓ ✕. The two fixed columns plus the three buttons use up a phone's width, so the
+              name field is <b>22px wide</b>. That's the field that matters most.
+            </p>
+            <div class="constraints">
+              <b>Constraints in the code</b>
+              <ul>
+                <li><code>RowControls</code> is <b>shared</b> with the Steps panel. Changing it (say, to a ⋯ menu) changes both lists unless you fork it.</li>
+                <li>Layout only: the sanitisers (<code>amountChars</code>, <code>digitsOnly</code>) and the "no <code>&lt;form&gt;</code> before Review" rule are untouched by every option below.</li>
+                <li>The column header row (Amount · Unit · Ingredient) only works when the fields line up in columns.</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="card">
+                  <div class="h" style="margin-bottom: 5px">Ingredients</div>
+                  <div class="row sub" style="font-weight: 700; margin-bottom: 3px"><span style="width: 44px">AMOUNT</span><span style="width: 48px">UNIT</span><span>INGR…</span></div>
+                  <div class="row" style="margin-bottom: 4px">
+                    <span class="inp" style="width: 44px">125</span><span class="inp" style="width: 48px">g</span><span class="inp bad-outline" style="width: 14px; padding: 0 3px">p</span
+                    ><span class="ic">↑</span><span class="ic">↓</span><span class="ic">✕</span>
+                  </div>
+                  <div class="row" style="margin-bottom: 4px">
+                    <span class="inp" style="width: 44px">125</span><span class="inp" style="width: 48px">g</span><span class="inp" style="width: 14px; padding: 0 3px">b</span><span class="ic">↑</span
+                    ><span class="ic">↓</span><span class="ic">✕</span>
+                  </div>
+                  <div class="row" style="margin-bottom: 4px">
+                    <span class="inp" style="width: 44px">7</span><span class="inp" style="width: 48px">g</span><span class="inp" style="width: 14px; padding: 0 3px">d</span><span class="ic">↑</span
+                    ><span class="ic">↓</span><span class="ic">✕</span>
+                  </div>
+                  <div class="row">
+                    <span class="inp" style="width: 44px">1</span><span class="inp" style="width: 48px">tbsp</span><span class="inp" style="width: 14px; padding: 0 3px">s</span
+                    ><span class="ic">↑</span><span class="ic">↓</span><span class="ic">✕</span>
+                  </div>
+                </div>
+              </div>
+              <span class="note-bad" style="left: 112px; top: 118px">22px</span>
+            </div>
+            <div class="today-cap">Today · rail removed</div>
+          </div>
+        </div>
+
+        <div class="options">
+          <label class="opt">
+            <input type="radio" name="ingr" value="Two lines per ingredient" />
+            <div class="opt-title"><span class="letter">A</span>Two lines per ingredient<span class="badge-rec">Recommended</span></div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="card">
+                  <div class="h" style="margin-bottom: 5px">Ingredients</div>
+                  <div style="border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-bottom: 5px">
+                    <div class="row" style="margin-bottom: 3px">
+                      <span class="inp" style="width: 44px">125</span><span class="inp" style="width: 48px">g</span><span class="grow"></span><span class="ic">↑</span><span class="ic">↓</span
+                      ><span class="ic">✕</span>
+                    </div>
+                    <span class="inp">plain flour</span>
+                  </div>
+                  <div style="border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-bottom: 5px">
+                    <div class="row" style="margin-bottom: 3px">
+                      <span class="inp" style="width: 44px">125</span><span class="inp" style="width: 48px">g</span><span class="grow"></span><span class="ic">↑</span><span class="ic">↓</span
+                      ><span class="ic">✕</span>
+                    </div>
+                    <span class="inp">buckwheat flour</span>
+                  </div>
+                  <div>
+                    <div class="row" style="margin-bottom: 3px">
+                      <span class="inp" style="width: 44px">7</span><span class="inp" style="width: 48px">g</span><span class="grow"></span><span class="ic">↑</span><span class="ic">↓</span
+                      ><span class="ic">✕</span>
+                    </div>
+                    <span class="inp">dried yeast</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="sum">
+              Below <code>sm</code>, each ingredient takes two lines: amount · unit · controls on top, the name across the full width underneath. It reads like the published list ("125 g / plain
+              flour"). Desktop stays one line.
+            </p>
+            <div class="pc">
+              <div class="pro">CSS only: <code>grid-template-areas</code> that switch at <code>sm</code>. Same inputs, same <code>RowControls</code>, no new state.</div>
+              <div class="pro">The name gets the full width, enough for "chicken drumsticks and thighs".</div>
+              <div class="pro">Reordering stays one tap.</div>
+              <div class="con">The list is about twice as tall. A 15-ingredient recipe is a long scroll.</div>
+              <div class="con">The column header row hides on phones, so the placeholders ("4", "ml", "bakbananen") have to carry the meaning.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small. <code>IngredientsPanel.tsx</code> only.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="ingr" value="One line, controls in a ⋯ menu" />
+            <div class="opt-title"><span class="letter">B</span>One line, controls in a ⋯ menu</div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="card">
+                  <div class="h" style="margin-bottom: 5px">Ingredients</div>
+                  <div class="row sub" style="font-weight: 700; margin-bottom: 3px"><span style="width: 34px">AMT</span><span style="width: 38px">UNIT</span><span>INGREDIENT</span></div>
+                  <div class="row" style="margin-bottom: 4px">
+                    <span class="inp" style="width: 34px">125</span><span class="inp" style="width: 38px">g</span><span class="inp grow">plain flour</span><span class="ic big">⋯</span>
+                  </div>
+                  <div class="row" style="margin-bottom: 4px">
+                    <span class="inp" style="width: 34px">125</span><span class="inp" style="width: 38px">g</span><span class="inp grow">buckwheat fl…</span
+                    ><span class="ic big" style="outline: 2px solid var(--primary)">⋯</span>
+                  </div>
+                  <div class="row" style="margin-bottom: 4px">
+                    <span class="inp" style="width: 34px">7</span><span class="inp" style="width: 38px">g</span><span class="inp grow">dried yeast</span><span class="ic big">⋯</span>
+                  </div>
+                  <div class="row"><span class="inp" style="width: 34px">1</span><span class="inp" style="width: 38px">tbsp</span><span class="inp grow">sugar</span><span class="ic big">⋯</span></div>
+                </div>
+              </div>
+              <div class="menu" style="right: 18px; top: 122px">
+                <div>↑ Move up</div>
+                <div>↓ Move down</div>
+                <div class="danger">✕ Remove</div>
+              </div>
+            </div>
+            <p class="sum">Keep one line. Below <code>sm</code>, amount and unit narrow a little and ↑ ↓ ✕ collapse into one ⋯ menu. That frees about 80px for the name.</p>
+            <div class="pc">
+              <div class="pro">Compact: the list stays one row per ingredient, and the column headers still make sense.</div>
+              <div class="con">The name is still only about 120px at 360. Long names get cut off while you type.</div>
+              <div class="con">Moving a row takes two taps instead of one. Reordering a long list gets tedious.</div>
+              <div class="con">Changes shared <code>RowControls</code>, so the Steps panel gets the menu too (this pairs with Step rows option C).</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small–medium. <code>RowControls</code> grows a menu variant.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="ingr" value="Summary rows, tap to edit" />
+            <div class="opt-title"><span class="letter">C</span>Summary rows, tap to edit</div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="card">
+                  <div class="h" style="margin-bottom: 5px">Ingredients</div>
+                  <div class="row" style="padding: 4px 0; border-bottom: 1px solid var(--border)"><b style="width: 40px">125 g</b><span class="grow">plain flour</span><span class="sub">›</span></div>
+                  <div style="padding: 5px; margin: 3px -3px; background: var(--muted); border-radius: 6px">
+                    <div class="row" style="margin-bottom: 3px">
+                      <span class="inp" style="width: 44px">125</span><span class="inp" style="width: 48px">g</span><span class="grow"></span><span class="ic">↑</span><span class="ic">↓</span
+                      ><span class="ic">✕</span>
+                    </div>
+                    <span class="inp">buckwheat flour</span>
+                    <div style="text-align: right; margin-top: 3px"><span class="btn out">Done</span></div>
+                  </div>
+                  <div class="row" style="padding: 4px 0; border-bottom: 1px solid var(--border)"><b style="width: 40px">7 g</b><span class="grow">dried yeast</span><span class="sub">›</span></div>
+                  <div class="row" style="padding: 4px 0"><b style="width: 40px">1 tbsp</b><span class="grow">sugar</span><span class="sub">›</span></div>
+                </div>
+              </div>
+            </div>
+            <p class="sum">Below <code>sm</code>, each ingredient shows as a read-only line like on the recipe page. Tapping one opens its fields in place. New rows open ready to type.</p>
+            <div class="pc">
+              <div class="pro">The list stays short and scannable. You see the whole recipe at a glance.</div>
+              <div class="pro">Full-width fields while editing.</div>
+              <div class="con">New open/closed state per row, plus focus handling when a row opens and closes. That's real client logic, not just layout.</div>
+              <div class="con">Every edit is one extra tap. The ✓ logic still sees every field, but an empty row that's collapsed is harder to spot.</div>
+              <div class="con">Phone and desktop behave differently, so there are two things to test.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> medium–large.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+        </div>
+      </section>
+
+      <!-- ============================================================ 4 · STEP ROWS -->
+      <section class="issue" id="steps" data-sec="steps" data-name="Step rows">
+        <div class="issue-head">
+          <div>
+            <span class="tag">Admin · Wizard · A4</span>
+            <h2>The step text is squeezed into a narrow column</h2>
+            <p>
+              Each step is three columns: number · text, note and photo · ↑ ↓ ✕. On a phone the text column gets about <b>160px</b>, so a two-line instruction turns into six lines and the note
+              placeholder gets cut off.
+            </p>
+            <div class="constraints">
+              <b>Constraints in the code</b>
+              <ul>
+                <li>Same shared <code>RowControls</code> as the ingredients. If you pick ⋯ for one list, the other probably follows.</li>
+                <li>
+                  <code>ImageField</code> is deliberately <i>inside</i> the text column "so it inherits whatever responsive behaviour the column already has". Widening the column widens the photo too.
+                </li>
+                <li>Rows are keyed by <code>step.id</code>, and photo write-backs use <code>replaceById</code>. Layout changes don't affect either.</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="card">
+                  <div class="h" style="margin-bottom: 5px">Method</div>
+                  <div class="row" style="align-items: flex-start; gap: 5px; margin-bottom: 6px">
+                    <span class="num">1</span>
+                    <div style="width: 96px; display: grid; gap: 3px" class="bad-outline">
+                      <span class="inp ta">Stir the yeast into the lukewarm milk.</span><span class="inp ph">Note (optional) — a w</span><span class="sub">▣ Add photo</span>
+                    </div>
+                    <span class="ic">↑</span><span class="ic">↓</span><span class="ic">✕</span>
+                  </div>
+                  <div class="row" style="align-items: flex-start; gap: 5px">
+                    <span class="num">2</span>
+                    <div style="width: 96px; display: grid; gap: 3px">
+                      <span class="inp ta">Mix both flours with the sugar and salt. Whisk in the milk and the egg until you have a smooth, fairly thin batter.</span
+                      ><span class="inp ph">Note (optional) — a w</span>
+                    </div>
+                    <span class="ic">↑</span><span class="ic">↓</span><span class="ic">✕</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="today-cap">Today · rail removed</div>
+          </div>
+        </div>
+
+        <div class="options">
+          <label class="opt">
+            <input type="radio" name="steps" value="Controls on the number's line" />
+            <div class="opt-title"><span class="letter">A</span>Controls on the number's line<span class="badge-rec">Recommended</span></div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="card">
+                  <div class="h" style="margin-bottom: 5px">Method</div>
+                  <div style="margin-bottom: 7px; display: grid; gap: 3px">
+                    <div class="row"><span class="num">1</span><span class="grow"></span><span class="ic">↑</span><span class="ic">↓</span><span class="ic">✕</span></div>
+                    <span class="inp ta">Stir the yeast into the lukewarm milk.</span><span class="inp ph">Note (optional) — a warning that belongs…</span><span class="sub">▣ Add photo</span>
+                  </div>
+                  <div style="display: grid; gap: 3px">
+                    <div class="row"><span class="num">2</span><span class="grow"></span><span class="ic">↑</span><span class="ic">↓</span><span class="ic">✕</span></div>
+                    <span class="inp ta">Mix both flours with the sugar and salt. Whisk in the milk and the egg until you have a smooth, fairly thin batter.</span
+                    ><span class="inp ph">Note (optional) — a warning that belongs…</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="sum">Below <code>sm</code>, the number and the ↑ ↓ ✕ share one header line per step, and the text, note and photo get the full width under it.</p>
+            <div class="pc">
+              <div class="pro">CSS only, and the controls stay one tap.</div>
+              <div class="pro">The header line ties the controls to the step number, so it's clear what "up" moves.</div>
+              <div class="pro">The photo picker gets the full width for free (see the <code>ImageField</code> note).</div>
+              <div class="con">One extra short line per step.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small. <code>StepsPanel.tsx</code> only.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="steps" value="Controls beside Add photo" />
+            <div class="opt-title"><span class="letter">B</span>Controls at the bottom, beside "Add photo"</div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="card">
+                  <div class="h" style="margin-bottom: 5px">Method</div>
+                  <div class="row" style="align-items: flex-start; gap: 5px; margin-bottom: 7px">
+                    <span class="num">1</span>
+                    <div class="grow" style="display: grid; gap: 3px">
+                      <span class="inp ta">Stir the yeast into the lukewarm milk.</span><span class="inp ph">Note (optional) — a warning…</span>
+                      <div class="row"><span class="sub">▣ Add photo</span><span class="grow"></span><span class="ic">↑</span><span class="ic">↓</span><span class="ic">✕</span></div>
+                    </div>
+                  </div>
+                  <div class="row" style="align-items: flex-start; gap: 5px">
+                    <span class="num">2</span>
+                    <div class="grow" style="display: grid; gap: 3px">
+                      <span class="inp ta">Mix both flours with the sugar and salt. Whisk in the milk and the egg until you have a smooth, fairly thin batter.</span
+                      ><span class="inp ph">Note (optional) — a warning…</span>
+                      <div class="row"><span class="sub">▣ Add photo</span><span class="grow"></span><span class="ic">↑</span><span class="ic">↓</span><span class="ic">✕</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="sum">Below <code>sm</code>, the ↑ ↓ ✕ move down to the "Add photo" line, which already has empty space to its right.</p>
+            <div class="pc">
+              <div class="pro">No extra line, so it's the most compact.</div>
+              <div class="con">The controls are at the end of the step, away from its number, so it's less clear which step they move.</div>
+              <div class="con">Once a step has a photo, that line holds a thumbnail with its own replace / remove buttons. Two sets of ✕ on one line invites a wrong tap.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small, but touches the <code>ImageField</code> row.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="steps" value="⋯ menu beside the number" />
+            <div class="opt-title"><span class="letter">C</span>⋯ menu beside the number</div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="card">
+                  <div class="h" style="margin-bottom: 5px">Method</div>
+                  <div class="row" style="align-items: flex-start; gap: 5px; margin-bottom: 7px">
+                    <div style="display: grid; gap: 3px; justify-items: center"><span class="num">1</span><span class="ic big">⋯</span></div>
+                    <div class="grow" style="display: grid; gap: 3px">
+                      <span class="inp ta">Stir the yeast into the lukewarm milk.</span><span class="inp ph">Note (optional) — a warning…</span><span class="sub">▣ Add photo</span>
+                    </div>
+                  </div>
+                  <div class="row" style="align-items: flex-start; gap: 5px">
+                    <div style="display: grid; gap: 3px; justify-items: center"><span class="num">2</span><span class="ic big" style="outline: 2px solid var(--primary)">⋯</span></div>
+                    <div class="grow" style="display: grid; gap: 3px">
+                      <span class="inp ta">Mix both flours with the sugar and salt. Whisk in the milk and the egg until you have a smooth, fairly thin batter.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="menu" style="left: 38px; top: 168px">
+                <div>↑ Move up</div>
+                <div>↓ Move down</div>
+                <div class="danger">✕ Remove step</div>
+              </div>
+            </div>
+            <p class="sum">Below <code>sm</code>, ↑ ↓ ✕ collapse into a ⋯ menu under the step number. The text column gets nearly the full width.</p>
+            <div class="pc">
+              <div class="pro">Wide text with no extra line.</div>
+              <div class="pro">Consistent with ingredient option B if you pick that one. Same <code>RowControls</code> menu variant.</div>
+              <div class="con">Reordering is two taps. Removal is hidden in a menu, which is safer against slips but slower.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small–medium. Shares the menu variant with ingredient option B.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+        </div>
+      </section>
+
+      <!-- ============================================================ 5 · STEPPER -->
+      <section class="issue" id="stepper" data-sec="stepper" data-name="Wizard stepper">
+        <div class="issue-head">
+          <div>
+            <span class="tag">Admin · Wizard · A6</span>
+            <h2>The stepper and banner fill the first screen</h2>
+            <p>
+              Below <code>sm</code> the stepper stacks its four steps vertically. Add the green "all complete" banner and it's about <b>340px</b> before the panel you're editing starts, roughly half
+              an iPhone screen, on every step.
+            </p>
+            <p>Research: full labelled steppers rarely fit on phones. The usual answer is a compact header with the current step's name and progress.</p>
+            <div class="constraints">
+              <b>Constraints in the code</b>
+              <ul>
+                <li>
+                  <b>The stepper is "the only place completeness is shown".</b> Each ✓ is that step's own <code>safeParse</code>, and nothing else may claim completeness. A design that drops the
+                  per-step ✓ needs them shown somewhere else, which this rule forbids, or it breaks the rule.
+                </li>
+                <li>In edit mode the stepper works as <b>tabs</b>: any step is one tap away, and a "changed" dot marks edited steps.</li>
+                <li>The banner is a shortcut to Review & Save, not news, on edit.</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="h">Editing "Poffertjes"</div>
+                <div class="card bad-outline" style="display: grid; gap: 7px">
+                  <div class="row">
+                    <span class="num ok">ⓘ</span>
+                    <div>
+                      <b>Details ✓</b>
+                      <div class="sub" style="color: var(--easy)">Complete</div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <span class="num on">⑂</span>
+                    <div>
+                      <b>Ingredients ✓</b>
+                      <div class="sub" style="color: var(--easy)">Complete</div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <span class="num ok">≡</span>
+                    <div>
+                      <b>Steps ✓</b>
+                      <div class="sub" style="color: var(--easy)">Complete</div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <span class="num">♨</span>
+                    <div>
+                      <b>Review &amp; Save</b>
+                      <div class="sub">Ready</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="banner bad-outline">✓ <span class="grow">All three sections are complete.</span><span class="btn">Review &amp; Save</span></div>
+                <div class="card">
+                  <div class="h">Ingredients</div>
+                  <div class="sub">…the panel finally starts here</div>
+                </div>
+              </div>
+            </div>
+            <div class="today-cap">Today · ≈340px of chrome</div>
+          </div>
+        </div>
+
+        <div class="options">
+          <label class="opt">
+            <input type="radio" name="stepper" value="One row of icons + current label" />
+            <div class="opt-title"><span class="letter">A</span>One row of icons + current label<span class="badge-rec">Recommended</span></div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="h">Editing "Poffertjes"</div>
+                <div class="card">
+                  <div class="stepper-row">
+                    <span class="num ok">✓</span><span class="conn ok"></span><span class="num on">⑂</span><span class="conn ok"></span><span class="num ok">✓</span><span class="conn ok"></span
+                    ><span class="num">♨</span>
+                  </div>
+                  <div style="text-align: center; margin-top: 5px"><b>Ingredients</b> <span style="color: var(--easy)">· Complete ✓</span></div>
+                </div>
+                <div class="banner">✓ <span class="grow">All complete</span><span class="btn">Review &amp; Save</span></div>
+                <div class="card">
+                  <div class="h">Ingredients</div>
+                  <div class="sub">At least one. Amount and unit are optional…</div>
+                  <div class="line" style="margin-top: 6px"></div>
+                  <div class="line" style="margin-top: 4px; width: 70%"></div>
+                </div>
+              </div>
+            </div>
+            <p class="sum">
+              Below <code>sm</code>, the four steps become one row of tappable circles with connectors (the desktop layout, shrunk). A green circle means complete ✓. Only the current step's name and
+              status show underneath. The banner shrinks to one line.
+            </p>
+            <div class="pc">
+              <div class="pro">Keeps the per-step ✓ <b>in the stepper</b>, so the completeness rule still holds.</div>
+              <div class="pro">Keeps one-tap jumping between steps, which edit mode's tabs rely on. The changed dot fits on a circle as it does today.</div>
+              <div class="pro">About 90px including the banner, down from about 340px.</div>
+              <div class="con">The other steps' names show only as icons. Each circle needs an <code>aria-label</code> for screen readers, and sighted users learn the icons.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small–medium. <code>Stepper.tsx</code> (it already has a one-row layout at <code>lg</code>) and the banner markup.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="stepper" value="'Step 2 of 4' + progress bar" />
+            <div class="opt-title"><span class="letter">B</span>"Step 2 of 4" + progress bar<span class="badge-warn">Breaks a rule</span></div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="h">Editing "Poffertjes"</div>
+                <div class="card">
+                  <div class="row"><b class="grow">Step 2 of 4 · Ingredients</b><span class="sub">Next: Steps</span></div>
+                  <div class="bar" style="margin-top: 5px"><i></i></div>
+                </div>
+                <div class="banner">✓ <span class="grow">All complete</span><span class="btn">Review &amp; Save</span></div>
+                <div class="card">
+                  <div class="h">Ingredients</div>
+                  <div class="sub">At least one. Amount and unit are optional…</div>
+                  <div class="line" style="margin-top: 6px"></div>
+                  <div class="line" style="margin-top: 4px; width: 70%"></div>
+                  <div class="line" style="margin-top: 4px; width: 85%"></div>
+                </div>
+              </div>
+            </div>
+            <p class="sum">The common phone pattern: a text line and a thin bar. Navigation is the panel's own Back / Next.</p>
+            <div class="pc">
+              <div class="pro">The smallest option (about 50px), and the one people know best from phone forms.</div>
+              <div class="con"><b>Drops the per-step ✓</b>, which the stepper must show by a documented rule. You'd no longer see which step is incomplete without visiting it.</div>
+              <div class="con">Drops one-tap jumping. On edit you'd tap Next / Back through steps to reach one, which breaks the "stepper as tabs" decision.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small, but it reopens two recorded decisions.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="stepper" value="Collapsible 'Step 2 of 4 ▾'" />
+            <div class="opt-title"><span class="letter">C</span>Collapsible "Step 2 of 4 ▾"</div>
+            <div class="phone short">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="h">Editing "Poffertjes"</div>
+                <div class="card">
+                  <div class="row"><span class="num on">⑂</span><b class="grow">Step 2 of 4 · Ingredients</b><span class="sub">3/3 ✓ ▾</span></div>
+                </div>
+                <div class="banner">✓ <span class="grow">All complete</span><span class="btn">Review &amp; Save</span></div>
+                <div class="card">
+                  <div class="h">Ingredients</div>
+                  <div class="sub">At least one. Amount and unit are optional…</div>
+                  <div class="line" style="margin-top: 6px"></div>
+                  <div class="line" style="margin-top: 4px; width: 70%"></div>
+                  <div class="line" style="margin-top: 4px; width: 85%"></div>
+                </div>
+              </div>
+            </div>
+            <p class="sum">One compact line with a summary ("3/3 ✓"). Tapping it opens today's full list, ✓ and dots included.</p>
+            <div class="pc">
+              <div class="pro">Compact, and the full detail is one tap away. The rule holds while it's open.</div>
+              <div class="con">The ✓s are hidden by default. "3/3 ✓" is a summary, and a second "complete" signal next to the real ones is exactly what the rule warns against.</div>
+              <div class="con">Jumping to a step takes two taps. Adds open/closed state.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> medium.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+        </div>
+      </section>
+
+      <!-- ============================================================ 6 · PILL -->
+      <section class="issue" id="pill" data-sec="pill" data-name="Recipe page pill">
+        <div class="issue-head">
+          <div>
+            <span class="tag pub">Public · recipe page · P1</span>
+            <h2>The floating pill covers the stats on the first screen</h2>
+            <p>
+              The Ingredients · Method · ↑ pill is <code>sticky bottom-5</code> for the <i>whole article</i>, so it floats from the first pixel. At 390×844 it lands right on the stat bar, hiding total
+              time and servings, the first thing a visitor looks for.
+            </p>
+            <p>Both phone mockups below include the settled 2×2 stat bar.</p>
+            <div class="constraints">
+              <b>Constraints in the code</b>
+              <ul>
+                <li>
+                  Recipe-detail <b>decision 9</b> chose the floating pill over a sticky sub-bar so it "never competes with the navbar", and as "the form that still works when the phone layout is
+                  done".
+                </li>
+                <li>Decision 14 jotted "the pill hidden" in its phone to-do list, so hiding it is already on the record as a possibility.</li>
+                <li><code>RecipeArticle</code> is a server component and adds no client code on purpose. The pill is plain anchors that work with JavaScript off.</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="phone">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="r-title">Surinaamse roti met kip</div>
+                <div class="sub" style="font-size: 9px">Thin flatbreads filled with spiced split peas, served with masala chicken…</div>
+                <div>
+                  <div class="photo" style="height: 170px"></div>
+                  <div class="stats four bad-outline">
+                    <div>2 h<br />30<small>TOTAL</small></div>
+                    <div>1 h<small>PREP</small></div>
+                    <div>1 h 30<small>COOKING</small></div>
+                    <div>6<small>SERVES</small></div>
+                  </div>
+                </div>
+              </div>
+              <div class="fpill" style="bottom: 52px"><span>☰ Ingredients</span><span>♨ Method</span><span>↑</span></div>
+            </div>
+            <div class="today-cap">Today · 390×844 first screen</div>
+          </div>
+        </div>
+
+        <div class="options">
+          <label class="opt">
+            <input type="radio" name="pill" value="Appear at the Ingredients card (CSS only)" />
+            <div class="opt-title"><span class="letter">A</span>Appear when Ingredients comes into view<span class="badge-rec">Recommended</span></div>
+            <div class="twin">
+              <figure>
+                <div class="phone mini">
+                  <div class="pnav" style="height: 20px"><span class="logo" style="width: 11px; height: 11px"></span><span class="ln" style="font-size: 6px">Home Recipes</span></div>
+                  <div class="scr" style="padding: 6px; gap: 4px">
+                    <div class="r-title" style="font-size: 11px">Surinaamse roti met kip</div>
+                    <div>
+                      <div class="photo" style="height: 78px"></div>
+                      <div class="stats two">
+                        <div>2 h 30<small>TOTAL</small></div>
+                        <div>1 h<small>PREP</small></div>
+                        <div>1 h 30<small>COOKING</small></div>
+                        <div>6<small>SERVES</small></div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="note-good" style="left: 20px; bottom: 8px; font-size: 6.5px">no pill yet</span>
+                </div>
+                <figcaption>First screen</figcaption>
+              </figure>
+              <figure>
+                <div class="phone mini">
+                  <div class="pnav" style="height: 20px"><span class="logo" style="width: 11px; height: 11px"></span><span class="ln" style="font-size: 6px">Home Recipes</span></div>
+                  <div class="scr" style="padding: 6px; gap: 4px">
+                    <div>
+                      <div class="stats two" style="border-radius: 6px; border-top: 1px solid var(--border)">
+                        <div>2 h 30<small>TOTAL</small></div>
+                        <div>1 h<small>PREP</small></div>
+                        <div>1 h 30<small>COOKING</small></div>
+                        <div>6<small>SERVES</small></div>
+                      </div>
+                    </div>
+                    <div class="card" style="padding: 5px">
+                      <b>☰ Ingredients</b>
+                      <div class="line" style="margin-top: 4px"></div>
+                      <div class="line" style="margin-top: 3px"></div>
+                      <div class="line" style="margin-top: 3px"></div>
+                      <div class="line" style="margin-top: 3px; width: 70%"></div>
+                      <div class="line" style="margin-top: 3px"></div>
+                    </div>
+                  </div>
+                  <div class="fpill" style="font-size: 6px; bottom: 8px"><span>☰ Ingr.</span><span>♨ Method</span><span>↑</span></div>
+                </div>
+                <figcaption>Reaching Ingredients</figcaption>
+              </figure>
+            </div>
+            <p class="sum">
+              Wrap the Ingredients and Method cards in one box and put the pill at the end of <i>that</i> box. A sticky element can't leave its box, so the pill only starts floating once the
+              Ingredients card is on screen.
+            </p>
+            <div class="pc">
+              <div class="pro">Pure CSS, a structural move of one element. No JavaScript, still plain anchors, and it fits <code>RecipeArticle</code>'s "no client code" rule.</div>
+              <div class="pro">Keeps decision 9's pill on every screen size, including desktop, where it also stops covering the hero.</div>
+              <div class="pro">Works in every browser that supports <code>position: sticky</code>, so no version caveats.</div>
+              <div class="con">The pill isn't there on the first screen. That's fine: you're already at the top, and the jump links are for later.</div>
+            </div>
+            <div class="cost">
+              <b>Effort:</b> small. One wrapper <code>div</code> in <code>RecipeArticle.tsx</code>, and a re-check that the pill still rests below the last step (the <code>pb-10</code> note).
+            </div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="pill" value="Hide the pill on phones" />
+            <div class="opt-title"><span class="letter">B</span>Hide the pill on phones</div>
+            <div class="phone">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="r-title">Surinaamse roti met kip</div>
+                <div class="sub" style="font-size: 9px">Thin flatbreads filled with spiced split peas, served with masala chicken…</div>
+                <div>
+                  <div class="photo" style="height: 150px"></div>
+                  <div class="stats two">
+                    <div>2 h 30<small>TOTAL</small></div>
+                    <div>1 h<small>PREP</small></div>
+                    <div>1 h 30<small>COOKING</small></div>
+                    <div>6<small>SERVES</small></div>
+                  </div>
+                </div>
+                <div class="card">
+                  <b>☰ Ingredients</b>
+                  <div class="line" style="margin-top: 5px"></div>
+                </div>
+              </div>
+            </div>
+            <p class="sum"><code>hidden sm:flex</code> on the pill. This is what decision 14's phone note sketched.</p>
+            <div class="pc">
+              <div class="pro">One class. Nothing floats over anything on a phone.</div>
+              <div class="con">Phones lose "jump to Method". That's the place it helps most: mid-recipe, hands busy, scrolling past a long ingredient list.</div>
+              <div class="con">Goes against decision 9's own reason for choosing the pill ("still works when the phone layout is done").</div>
+            </div>
+            <div class="cost"><b>Effort:</b> trivial.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="pill" value="Fade in on scroll (scroll-driven animation)" />
+            <div class="opt-title"><span class="letter">C</span>Fade in after scrolling (scroll-driven CSS)</div>
+            <div class="phone">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="r-title">Surinaamse roti met kip</div>
+                <div class="sub" style="font-size: 9px">Thin flatbreads filled with spiced split peas, served with masala chicken…</div>
+                <div>
+                  <div class="photo" style="height: 150px"></div>
+                  <div class="stats two">
+                    <div>2 h 30<small>TOTAL</small></div>
+                    <div>1 h<small>PREP</small></div>
+                    <div>1 h 30<small>COOKING</small></div>
+                    <div>6<small>SERVES</small></div>
+                  </div>
+                </div>
+              </div>
+              <div class="fpill" style="opacity: 0.25; bottom: 14px"><span>☰ Ingredients</span><span>♨ Method</span><span>↑</span></div>
+              <span class="note-good" style="right: 12px; bottom: 42px">fades in as you scroll</span>
+            </div>
+            <p class="sum">Keep the pill where it is, but drive its opacity with <code>animation-timeline: scroll()</code>, so it's invisible at the top and fades in after the first screenful.</p>
+            <div class="pc">
+              <div class="pro">A nice touch, still no JavaScript.</div>
+              <div class="con">Needs Safari 26+ / Firefox 159+ (Chrome since 115). Older iPhones ignore it and show the pill from the start, which is today's bug.</div>
+              <div class="con">An invisible pill still takes clicks unless you also toggle <code>pointer-events</code>, which more animation CSS can do but is easy to get wrong.</div>
+              <div class="con">Same visible result as option A, but with more CSS and a browser-version caveat.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small–medium.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+
+          <label class="opt">
+            <input type="radio" name="pill" value="Icon-only mini pill on phones" />
+            <div class="opt-title"><span class="letter">D</span>Icon-only mini pill on phones</div>
+            <div class="phone">
+              <div class="pnav"><span class="logo"></span><span class="ln">Home</span><span class="ln">Recipes</span><span class="ln">Admin</span><span class="icons">☼ ☺</span></div>
+              <div class="scr">
+                <div class="r-title">Surinaamse roti met kip</div>
+                <div class="sub" style="font-size: 9px">Thin flatbreads filled with spiced split peas, served with masala chicken…</div>
+                <div>
+                  <div class="photo" style="height: 150px"></div>
+                  <div class="stats two">
+                    <div>2 h 30<small>TOTAL</small></div>
+                    <div>1 h<small>PREP</small></div>
+                    <div>1 h 30<small>COOKING</small></div>
+                    <div>6<small>SERVES</small></div>
+                  </div>
+                </div>
+              </div>
+              <div class="fpill icons" style="left: auto; right: 10px; transform: none; bottom: 60px"><span>☰</span><span>♨</span><span>↑</span></div>
+            </div>
+            <p class="sum">Below <code>sm</code>, the pill drops its words and moves to the bottom-right corner as three icons.</p>
+            <div class="pc">
+              <div class="pro">Covers much less, and stays available everywhere.</div>
+              <div class="con">Still covers <i>something</i>. With the 2×2 stat bar the corner lands on "Serves".</div>
+              <div class="con">The icons alone (☰ / chef's hat) are less clear than "Ingredients" / "Method". The labels move to <code>aria-label</code> only.</div>
+            </div>
+            <div class="cost"><b>Effort:</b> small.</div>
+            <div class="picked-note">✓ Picked</div>
+          </label>
+        </div>
+      </section>
+
+      <!-- ============================================================ SETTLED -->
+      <section class="issue" id="settled">
+        <span class="tag">No choice needed</span>
+        <h2 style="margin: 0 0 4px; font-size: 22px">Settled fixes</h2>
+        <p style="margin: 0; color: var(--muted-fg); max-width: 75ch">These have one obvious fix, or the decision was already made, so they're listed here and not offered as options.</p>
+        <div class="settled">
+          <table>
+            <tr>
+              <th>#</th>
+              <th>Problem</th>
+              <th>Fix</th>
+            </tr>
+            <tr>
+              <td>P2</td>
+              <td>Stat bar cramped at 360px: "2 h 30" breaks onto two lines, labels are 9px.</td>
+              <td><code>grid-cols-2 sm:grid-cols-4</code> on the stat bar (already chosen in recipe-detail decision 14), and labels raised to about 11px.</td>
+            </tr>
+            <tr>
+              <td>P3</td>
+              <td>Footer social icons are 18×24px tap targets.</td>
+              <td>Padding to at least 24×24, ideally 44×44, keeping the icon size.</td>
+            </tr>
+            <tr>
+              <td>P4 · A5</td>
+              <td>Inputs drop to 14px from <code>md</code> up (iPad zoom-on-focus). The tag input is 14px everywhere and 20px tall.</td>
+              <td>
+                Keep 16px where the zoom happens. <code>components/ui/input.tsx</code> is generated shadcn, so override at the call sites (<code>md:text-base</code>) or regenerate deliberately rather
+                than hand-edit. Give the tag input <code>text-base</code> and a taller hit area.
+              </td>
+            </tr>
+            <tr>
+              <td>A7</td>
+              <td>Table sort buttons are 20px tall.</td>
+              <td><code>min-h-6</code> or more padding on <code>SortableHead</code>'s button.</td>
+            </tr>
+            <tr>
+              <td>—</td>
+              <td>Not yet tested: dark mode, landscape, <code>CropDialog</code> with a finger, iPhone safe areas.</td>
+              <td>A real-device pass after the fixes above.</td>
+            </tr>
+          </table>
+        </div>
+      </section>
+
+      <div class="sources">
+        <b>Research behind the options:</b>
+        <a href="https://www.nngroup.com/articles/mobile-tables/">NN/g: Mobile tables</a> ·
+        <a href="https://smashingmagazine.com/2022/12/accessible-front-end-patterns-responsive-tables-part1">Smashing: Accessible responsive tables</a> ·
+        <a href="https://designsystem.morningstar.com/legacy/v/2.34.0/ux-patterns/responsive-data-tables.html">Morningstar: Responsive data tables</a> ·
+        <a href="https://uxdesign.cc/how-to-design-data-tables-for-phones-7ed6b04da10">UX Collective: Data tables for phones</a> ·
+        <a href="https://www.nngroup.com/articles/mobile-navigation-patterns/">NN/g: Mobile navigation patterns</a> ·
+        <a href="https://smashingmagazine.com/2017/05/basic-patterns-mobile-navigation">Smashing: Basic patterns for mobile navigation</a> ·
+        <a href="https://meta.discourse.org/t/new-shared-reordering-controls-for-lists/414613">Discourse: Shared reordering controls</a> ·
+        <a href="https://uxmovement.com/mobile/how-to-display-steppers-on-mobile-forms/">UX Movement: Steppers on mobile forms</a> ·
+        <a href="https://design.visa.com/patterns/wizard">Visa: Wizard pattern</a> ·
+        <a href="https://www.patternfly.org/components/progress-stepper/design-guidelines">PatternFly: Progress stepper</a> ·
+        <a href="https://www.webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css/">WebKit: Scroll-driven animations</a> ·
+        <a href="https://infoq.com/news/2026/12/firefox-159-scroll-animations">InfoQ: Firefox 159 scroll animations</a>
+      </div>
+    </main>
+
+    <div class="summary" role="region" aria-label="Your picks">
+      <div class="in">
+        <ol id="picks"></ol>
+        <button type="button" class="ghost" id="reset">Clear</button>
+        <button type="button" id="copy">Copy picks</button>
+      </div>
+    </div>
+
+    <script>
+      const KEY = "mobile-fix-picks-v1";
+      const sections = [...document.querySelectorAll("section.issue[data-sec]")];
+      const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+
+      for (const [name, value] of Object.entries(saved)) {
+        const input = document.querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+        if (input) input.checked = true;
+      }
+
+      function letterOf(input) {
+        return input.closest("label").querySelector(".letter").textContent;
+      }
+
+      function render() {
+        const picks = document.getElementById("picks");
+        picks.innerHTML = "";
+        sections.forEach((section, i) => {
+          const key = section.dataset.sec;
+          const checked = section.querySelector(`input[name="${key}"]:checked`);
+          const li = document.createElement("li");
+          li.className = checked ? "" : "none";
+          li.innerHTML = `${i + 1} · ${section.dataset.name}: ` + (checked ? `<b>${letterOf(checked)} — ${checked.value}</b>` : "not chosen");
+          picks.appendChild(li);
+          const link = document.querySelector(`#jump a[data-sec="${key}"]`);
+          if (link) link.classList.toggle("done", !!checked);
+        });
+      }
+
+      document.addEventListener("change", (event) => {
+        if (event.target.matches("label.opt input")) {
+          saved[event.target.name] = event.target.value;
+          localStorage.setItem(KEY, JSON.stringify(saved));
+          render();
+        }
+      });
+
+      document.getElementById("reset").addEventListener("click", () => {
+        localStorage.removeItem(KEY);
+        for (const k of Object.keys(saved)) delete saved[k];
+        document.querySelectorAll("label.opt input").forEach((input) => (input.checked = false));
+        render();
+      });
+
+      document.getElementById("copy").addEventListener("click", async (event) => {
+        const lines = sections.map((section, i) => {
+          const checked = section.querySelector(`input[name="${section.dataset.sec}"]:checked`);
+          return `${i + 1}. ${section.dataset.name}: ${checked ? `${letterOf(checked)} — ${checked.value}` : "(not chosen)"}`;
+        });
+        const text = "Mobile fix picks:\n" + lines.join("\n");
+        const button = event.currentTarget;
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = "Copied ✓";
+        } catch {
+          window.prompt("Copy your picks:", text);
+        }
+        setTimeout(() => (button.textContent = "Copy picks"), 1600);
+      });
+
+      render();
+    </script>
+  </body>
+</html>
