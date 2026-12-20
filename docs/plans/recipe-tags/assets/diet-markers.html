@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vegetarian &amp; vegan markers — UI options</title>
+    <style>
+      /* Light tokens copied from :root in app/globals.css (2026-12-19), plus the two proposed diet tokens. */
+      :root {
+        --background: oklch(0.98 0.016 73.684);
+        --foreground: oklch(0.147 0.004 49.25);
+        --card: oklch(1 0 0);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-foreground: oklch(0.9851 0 0);
+        --muted-foreground: oklch(0.437 0.034 65);
+        --border: oklch(0.9219 0 0);
+        --ring: oklch(0.709 0 0);
+        --sidebar: oklch(0.965 0.014 73.684);
+        --difficulty-easy: oklch(0.45 0.13 150);
+        --difficulty-easy-bg: oklch(0.93 0.06 150);
+        --difficulty-medium: oklch(0.52 0.14 55);
+        --difficulty-medium-bg: oklch(0.94 0.06 65);
+        --difficulty-hard: oklch(0.51 0.19 25);
+        --difficulty-hard-bg: oklch(0.94 0.05 25);
+        --paper: oklch(0.985 0.02 85);
+        --paper-ink: oklch(0.38 0.15 262);
+        --paper-muted: oklch(0.48 0.02 70);
+        --paper-accent: oklch(0.52 0.15 56);
+        --paper-red: oklch(0.55 0.2 25);
+        --paper-rule: oklch(0.82 0.035 70 / 0.8);
+        --album-page: oklch(0.873 0.034 77.6);
+        --album-texture: repeating-linear-gradient(78deg, oklch(0.45 0.08 70 / 0.045) 0 1px, transparent 1px 7px), repeating-linear-gradient(-66deg, oklch(1 0 0 / 0.12) 0 1px, transparent 1px 11px);
+        --album-ink: oklch(0.306 0.029 62);
+        --album-pen: oklch(0.342 0.129 269.2);
+        --album-print: oklch(0.25 0.025 60);
+        --album-shadow: oklch(0.35 0.06 60 / 0.3);
+        --tape-yellow: oklch(0.871 0.146 92);
+        /* PROPOSED. Yellower than --difficulty-easy (hue 150) on purpose, so "easy" and "vegetarian" don't read as one signal. */
+        --diet-veg: oklch(0.56 0.15 128);
+        --diet-veg-bg: oklch(0.94 0.07 125);
+        --diet-vegan: oklch(0.44 0.12 138);
+        --diet-vegan-bg: oklch(0.92 0.06 135);
+        --font-sans: "Alan Sans", "Segoe UI", system-ui, sans-serif;
+        --font-hand: "Kalam", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+        --font-serif: "Fraunces", Georgia, serif;
+        --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+        --shadow-lg: 0 12px 32px -12px oklch(0 0 0 / 0.28), 0 4px 10px -4px oklch(0 0 0 / 0.1);
+        --fg5: color-mix(in oklch, var(--foreground) 5%, transparent);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background: var(--sidebar);
+        color: var(--foreground);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      :focus-visible {
+        outline: 3px solid color-mix(in oklch, var(--ring) 55%, transparent);
+        outline-offset: 1px;
+      }
+      .ic {
+        display: block;
+        flex: none;
+      }
+      .muted {
+        color: var(--muted-foreground);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 13px;
+        border: 1px solid transparent;
+        white-space: nowrap;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      .btn-outline {
+        background: var(--card);
+        border-color: var(--border);
+      }
+
+      /* ---------- explorer chrome ---------- */
+      .top {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 22px 28px 0;
+      }
+      .top h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      .top .sub {
+        margin: 4px 0 0;
+        color: var(--muted-foreground);
+        max-width: 900px;
+      }
+      .topbar {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 0;
+        font-size: 13px;
+        flex-wrap: wrap;
+      }
+      .layout {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 20px 28px 48px;
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      .side {
+        position: sticky;
+        top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .side h2 {
+        margin: 6px 0 0;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted-foreground);
+      }
+      .opt {
+        text-align: left;
+        width: 100%;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 14px;
+        padding: 10px 12px;
+        display: grid;
+        grid-template-columns: 26px 1fr;
+        gap: 2px 10px;
+      }
+      .opt:hover {
+        border-color: var(--ring);
+      }
+      .opt[aria-pressed="true"] {
+        border-color: var(--foreground);
+        box-shadow: 0 0 0 1px var(--foreground);
+      }
+      .opt .k {
+        grid-row: span 2;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        background: var(--fg5);
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .opt[aria-pressed="true"] .k {
+        background: var(--foreground);
+        color: var(--background);
+      }
+      .opt .name {
+        font-weight: 650;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .opt .blurb {
+        font-size: 12.5px;
+        color: var(--muted-foreground);
+      }
+      .mine {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--difficulty-easy);
+        background: var(--difficulty-easy-bg);
+        padding: 1px 7px;
+        border-radius: 999px;
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px 14px;
+      }
+      .panel h3 {
+        margin: 0 0 6px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--muted-foreground);
+      }
+      .panel ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .panel li {
+        margin: 3px 0;
+      }
+      .pros li::marker {
+        content: "+  ";
+        color: var(--difficulty-easy);
+        font-weight: 700;
+      }
+      .cons li::marker {
+        content: "–  ";
+        color: var(--difficulty-hard);
+        font-weight: 700;
+      }
+      .seg {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--fg5);
+        gap: 2px;
+      }
+      .seg button {
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 550;
+        color: var(--muted-foreground);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--card);
+        color: var(--foreground);
+        box-shadow: 0 1px 2px oklch(0 0 0 / 0.12);
+      }
+      .stage {
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+        min-width: 0;
+      }
+      .sechead {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+      .sechead h2 {
+        margin: 0;
+        font-size: 15px;
+      }
+      .sechead .route {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--paper-accent);
+        margin-left: 8px;
+      }
+      .kraft {
+        background: var(--album-page);
+        background-image: var(--album-texture);
+        border-radius: 18px;
+        border: 1px solid oklch(0 0 0 / 0.06);
+      }
+
+      /* ---------- recipe card (RecipeCardFace + CARD_FRAME) ---------- */
+      .frame {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        border-radius: 4px;
+        box-shadow: 0 8px 10px -2px rgb(0 0 0 / 0.16);
+        width: 100%;
+      }
+      .face {
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        border-radius: 4px;
+        background: var(--paper);
+        padding: 16px;
+        color: var(--paper-muted);
+      }
+      .face::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border-radius: 4px;
+        border: 3px double color-mix(in oklch, var(--paper-accent) 70%, transparent);
+        pointer-events: none;
+      }
+      .photo {
+        aspect-ratio: 1;
+        border-radius: 2px;
+        width: 100%;
+        position: relative;
+      }
+      .ruled {
+        padding: 0 6px;
+        margin-top: 10px;
+        background: repeating-linear-gradient(to bottom, transparent 0 23px, var(--paper-rule) 23px 24px, transparent 24px 30px);
+      }
+      .ruled h3 {
+        margin: 0;
+        font-family: var(--font-hand);
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 30px;
+        color: var(--paper-ink);
+      }
+      .rlabel {
+        font-family: var(--font-sans);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--paper-accent);
+        margin-right: 7px;
+        vertical-align: 3px;
+      }
+      .ruled p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 30px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .meta {
+        margin-top: 10px;
+        padding: 0 6px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        font-size: 13px;
+      }
+      .meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tab {
+        position: absolute;
+        top: -22px;
+        right: 18px;
+        z-index: -1;
+        height: 26px;
+        border-radius: 8px 8px 0 0;
+        border: 1px solid;
+        border-bottom: 0;
+        padding: 0 12px;
+        font-size: 10.5px;
+        line-height: 24px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .tab.easy {
+        background: var(--difficulty-easy-bg);
+        color: var(--difficulty-easy);
+      }
+      .tab.medium {
+        background: var(--difficulty-medium-bg);
+        color: var(--difficulty-medium);
+      }
+      .tab.hard {
+        background: var(--difficulty-hard-bg);
+        color: var(--difficulty-hard);
+      }
+      .tab.diet {
+        right: auto;
+        left: 18px;
+      }
+      .tab.veg {
+        background: var(--diet-veg-bg);
+        color: var(--diet-veg);
+      }
+      .tab.vegan {
+        background: var(--diet-vegan-bg);
+        color: var(--diet-vegan);
+      }
+      .washi {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        width: 96px;
+        height: 25px;
+        transform: translateX(-50%) rotate(-3deg);
+        background: color-mix(in oklch, var(--primary) 60%, transparent);
+        z-index: 2;
+        pointer-events: none;
+        clip-path: polygon(3% 0, 97% 4%, 100% 30%, 96% 55%, 100% 82%, 97% 100%, 2% 96%, 0 70%, 4% 45%, 0 18%);
+      }
+      .rank {
+        position: absolute;
+        top: 9px;
+        right: 10px;
+        border-radius: 4px;
+        background: var(--paper);
+        padding: 3px 4px 4px;
+        text-align: center;
+        font-family: var(--font-serif);
+        font-size: 24px;
+        line-height: 0.95;
+        font-weight: 700;
+        color: var(--paper-accent);
+        z-index: 3;
+      }
+      .rank small {
+        display: block;
+        font-size: 13px;
+        color: var(--paper-red);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 40px 26px;
+        padding: 34px 28px 32px;
+      }
+      .grid .frame:nth-child(3n + 1) {
+        transform: rotate(-0.8deg);
+      }
+      .grid .frame:nth-child(3n + 2) {
+        transform: rotate(0.7deg);
+      }
+      .grid .frame:nth-child(3n) {
+        transform: rotate(-0.3deg);
+      }
+      .hand {
+        display: flex;
+        justify-content: center;
+        padding: 64px 20px 56px;
+      }
+      .hand .frame {
+        width: 220px;
+        flex: none;
+        margin: 0 -26px;
+      }
+      .hand .frame:nth-child(1) {
+        transform: rotate(-9deg) translateY(18px);
+        z-index: 3;
+      }
+      .hand .frame:nth-child(2) {
+        transform: rotate(0.8deg);
+        z-index: 2;
+      }
+      .hand .frame:nth-child(3) {
+        transform: rotate(9deg) translateY(18px);
+        z-index: 1;
+      }
+
+      /* ---------- markers ---------- */
+      .sticker {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 50px;
+        transform: rotate(-12deg);
+        z-index: 3;
+        pointer-events: none;
+      }
+      .stamp {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        width: 76px;
+        transform: rotate(-13deg);
+        z-index: 3;
+        mix-blend-mode: multiply;
+        opacity: 0.88;
+        pointer-events: none;
+      }
+      .stamp.veg {
+        color: var(--diet-veg);
+      }
+      .stamp.vegan {
+        color: var(--diet-vegan);
+      }
+      .dline {
+        font-weight: 650;
+      }
+      .dline.veg {
+        color: var(--diet-veg);
+      }
+      .dline.vegan {
+        color: var(--diet-vegan);
+      }
+      .dbadge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .dbadge.veg {
+        background: var(--diet-veg-bg);
+        color: var(--diet-veg);
+        border-color: color-mix(in oklch, var(--diet-veg) 30%, transparent);
+      }
+      .dbadge.vegan {
+        background: var(--diet-vegan-bg);
+        color: var(--diet-vegan);
+        border-color: color-mix(in oklch, var(--diet-vegan) 30%, transparent);
+      }
+      .diffbadge {
+        display: inline-flex;
+        align-items: center;
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: capitalize;
+      }
+      .diffbadge.easy {
+        background: var(--difficulty-easy-bg);
+        color: var(--difficulty-easy);
+        border-color: color-mix(in oklch, var(--difficulty-easy) 30%, transparent);
+      }
+      .diffbadge.medium {
+        background: var(--difficulty-medium-bg);
+        color: var(--difficulty-medium);
+        border-color: color-mix(in oklch, var(--difficulty-medium) 30%, transparent);
+      }
+
+      /* ---------- filter bar ---------- */
+      .fbar {
+        position: relative;
+        display: flex;
+        gap: 10px;
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 22px 28px 0;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .sbox {
+        flex: 1;
+        min-width: 220px;
+        height: 44px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 15px;
+        color: var(--muted-foreground);
+      }
+      .fbtn {
+        height: 44px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        padding: 0 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .fbtn[aria-expanded="true"] {
+        border-color: var(--foreground);
+      }
+      .cnt {
+        min-width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-size: 12px;
+        display: grid;
+        place-items: center;
+        padding: 0 6px;
+      }
+      .pill {
+        height: 44px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        padding: 0 15px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .pill.on.veg {
+        background: var(--diet-veg);
+        border-color: var(--diet-veg);
+        color: white;
+      }
+      .pill.on.vegan {
+        background: var(--diet-vegan);
+        border-color: var(--diet-vegan);
+        color: white;
+      }
+      .pill:not(.on).veg .ic {
+        color: var(--diet-veg);
+      }
+      .pill:not(.on).vegan .ic {
+        color: var(--diet-vegan);
+      }
+      .fpop {
+        position: absolute;
+        z-index: 20;
+        top: calc(100% + 8px);
+        right: 28px;
+        width: 360px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: var(--shadow-lg);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        text-align: left;
+      }
+      .glabel {
+        font-size: 11.5px;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted-foreground);
+        margin-bottom: 9px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .glabel span {
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 500;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        font-weight: 500;
+      }
+      .chip.on {
+        background: var(--foreground);
+        color: var(--background);
+        border-color: var(--foreground);
+      }
+      .chip .lf.veg {
+        color: var(--diet-veg);
+      }
+      .chip .lf.vegan {
+        color: var(--diet-vegan);
+      }
+      .chip.on .lf {
+        color: inherit;
+      }
+      .ghost {
+        opacity: 0.45;
+      }
+      .radio {
+        display: flex;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .radio button {
+        flex: 1;
+        height: 34px;
+        border-radius: 999px;
+        font-weight: 550;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .radio button[aria-checked="true"] {
+        background: var(--foreground);
+        color: var(--background);
+      }
+      .resline {
+        padding: 14px 28px 0;
+        text-align: center;
+        color: var(--album-ink);
+        font-size: 14px;
+      }
+
+      /* ---------- detail header ---------- */
+      .detail {
+        padding: 46px 28px 40px;
+      }
+      .dcol {
+        max-width: 768px;
+        margin: 0 auto;
+        position: relative;
+      }
+      .dcol h1 {
+        margin: 0 0 14px;
+        font-size: 46px;
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .dcol p {
+        margin: 0 0 20px;
+        max-width: 60ch;
+        font-size: 17.5px;
+        line-height: 1.6;
+        color: var(--muted-foreground);
+      }
+      .dstick {
+        width: 72px;
+        transform: rotate(-10deg);
+        flex: none;
+      }
+      .pen {
+        font-family: var(--font-hand);
+        color: var(--album-pen);
+        font-size: 22px;
+        font-weight: 700;
+        transform: rotate(-6deg);
+        display: inline-block;
+      }
+      .dstamp {
+        position: absolute;
+        right: -6px;
+        top: -14px;
+        width: 132px;
+        transform: rotate(-12deg);
+        mix-blend-mode: multiply;
+        opacity: 0.88;
+      }
+      .dstamp.veg {
+        color: var(--diet-veg);
+      }
+      .dstamp.vegan {
+        color: var(--diet-vegan);
+      }
+      .legend {
+        display: flex;
+        gap: 40px;
+        justify-content: center;
+        align-items: flex-end;
+        padding: 46px 20px 26px;
+        flex-wrap: wrap;
+      }
+      .legend figure {
+        margin: 0;
+        width: 220px;
+        text-align: center;
+      }
+      .legend figcaption {
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--album-ink);
+        font-weight: 600;
+      }
+      .toast {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 60;
+        background: var(--foreground);
+        color: var(--background);
+        padding: 11px 16px;
+        border-radius: 12px;
+        box-shadow: var(--shadow-lg);
+        font-size: 13.5px;
+        max-width: 440px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      "use strict";
+      const PATHS = {
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+        search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+        sliders: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>',
+        copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V4a2 2 0 0 1 2-2h10"/>',
+        // lucide-react ships both: Leaf and Sprout.
+        leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+        sprout:
+          '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+      };
+      const icon = (n, s = 16) =>
+        `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[n]}</svg>`;
+      const dietIcon = (d, s = 15) => icon(d === "vegan" ? "sprout" : "leaf", s);
+      const DIET_LABEL = { veg: "Vegetarian", vegan: "Vegan" };
+
+      /* Die-cut shapes for the sticker and stamp, drawn in ShapeSticker's 32-unit box. One leaf = vegetarian, two = vegan:
+         the silhouettes differ, so the marker never relies on colour alone. */
+      const SHAPES = {
+        veg: ["M5 27 C 4 15, 12 5, 28 4 C 28 19, 19 28, 5 27 Z"],
+        vegan: ["M14.6 14 H17.4 V29 H14.6 Z", "M16 19 C 8 19, 3 14, 3 7 C 10 7, 16 11, 16 19 Z", "M16 16 C 16 9, 21 4, 29 4 C 29 11, 24 16, 16 16 Z"],
+      };
+      const VEINS = { veg: "M6 26 C 11 20, 16 14, 22 9", vegan: "M15 18 C 11 15, 8 12, 6 9 M17 15 C 20 12, 23 9, 26 7" };
+      function sticker(d, cls) {
+        const paths = SHAPES[d].map((p) => `<path d="${p}"/>`).join("");
+        const fill = d === "vegan" ? "var(--diet-vegan)" : "var(--diet-veg)";
+        // Shadow drawn as a blurred copy inside the SVG, never filter: drop-shadow — the Sticker.tsx rule for things near tilted cards.
+        return `<svg class="${cls}" viewBox="-6 -6 44 44" aria-hidden="true">
+          <g transform="translate(0 2.2)" fill="var(--album-shadow)" stroke="var(--album-shadow)" stroke-width="6" stroke-linejoin="round" style="filter:blur(1.4px)">${paths}</g>
+          <g fill="white" stroke="white" stroke-width="5" stroke-linejoin="round">${paths}</g>
+          <g fill="${fill}">${paths}</g>
+          <path d="${VEINS[d]}" fill="none" stroke="white" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+      }
+      let uid = 0;
+      function stamp(d, cls) {
+        const id = "arc" + uid++;
+        const text = d === "vegan" ? "VEGAN · VEGAN · VEGAN · VEGAN ·" : "VEGETARIAN · VEGETARIAN ·";
+        return `<svg class="${cls} ${d}" viewBox="0 0 100 100" aria-hidden="true">
+          <defs><path id="${id}" d="M50 50 m-35 0 a35 35 0 1 1 70 0 a35 35 0 1 1 -70 0"/></defs>
+          <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3.2"/>
+          <circle cx="50" cy="50" r="26" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text fill="currentColor" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" font-weight="800"><textPath href="#${id}" textLength="216" lengthAdjust="spacingAndGlyphs">${text}</textPath></text>
+          <g transform="translate(34 34)" fill="currentColor">${SHAPES[d].map((p) => `<path d="${p}"/>`).join("")}</g></svg>`;
+      }
+
+      const RECIPES = [
+        {
+          id: 1,
+          title: "Linzensoep",
+          desc: "Rode linzen, komijn en citroen.",
+          diff: "easy",
+          time: "55 min",
+          serves: 4,
+          diet: "vegan",
+          cover: "radial-gradient(circle at 35% 40%, oklch(0.78 0.15 55), transparent 50%), radial-gradient(circle at 65% 65%, oklch(0.62 0.17 40), transparent 55%), oklch(0.68 0.14 50)",
+        },
+        {
+          id: 2,
+          title: "Poffertjes",
+          desc: "Met roomboter en poedersuiker.",
+          diff: "easy",
+          time: "25 min",
+          serves: 6,
+          diet: "veg",
+          cover:
+            "radial-gradient(circle at 30% 35%, oklch(0.93 0.02 90) 0 9%, transparent 10%), radial-gradient(circle at 62% 55%, oklch(0.93 0.02 90) 0 9%, transparent 10%), radial-gradient(circle at 45% 70%, oklch(0.75 0.12 70) 0 12%, transparent 13%), oklch(0.66 0.11 65)",
+        },
+        {
+          id: 3,
+          title: "Erwtensoep",
+          desc: "Dikke snert met rookworst.",
+          diff: "medium",
+          time: "3 h",
+          serves: 8,
+          diet: null,
+          cover: "radial-gradient(circle at 40% 45%, oklch(0.7 0.13 120), transparent 55%), radial-gradient(circle at 70% 60%, oklch(0.5 0.12 35) 0 7%, transparent 8%), oklch(0.6 0.11 110)",
+        },
+        {
+          id: 4,
+          title: "Groene curry met tofu",
+          desc: "Kokos, Thaise basilicum, krokante tofu.",
+          diff: "medium",
+          time: "45 min",
+          serves: 4,
+          diet: "vegan",
+          cover: "radial-gradient(circle at 50% 50%, oklch(0.75 0.13 130), transparent 60%), radial-gradient(circle at 30% 40%, oklch(0.94 0.03 95) 0 8%, transparent 9%), oklch(0.6 0.12 135)",
+        },
+        {
+          id: 5,
+          title: "Surinaamse roti met kip",
+          desc: "Masala-kip, kousenband en aardappel.",
+          diff: "hard",
+          time: "2 h 30",
+          serves: 4,
+          diet: null,
+          cover: "radial-gradient(circle at 40% 40%, oklch(0.8 0.13 85), transparent 50%), radial-gradient(circle at 65% 60%, oklch(0.6 0.14 50), transparent 50%), oklch(0.7 0.12 75)",
+        },
+        {
+          id: 6,
+          title: "Kaassoufflé",
+          desc: "Luchtig, met oude kaas.",
+          diff: "hard",
+          time: "50 min",
+          serves: 2,
+          diet: "veg",
+          cover: "radial-gradient(circle at 50% 45%, oklch(0.85 0.12 85), transparent 50%), oklch(0.72 0.12 70)",
+        },
+      ];
+
+      const MARKERS = [
+        {
+          k: "A",
+          name: "Leaf sticker",
+          blurb: "A die-cut leaf stuck on the photo's corner. One leaf: vegetarian. Two: vegan.",
+          pros: ["Belongs to the album's sticker kit: a leaf and a sprout join ShapeSticker's heart and star", "Spotted instantly in the grid and in the hand", "The playful one"],
+          cons: [
+            "No word on the card: one leaf vs two has to be learned (the recipe page spells it out)",
+            "Covers a corner of the photo",
+            "Has to stay top-left: the hand's rank corner owns top-right",
+          ],
+        },
+        {
+          k: "B",
+          name: "Facts line",
+          blurb: "A green leaf and the word, beside time and servings on the card.",
+          pros: ["A real word: nothing to learn, and screen readers get it for free", "No new decoration; works on cards without a photo", "The quietest change to the cards"],
+          cons: ["Easy to miss when scanning a grid", "Three facts can wrap on a narrow phone card"],
+        },
+        {
+          k: "C",
+          name: "Second index tab",
+          blurb: "A green tab on the card's top edge, opposite the difficulty tab.",
+          pros: ["The recipe-box idea: real index cards carry coloured tabs", "Readable along the row tops at a glance", "A word, not just a shape"],
+          cons: ["Two green tabs on one card when it's easy and vegan", "In the hand the tabs hide behind the overlapping cards", "The tab was difficulty's spot alone"],
+        },
+        {
+          k: "D",
+          name: "Ink stamp",
+          blurb: "A round green rubber stamp printed over the photo's corner.",
+          pros: ["The most scrapbook of the four", "Big and unmissable, with the word on it"],
+          cons: ["The busiest: stamp, washi tape and difficulty tab on one card", "The curved text is tiny at card size", "Covers a corner of the photo"],
+        },
+      ];
+      const FILTERS = [
+        {
+          k: "1",
+          name: "Leaf chips in Tags",
+          blurb: "Vegetarian and Vegan lead the Tags group in the popover, with their leaves.",
+          pros: ["Nothing new: they are tags, so they behave like tags", "Vegan recipes carry both tags, so Vegetarian finds them with no special rule"],
+          cons: ["Diet hides among the other tags, one click away", "Both chips can be on at once, which just means vegan"],
+        },
+        {
+          k: "2",
+          name: "Diet group",
+          blurb: "Its own group on top of the popover: Any · Vegetarian · Vegan.",
+          pros: ["One clear question with one answer", "Says outright that vegetarian includes vegan"],
+          cons: ["A fourth group in the popover", "Built-in tags must then be left out of the Tags group, or they show twice"],
+        },
+        {
+          k: "3",
+          name: "Pills in the band",
+          blurb: "Two leaf pills beside the Filters button, always visible.",
+          pros: ["One tap: diet is the filter someone with a diet always uses", "The most discoverable"],
+          cons: ["A busier band; search-filter decision 5 chose a calm one", "Filters now live in two places"],
+        },
+      ];
+      const RULES = [
+        "<b>Built in, enforced by the database.</b> The migration seeds both tags with a <code>locked</code> flag, and the policy (or a trigger) refuses to rename or delete them, not only the UI.",
+        "<b>Vegan implies vegetarian.</b> The wizard ticks Vegetarian with Vegan, so a vegan recipe carries both tags and the filter needs no special rule.",
+        "<b>One marker per recipe:</b> the most specific one, so Vegan wins.",
+        "<b>Never colour alone:</b> one leaf vs two, or the word. The marker's text is there for screen readers.",
+        "<b>New tokens</b> <code>--diet-veg</code> / <code>--diet-vegan</code>, kept yellower than <code>--difficulty-easy</code>, so “easy” and “vegetarian” don't read as one signal.",
+        "<b>Icons exist:</b> lucide-react's <code>Leaf</code> and <code>Sprout</code>, already a dependency.",
+      ];
+
+      const S = { marker: "A", filter: "1", picks: { marker: null, filter: null }, pop: true, sel: [], detail: 1, toast: null };
+
+      /* ---------------------------------------------------------------- pieces */
+      function card(r, where, rank) {
+        const m = S.marker;
+        const d = r.diet;
+        const dlab = d ? DIET_LABEL[d] : "";
+        return `<article class="frame">
+          ${where === "grid" ? '<span class="washi" aria-hidden="true"></span>' : ""}
+          <div class="face">
+            <div class="photo" style="background:${r.cover}">${d && m === "A" ? sticker(d, "sticker") : ""}${d && m === "D" ? stamp(d, "stamp") : ""}</div>
+            <div class="ruled"><h3><span class="rlabel" aria-hidden="true">Recipe</span>${r.title}</h3>${where === "grid" ? `<p>${r.desc}</p>` : ""}</div>
+            <div class="meta"><span>${icon("clock", 15)}${r.time}</span><span>${icon("users", 15)}${r.serves}</span>${d && m === "B" ? `<span class="dline ${d}">${dietIcon(d)}${dlab}</span>` : ""}</div>
+            ${d && m !== "B" && m !== "C" ? `<span class="sr">${dlab}</span>` : ""}
+          </div>
+          <span class="tab ${r.diff}">${r.diff}</span>
+          ${d && m === "C" ? `<span class="tab diet ${d}">${dietIcon(d, 12)}${dlab}</span>` : ""}
+          ${rank ? `<span class="rank" aria-hidden="true">${rank}<small>♥</small></span>` : ""}
+        </article>`;
+      }
+      function filterBar() {
+        const f = S.filter;
+        const on = (d) => S.sel.includes(d);
+        const n = S.sel.length && f !== "3" ? 1 : 0;
+        const pills =
+          f === "3"
+            ? ["veg", "vegan"].map((d) => `<button class="pill ${d} ${on(d) ? "on" : ""}" aria-pressed="${on(d)}" data-act="diet" data-val="${d}">${dietIcon(d)}${DIET_LABEL[d]}</button>`).join("")
+            : "";
+        let pop = "";
+        if (S.pop) {
+          const greyed = `<div class="ghost"><div class="glabel">Difficulty · Max time</div><div class="chips"><span class="chip">Easy</span><span class="chip">Medium</span><span class="chip">Hard</span></div></div>`;
+          if (f === "1") {
+            const chip = (label, d) =>
+              `<button class="chip ${d && on(d) ? "on" : ""}" ${d ? `aria-pressed="${on(d)}" data-act="diet" data-val="${d}"` : 'tabindex="-1"'}>${d ? `<span class="lf ${d}">${dietIcon(d)}</span>` : ""}${label}</button>`;
+            pop = `${greyed}<div><div class="glabel">Tags <span>recipes with all chosen</span></div><div class="chips">${chip("Vegetarian", "veg")}${chip("Vegan", "vegan")}<span class="ghost chips" style="display:contents">${["Feest", "Hollands", "Snel", "Soep", "Winter"].map((t) => `<span class="chip ghost">${t}</span>`).join("")}</span></div></div>`;
+          } else if (f === "2") {
+            const cur = S.sel.includes("vegan") ? "vegan" : S.sel.includes("veg") ? "veg" : "any";
+            const opt = (v, label) => `<button role="radio" aria-checked="${cur === v}" data-act="radio" data-val="${v}">${v !== "any" ? dietIcon(v, 14) : ""}${label}</button>`;
+            pop = `<div><div class="glabel">Diet <span>vegetarian includes vegan</span></div><div class="radio" role="radiogroup" aria-label="Diet">${opt("any", "Any")}${opt("veg", "Vegetarian")}${opt("vegan", "Vegan")}</div></div>${greyed}<div class="ghost"><div class="glabel">Tags</div><div class="chips"><span class="chip">Feest</span><span class="chip">Hollands</span><span class="chip">Soep</span></div></div>`;
+          } else {
+            pop = `${greyed}<div class="ghost"><div class="glabel">Tags</div><div class="chips"><span class="chip">Feest</span><span class="chip">Hollands</span><span class="chip">Soep</span></div></div><div class="muted" style="font-size:12.5px">Diet lives on the pills beside the button, not in here.</div>`;
+          }
+          pop = `<div class="fpop" role="dialog" aria-label="Filters">${pop}</div>`;
+        }
+        return `<div class="fbar"><div class="sbox">${icon("search", 16)}Search recipes</div>${pills}<button class="fbtn" aria-expanded="${S.pop}" data-act="pop">${icon("sliders", 16)}Filters${n ? `<span class="cnt">${n}</span>` : ""}</button>${pop}</div>`;
+      }
+      function shown() {
+        return RECIPES.filter((r) => S.sel.every((d) => (d === "veg" ? r.diet === "veg" || r.diet === "vegan" : r.diet === "vegan")));
+      }
+      function detail() {
+        const r = RECIPES.find((x) => x.id === S.detail);
+        const d = r.diet;
+        const m = S.marker;
+        const badge = d ? `<span class="dbadge ${d}">${dietIcon(d, 14)}${DIET_LABEL[d]}</span>` : "";
+        let title = r.title;
+        if (d && m === "A") title += `<span class="row" style="gap:4px">${sticker(d, "dstick")}<span class="pen">${d === "vegan" ? "vegan!" : "vegetarian!"}</span></span>`;
+        return `<div class="detail"><div class="dcol">
+            ${d && m === "D" ? stamp(d, "dstamp") : ""}
+            <h1>${title}</h1><p>${r.desc}</p>
+            <div class="row"><span class="diffbadge ${r.diff}">${r.diff}</span>${m === "A" || m === "D" ? (d ? `<span class="sr">${DIET_LABEL[d]}</span>` : "") : badge}</div>
+            ${d && (m === "A" || m === "D") ? `<div class="muted" style="margin-top:14px;font-size:13px">The page always says it in words: ${m === "A" ? "the pen note" : "the stamp"} beside the title (and a hidden label for screen readers).</div>` : ""}
+          </div></div>`;
+      }
+      const seg = (act, value, items) => items.map(([v, l]) => `<button aria-pressed="${value === v}" data-act="${act}" data-val="${v}">${l}</button>`).join("");
+
+      /* ---------------------------------------------------------------- page */
+      function render() {
+        const mk = MARKERS.find((x) => x.k === S.marker);
+        const fl = FILTERS.find((x) => x.k === S.filter);
+        const optBtn = (o, kind) =>
+          `<button class="opt" aria-pressed="${S[kind] === o.k}" data-act="${kind}" data-val="${o.k}"><span class="k">${o.k}</span><span class="name">${o.name}${S.picks[kind] === o.k ? '<span class="mine">your pick</span>' : ""}</span><span class="blurb">${o.blurb}</span></button>`;
+        const pc = (o, kind) =>
+          `<div class="panel"><h3>${o.k} · ${o.name}</h3><ul class="pros">${o.pros.map((p) => `<li>${p}</li>`).join("")}</ul><ul class="cons" style="margin-top:6px">${o.cons.map((p) => `<li>${p}</li>`).join("")}</ul><button class="btn btn-primary" style="margin-top:10px;width:100%" data-act="pick" data-val="${kind}">${S.picks[kind] === o.k ? icon("check", 14) + "Picked" : "Pick " + o.k}</button></div>`;
+        const list = shown();
+        const pickName = (kind, arr) => (S.picks[kind] ? `${S.picks[kind]} · ${arr.find((o) => o.k === S.picks[kind]).name}` : "—");
+        document.getElementById("app").innerHTML = `
+          <div class="top"><h1>Vegetarian &amp; vegan markers — UI options</h1>
+            <p class="sub">How the two built-in tags show up on the public pages. Pick a marker (A–D) and a filter treatment (1–3); every section on the right redraws with your choice. Light tokens from <code>app/globals.css</code>, plus two proposed diet greens.</p>
+            <div class="topbar"><span>Marker: <b>${pickName("marker", MARKERS)}</b> &nbsp; Filter: <b>${pickName("filter", FILTERS)}</b></span><button class="btn btn-outline" data-act="copy">${icon("copy", 14)}Copy picks</button></div></div>
+          <div class="layout">
+            <aside class="side">
+              <h2>Marker on recipes</h2>${MARKERS.map((o) => optBtn(o, "marker")).join("")}${pc(mk, "marker")}
+              <h2>Diet in the filter</h2>${FILTERS.map((o) => optBtn(o, "filter")).join("")}${pc(fl, "filter")}
+              <div class="panel"><h3>The same in every option</h3><ul>${RULES.map((r) => `<li>${r}</li>`).join("")}</ul></div>
+            </aside>
+            <main class="stage">
+              <section><div class="sechead"><h2>Side by side<span class="route">${mk.name}</span></h2><span class="muted">Vegetarian · vegan · neither</span></div>
+                <div class="kraft legend"><figure>${card(RECIPES[1], "hand")}<figcaption>Vegetarian</figcaption></figure><figure>${card(RECIPES[0], "hand")}<figcaption>Vegan</figcaption></figure><figure>${card(RECIPES[2], "hand")}<figcaption>Neither</figcaption></figure></div></section>
+              <section><div class="sechead"><h2>The recipe grid<span class="route">/recipes</span></h2><span class="muted">Click the diet filter to try it</span></div>
+                <div class="kraft">${filterBar()}<div class="resline" aria-live="polite">${list.length === RECIPES.length ? `${RECIPES.length} recipes` : `Showing ${list.length} of ${RECIPES.length} recipes`}</div><div class="grid">${list.map((r) => card(r, "grid")).join("")}</div></div></section>
+              <section><div class="sechead"><h2>The home page hand<span class="route">/ · Pick a card, any card</span></h2><span class="muted">The rank corner owns the top-right</span></div>
+                <div class="kraft hand">${[RECIPES[0], RECIPES[2], RECIPES[1]].map((r, i) => card(r, "hand", i + 1)).join("")}</div></section>
+              <section><div class="sechead"><h2>The recipe page<span class="route">/recipes/[slug] · header</span></h2><div class="seg">${seg("detail", S.detail, [
+                [1, "Linzensoep (vegan)"],
+                [2, "Poffertjes (vegetarian)"],
+                [3, "Erwtensoep (neither)"],
+              ])}</div></div>
+                <div class="kraft">${detail()}</div></section>
+            </main>
+          </div>${S.toast ? `<div class="toast" role="status">${S.toast}</div>` : ""}`;
+      }
+
+      let timer;
+      function toast(t) {
+        S.toast = t;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          S.toast = null;
+          render();
+        }, 3200);
+      }
+      document.addEventListener("click", (e) => {
+        const el = e.target.closest("[data-act]");
+        if (!el) return;
+        const v = el.dataset.val;
+        switch (el.dataset.act) {
+          case "marker":
+            S.marker = v;
+            break;
+          case "filter":
+            S.filter = v;
+            S.sel = [];
+            S.pop = v !== "3";
+            break;
+          case "pick":
+            S.picks[v] = v === "marker" ? S.marker : S.filter;
+            break;
+          case "pop":
+            S.pop = !S.pop;
+            break;
+          case "detail":
+            S.detail = Number(v);
+            break;
+          case "diet":
+            S.sel = S.sel.includes(v) ? S.sel.filter((x) => x !== v) : [...S.sel, v];
+            break;
+          case "radio":
+            S.sel = v === "any" ? [] : [v];
+            break;
+          case "copy": {
+            const name = (kind, arr) => (S.picks[kind] ? `${S.picks[kind]} (${arr.find((o) => o.k === S.picks[kind]).name})` : "not picked");
+            const text = `Diet markers — marker on recipes: ${name("marker", MARKERS)} · diet in the filter: ${name("filter", FILTERS)}.`;
+            (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+              () => {
+                toast("Copied. Paste it into the chat.");
+                render();
+              },
+              () => {
+                toast(text);
+                render();
+              }
+            );
+            break;
+          }
+        }
+        render();
+      });
+      render();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Diet stamp: thicker, in orange — UI options</title>
+    <style>
+      /* Light tokens copied from :root in app/globals.css (2026-12-19), plus the two proposed diet tokens. */
+      :root {
+        --background: oklch(0.98 0.016 73.684);
+        --foreground: oklch(0.147 0.004 49.25);
+        --card: oklch(1 0 0);
+        --primary: oklch(0.75 0.183 55.934);
+        --primary-foreground: oklch(0.9851 0 0);
+        --muted-foreground: oklch(0.437 0.034 65);
+        --border: oklch(0.9219 0 0);
+        --ring: oklch(0.709 0 0);
+        --sidebar: oklch(0.965 0.014 73.684);
+        --difficulty-easy: oklch(0.45 0.13 150);
+        --difficulty-easy-bg: oklch(0.93 0.06 150);
+        --difficulty-medium: oklch(0.52 0.14 55);
+        --difficulty-medium-bg: oklch(0.94 0.06 65);
+        --difficulty-hard: oklch(0.51 0.19 25);
+        --difficulty-hard-bg: oklch(0.94 0.05 25);
+        --paper: oklch(0.985 0.02 85);
+        --paper-ink: oklch(0.38 0.15 262);
+        --paper-muted: oklch(0.48 0.02 70);
+        --paper-accent: oklch(0.52 0.15 56);
+        --paper-red: oklch(0.55 0.2 25);
+        --paper-rule: oklch(0.82 0.035 70 / 0.8);
+        --album-page: oklch(0.873 0.034 77.6);
+        --album-texture: repeating-linear-gradient(78deg, oklch(0.45 0.08 70 / 0.045) 0 1px, transparent 1px 7px), repeating-linear-gradient(-66deg, oklch(1 0 0 / 0.12) 0 1px, transparent 1px 11px);
+        --album-ink: oklch(0.306 0.029 62);
+        /* PROPOSED. Yellower than --difficulty-easy (hue 150) on purpose, so "easy" and "vegetarian" don't read as one signal. */
+        --diet-veg: oklch(0.56 0.15 128);
+        --diet-veg-bg: oklch(0.94 0.07 125);
+        --diet-vegan: oklch(0.44 0.12 138);
+        --diet-vegan-bg: oklch(0.92 0.06 135);
+        --font-sans: "Alan Sans", "Segoe UI", system-ui, sans-serif;
+        --font-hand: "Kalam", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+        --font-serif: "Fraunces", Georgia, serif;
+        --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+        --shadow-lg: 0 12px 32px -12px oklch(0 0 0 / 0.28), 0 4px 10px -4px oklch(0 0 0 / 0.1);
+        --fg5: color-mix(in oklch, var(--foreground) 5%, transparent);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background: var(--sidebar);
+        color: var(--foreground);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      :focus-visible {
+        outline: 3px solid color-mix(in oklch, var(--ring) 55%, transparent);
+        outline-offset: 1px;
+      }
+      .ic {
+        display: block;
+        flex: none;
+      }
+      .muted {
+        color: var(--muted-foreground);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 13px;
+        border: 1px solid transparent;
+        white-space: nowrap;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      .btn-outline {
+        background: var(--card);
+        border-color: var(--border);
+      }
+
+      /* ---------- explorer chrome ---------- */
+      .top {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 22px 28px 0;
+      }
+      .top h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      .top .sub {
+        margin: 4px 0 0;
+        color: var(--muted-foreground);
+        max-width: 920px;
+      }
+      .topbar {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 0;
+        font-size: 13px;
+        flex-wrap: wrap;
+      }
+      .layout {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 20px 28px 48px;
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      .side {
+        position: sticky;
+        top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .side h2 {
+        margin: 6px 0 0;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted-foreground);
+      }
+      .opt {
+        text-align: left;
+        width: 100%;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 14px;
+        padding: 10px 12px;
+        display: grid;
+        grid-template-columns: 26px 1fr;
+        gap: 2px 10px;
+      }
+      .opt:hover {
+        border-color: var(--ring);
+      }
+      .opt[aria-pressed="true"] {
+        border-color: var(--foreground);
+        box-shadow: 0 0 0 1px var(--foreground);
+      }
+      .opt .k {
+        grid-row: span 2;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        background: var(--fg5);
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .opt[aria-pressed="true"] .k {
+        background: var(--foreground);
+        color: var(--background);
+      }
+      .opt .name {
+        font-weight: 650;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .opt .blurb {
+        font-size: 12.5px;
+        color: var(--muted-foreground);
+      }
+      .mine {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--difficulty-easy);
+        background: var(--difficulty-easy-bg);
+        padding: 1px 7px;
+        border-radius: 999px;
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px 14px;
+      }
+      .panel h3 {
+        margin: 0 0 6px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--muted-foreground);
+      }
+      .panel ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .panel li {
+        margin: 3px 0;
+      }
+      .pros li::marker {
+        content: "+  ";
+        color: var(--difficulty-easy);
+        font-weight: 700;
+      }
+      .cons li::marker {
+        content: "–  ";
+        color: var(--difficulty-hard);
+        font-weight: 700;
+      }
+      .ctl {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 8px;
+      }
+      .ctl:first-of-type {
+        margin-top: 0;
+      }
+      .ctl > span {
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .seg {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--fg5);
+        gap: 2px;
+        align-self: flex-start;
+      }
+      .seg button {
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 550;
+        color: var(--muted-foreground);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--card);
+        color: var(--foreground);
+        box-shadow: 0 1px 2px oklch(0 0 0 / 0.12);
+      }
+      .stage {
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+        min-width: 0;
+      }
+      .sechead {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+      .sechead h2 {
+        margin: 0;
+        font-size: 15px;
+      }
+      .sechead .route {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--paper-accent);
+        margin-left: 8px;
+      }
+      .kraft {
+        background: var(--album-page);
+        background-image: var(--album-texture);
+        border-radius: 18px;
+        border: 1px solid oklch(0 0 0 / 0.06);
+      }
+
+      /* ---------- recipe card (RecipeCardFace + CARD_FRAME) ---------- */
+      .frame {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        border-radius: 4px;
+        box-shadow: 0 8px 10px -2px rgb(0 0 0 / 0.16);
+        width: 100%;
+      }
+      /* overflow: hidden only matters for "Bleeds off": the paper edge cuts the stamp, as a real stamp half off the card would be. */
+      .face {
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        border-radius: 4px;
+        background: var(--paper);
+        padding: 16px;
+        color: var(--paper-muted);
+        overflow: hidden;
+      }
+      .face::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border-radius: 4px;
+        border: 3px double color-mix(in oklch, var(--paper-accent) 70%, transparent);
+        pointer-events: none;
+      }
+      .photo {
+        aspect-ratio: 1;
+        border-radius: 2px;
+        width: 100%;
+        position: relative;
+        z-index: 0;
+      }
+      /* The three layers: photo (0) → stamp (1) → text (2). The stamp prints over the photo's edge but under every word. */
+      .ruled,
+      .meta {
+        position: relative;
+        z-index: 2;
+      }
+      .ruled {
+        padding: 0 6px;
+        margin-top: 10px;
+        background: repeating-linear-gradient(to bottom, transparent 0 23px, var(--paper-rule) 23px 24px, transparent 24px 30px);
+      }
+      .ruled h3 {
+        margin: 0;
+        font-family: var(--font-hand);
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 30px;
+        color: var(--paper-ink);
+      }
+      .rlabel {
+        font-family: var(--font-sans);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--paper-accent);
+        margin-right: 7px;
+        vertical-align: 3px;
+      }
+      .ruled p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 30px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .meta {
+        margin-top: 10px;
+        padding: 0 6px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        font-size: 13px;
+      }
+      .meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tab {
+        position: absolute;
+        top: -22px;
+        right: 18px;
+        z-index: -1;
+        height: 26px;
+        border-radius: 8px 8px 0 0;
+        border: 1px solid;
+        border-bottom: 0;
+        padding: 0 12px;
+        font-size: 10.5px;
+        line-height: 24px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .tab.easy {
+        background: var(--difficulty-easy-bg);
+        color: var(--difficulty-easy);
+      }
+      .tab.medium {
+        background: var(--difficulty-medium-bg);
+        color: var(--difficulty-medium);
+      }
+      .tab.hard {
+        background: var(--difficulty-hard-bg);
+        color: var(--difficulty-hard);
+      }
+      .washi {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        width: 96px;
+        height: 25px;
+        transform: translateX(-50%) rotate(-3deg);
+        background: color-mix(in oklch, var(--primary) 60%, transparent);
+        z-index: 2;
+        pointer-events: none;
+        clip-path: polygon(3% 0, 97% 4%, 100% 30%, 96% 55%, 100% 82%, 97% 100%, 2% 96%, 0 70%, 4% 45%, 0 18%);
+      }
+      .rank {
+        position: absolute;
+        top: 9px;
+        right: 10px;
+        border-radius: 4px;
+        background: var(--paper);
+        padding: 3px 4px 4px;
+        text-align: center;
+        font-family: var(--font-serif);
+        font-size: 24px;
+        line-height: 0.95;
+        font-weight: 700;
+        color: var(--paper-accent);
+        z-index: 3;
+      }
+      .rank small {
+        display: block;
+        font-size: 13px;
+        color: var(--paper-red);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 40px 26px;
+        padding: 34px 28px 32px;
+      }
+      .grid .frame:nth-child(3n + 1) {
+        transform: rotate(-0.8deg);
+      }
+      .grid .frame:nth-child(3n + 2) {
+        transform: rotate(0.7deg);
+      }
+      .grid .frame:nth-child(3n) {
+        transform: rotate(-0.3deg);
+      }
+      .hand {
+        display: flex;
+        justify-content: center;
+        padding: 64px 20px 56px;
+      }
+      .hand .frame {
+        width: 220px;
+        flex: none;
+        margin: 0 -26px;
+      }
+      .hand .frame:nth-child(1) {
+        transform: rotate(-9deg) translateY(18px);
+        z-index: 3;
+      }
+      .hand .frame:nth-child(2) {
+        transform: rotate(0.8deg);
+        z-index: 2;
+      }
+      .hand .frame:nth-child(3) {
+        transform: rotate(9deg) translateY(18px);
+        z-index: 1;
+      }
+
+      /* ---------- the stamp ---------- */
+      .stamp {
+        position: absolute;
+        right: 5%;
+        bottom: 4%;
+        z-index: 1;
+        transform: rotate(var(--tilt));
+        transform-origin: 60% 60%;
+        mix-blend-mode: multiply;
+        opacity: var(--ink-o);
+        pointer-events: none;
+        overflow: visible;
+      }
+      .bleed .face .stamp {
+        right: -9%;
+        bottom: -8%;
+      }
+      .stamp.veg {
+        color: var(--st-veg);
+      }
+      .stamp.vegan {
+        color: var(--st-vegan);
+      }
+
+      /* ---------- at a glance ---------- */
+      .glance {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+        gap: 18px;
+      }
+      .tile {
+        text-align: left;
+        padding: 14px 22px 28px;
+        border: 2px solid transparent;
+      }
+      .tile[aria-pressed="true"] {
+        border-color: var(--foreground);
+      }
+      .tile .th {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--album-ink);
+        font-weight: 700;
+        margin-bottom: 30px;
+      }
+      .tile .th .k {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        background: oklch(1 0 0 / 0.55);
+        font-size: 12.5px;
+      }
+      .tile[aria-pressed="true"] .th .k {
+        background: var(--foreground);
+        color: var(--background);
+      }
+      .tile .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+      }
+
+      /* ---------- filter bar ---------- */
+      .fbar {
+        position: relative;
+        display: flex;
+        gap: 10px;
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 22px 28px 0;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .sbox {
+        flex: 1;
+        min-width: 220px;
+        height: 44px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 15px;
+        color: var(--muted-foreground);
+      }
+      .fbtn {
+        height: 44px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        padding: 0 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .fbtn[aria-expanded="true"] {
+        border-color: var(--foreground);
+      }
+      .cnt {
+        min-width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-size: 12px;
+        display: grid;
+        place-items: center;
+        padding: 0 6px;
+      }
+      .fpop {
+        position: absolute;
+        z-index: 20;
+        top: calc(100% + 8px);
+        right: 28px;
+        width: 360px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: var(--shadow-lg);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        text-align: left;
+      }
+      .glabel {
+        font-size: 11.5px;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted-foreground);
+        margin-bottom: 9px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .glabel span {
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 500;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        font-weight: 500;
+      }
+      .chip.on {
+        background: var(--foreground);
+        color: var(--background);
+        border-color: var(--foreground);
+      }
+      .chip .lf.veg {
+        color: var(--st-veg);
+      }
+      .chip .lf.vegan {
+        color: var(--st-vegan);
+      }
+      .chip.on .lf {
+        color: inherit;
+      }
+      .ghost {
+        opacity: 0.45;
+      }
+      .resline {
+        padding: 14px 28px 0;
+        text-align: center;
+        color: var(--album-ink);
+        font-size: 14px;
+      }
+
+      /* ---------- detail header ---------- */
+      .detail {
+        padding: 46px 28px 48px;
+        overflow: hidden;
+        border-radius: 18px;
+      }
+      .dcol {
+        max-width: 768px;
+        margin: 0 auto;
+        position: relative;
+      }
+      .dcol > :not(.stamp) {
+        position: relative;
+        z-index: 2;
+      }
+      .dcol h1 {
+        margin: 0 0 14px;
+        font-size: 46px;
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+      }
+      .dcol p {
+        margin: 0 0 20px;
+        max-width: 60ch;
+        font-size: 17.5px;
+        line-height: 1.6;
+        color: var(--muted-foreground);
+      }
+      .dcol .stamp {
+        right: 0;
+        bottom: -22px;
+      }
+      .diffbadge {
+        display: inline-flex;
+        align-items: center;
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: capitalize;
+      }
+      .diffbadge.easy {
+        background: var(--difficulty-easy-bg);
+        color: var(--difficulty-easy);
+        border-color: color-mix(in oklch, var(--difficulty-easy) 30%, transparent);
+      }
+      .diffbadge.medium {
+        background: var(--difficulty-medium-bg);
+        color: var(--difficulty-medium);
+        border-color: color-mix(in oklch, var(--difficulty-medium) 30%, transparent);
+      }
+      .diffbadge.hard {
+        background: var(--difficulty-hard-bg);
+        color: var(--difficulty-hard);
+        border-color: color-mix(in oklch, var(--difficulty-hard) 30%, transparent);
+      }
+      .toast {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 60;
+        background: var(--foreground);
+        color: var(--background);
+        padding: 11px 16px;
+        border-radius: 12px;
+        box-shadow: var(--shadow-lg);
+        font-size: 13.5px;
+        max-width: 460px;
+      }
+      /* ---------- colour swatches ---------- */
+      .swatch {
+        text-align: left;
+        width: 100%;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 14px;
+        padding: 9px 12px;
+        display: grid;
+        grid-template-columns: 40px 1fr;
+        gap: 10px;
+        align-items: center;
+        font-size: 13px;
+      }
+      .swatch:hover {
+        border-color: var(--ring);
+      }
+      .swatch[aria-pressed="true"] {
+        border-color: var(--foreground);
+        box-shadow: 0 0 0 1px var(--foreground);
+      }
+      .swatch small {
+        color: var(--muted-foreground);
+        font-size: 12px;
+      }
+      .swatch .mine {
+        margin-left: 6px;
+      }
+      .dots {
+        display: flex;
+      }
+      .dots i {
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        border: 2px solid var(--card);
+      }
+      .dots i + i {
+        margin-left: -8px;
+      }
+      .tile .tnote {
+        margin: -24px 0 26px;
+        font-size: 12.5px;
+        color: var(--album-ink);
+        opacity: 0.8;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Shared ink filters: noise knocks speckles out of the ink and wobbles its edges, like a rubber stamp that didn't press evenly.
+         Three seeds, so neighbouring cards don't show the identical speckle. In React each would come from useId(). -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <filter id="ink0" x="-6%" y="-6%" width="112%" height="112%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="w" />
+          <feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="7" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 4.6" result="m" />
+          <feComposite in="d" in2="m" operator="in" />
+        </filter>
+        <filter id="ink1" x="-6%" y="-6%" width="112%" height="112%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="11" result="w" />
+          <feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="19" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 4.6" result="m" />
+          <feComposite in="d" in2="m" operator="in" />
+        </filter>
+        <filter id="ink2" x="-6%" y="-6%" width="112%" height="112%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="23" result="w" />
+          <feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="31" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 4.6" result="m" />
+          <feComposite in="d" in2="m" operator="in" />
+        </filter>
+      </defs>
+    </svg>
+    <div id="app"></div>
+    <script>
+      "use strict";
+      const PATHS = {
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+        search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+        sliders: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>',
+        copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V4a2 2 0 0 1 2-2h10"/>',
+        // lucide-react ships both: Leaf and Sprout.
+        leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+        sprout:
+          '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+      };
+      const icon = (n, s = 16) =>
+        `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[n]}</svg>`;
+      const dietIcon = (d, s = 15) => icon(d === "vegan" ? "sprout" : "leaf", s);
+      const DIET_LABEL = { veg: "Vegetarian", vegan: "Vegan" };
+      const WORD = { veg: "VEGETARIAN", vegan: "VEGAN" };
+      const RIM = { veg: "VEGETARIAN ★ VEGETARIAN ★ ", vegan: "VEGAN ★ VEGAN ★ VEGAN ★ " };
+      const RIM_SUB = { veg: "MEAT-FREE ★ MEAT-FREE ★ MEAT-FREE ★ ", vegan: "PLANT-BASED ★ PLANT-BASED ★ " };
+
+      /* Leaf silhouettes in a 32-unit box. One leaf = vegetarian, two = vegan: the shapes differ, so colour is never the only cue —
+         which matters more now, since an orange stamp no longer says "plant" by colour at all. */
+      const SHAPES = {
+        veg: ["M5 27 C 4 15, 12 5, 28 4 C 28 19, 19 28, 5 27 Z"],
+        vegan: ["M14.6 14 H17.4 V29 H14.6 Z", "M16 19 C 8 19, 3 14, 3 7 C 10 7, 16 11, 16 19 Z", "M16 16 C 16 9, 21 4, 29 4 C 29 11, 24 16, 16 16 Z"],
+      };
+      const leaf = (d, x, y, s, fill = "currentColor") => `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}">${SHAPES[d].map((p) => `<path d="${p}"/>`).join("")}</g>`;
+      const FONT = 'font-family="Segoe UI, system-ui, sans-serif"';
+      const ring = (r, w, stroke = "currentColor") => `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${stroke}" stroke-width="${w}"/>`;
+      const disc = (r, mask) => `<circle cx="60" cy="60" r="${r}" fill="currentColor" mask="url(#${mask})"/>`;
+      const circ = (r) => `M${60 - r} 60 a${r} ${r} 0 1 1 ${2 * r} 0 a${r} ${r} 0 1 1 ${-2 * r} 0`;
+      /* Knock-outs: a mask, white = ink, black = bare paper. That is how a filled stamp shows letters "in the paper colour"
+         without painting cream on top (which multiply would turn muddy over a photo). */
+      const mask = (id, black) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="white"/>${black}</mask>`;
+
+      let uid = 0;
+      const STYLES = [
+        {
+          k: "1",
+          name: "Thin ring",
+          blurb: "Your pick from the last round, unchanged: thin rings, the word in ink, a leaf in the middle.",
+          pros: ["The lightest; the most 'background'"],
+          cons: ["Easy to overlook at Soft strength, which is why you asked for more"],
+          draw: (d) => {
+            const p = "p" + uid++;
+            return `<defs><path id="${p}" d="${circ(44)}"/></defs>${ring(56, 4)}${ring(40, 1.6)}${rimText(p, 10.5, 272, RIM[d])}${leaf(d, 40.8, 40.8, 1.2)}`;
+          },
+        },
+        {
+          k: "2",
+          name: "Thick ring",
+          blurb: "The same layout with heavy rings, heavier letters and a bigger leaf.",
+          pros: ["Closest to what you picked, just bolder", "Still reads as outlines, so the text on top stays clear"],
+          cons: ["The rim words are still small"],
+          draw: (d) => {
+            const p = "p" + uid++;
+            return `${ring(53, 10)}${ring(35, 4)}<defs><path id="${p}" d="${circ(39.5)}"/></defs>${rimText(p, 9.8, 242, RIM[d])}${leaf(d, 37.6, 37.6, 1.4)}`;
+          },
+        },
+        {
+          k: "3",
+          name: "Solid rim",
+          blurb: "The whole rim is a band of solid ink; the words are cut out of it, in the paper colour.",
+          pros: ["Much more ink, but the middle stays open", "Cut-out letters are the most 'rubber stamp' look"],
+          cons: ["The busiest edge where it runs off the card"],
+          draw: (d) => {
+            const p = "p" + uid++,
+              m = "m" + uid++;
+            return `<defs><path id="${p}" d="${circ(43)}"/>${mask(m, rimText(p, 11.5, 262, RIM[d], "black"))}</defs><path d="${circ(58)} ${circ(36)}" fill="currentColor" fill-rule="evenodd" mask="url(#${m})"/>${ring(31, 2.5)}${leaf(d, 40, 40, 1.25)}`;
+          },
+        },
+        {
+          k: "4",
+          name: "Solid disc",
+          blurb: "A filled disc of ink, everything cut out of it: rim words, an inner ring and the leaf.",
+          pros: ["The most filled: a solid patch of colour", "Reads at a glance even at Faint"],
+          cons: ["The heaviest under the title and facts", "The leaf is a hole, so its shape is harder to tell apart"],
+          draw: (d) => {
+            const p = "p" + uid++,
+              m = "m" + uid++;
+            return `<defs><path id="${p}" d="${circ(40)}"/>${mask(m, rimText(p, 10, 246, RIM[d], "black") + ring(35, 1.6, "black") + leaf(d, 39.2, 39.2, 1.3, "black"))}</defs>${ring(57, 2.5)}${disc(52, m)}`;
+          },
+        },
+        {
+          k: "5",
+          name: "Thick rim + solid centre",
+          blurb: "A heavy outer ring and ink words, around a filled centre with the leaf cut out.",
+          pros: ["Balanced: solid in the middle, open text around it", "The words stay in ink, so they read best"],
+          cons: ["Two techniques in one small stamp"],
+          draw: (d) => {
+            const p = "p" + uid++,
+              m = "m" + uid++;
+            return `<defs><path id="${p}" d="${circ(40.5)}"/>${mask(m, leaf(d, 38.4, 38.4, 1.35, "black"))}</defs>${ring(54, 7)}${rimText(p, 10, 248, RIM[d])}${disc(36, m)}`;
+          },
+        },
+        {
+          k: "6",
+          name: "Solid disc + word",
+          blurb: "A filled disc with the word big and straight across, cut out; the rim says plant-based / meat-free.",
+          pros: ["The biggest, straightest word: VEGAN is readable from across the room", "Most like a real kitchen stamp"],
+          cons: ["VEGETARIAN has to be set small to fit", "The heaviest patch with the most going on"],
+          draw: (d) => {
+            const p = "p" + uid++,
+              m = "m" + uid++;
+            const word =
+              d === "vegan"
+                ? `<text fill="black" ${FONT} x="60" y="76" font-size="19" font-weight="900" text-anchor="middle" textLength="58" lengthAdjust="spacingAndGlyphs">${WORD[d]}</text>`
+                : `<text fill="black" ${FONT} x="60" y="73" font-size="11.5" font-weight="900" text-anchor="middle" textLength="62" lengthAdjust="spacingAndGlyphs">${WORD[d]}</text>`;
+            return `<defs><path id="${p}" d="${circ(40)}"/>${mask(m, rimText(p, 8.5, 246, RIM_SUB[d], "black") + ring(35, 1.5, "black") + leaf(d, 48.5, 30, 0.72, "black") + word)}</defs>${ring(57, 3)}${disc(51, m)}`;
+          },
+        },
+      ];
+      function rimText(id, size, len, words, fill = "currentColor") {
+        return `<text fill="${fill}" ${FONT} font-size="${size}" font-weight="900"><textPath href="#${id}" textLength="${len}" lengthAdjust="spacingAndGlyphs">${words}</textPath></text>`;
+      }
+
+      /* Colours: [vegetarian, vegan]. Vegan is the deeper shade; "One shade" uses the vegan colour for both. */
+      const COLOURS = [
+        { k: "green", name: "Green", note: "Last round's proposal, for comparison", veg: "oklch(0.56 0.15 128)", vegan: "oklch(0.44 0.12 138)" },
+        { k: "kitchen", name: "Kitchen orange", note: "--paper-accent: the card's own double border and RECIPE label", veg: "oklch(0.62 0.14 62)", vegan: "oklch(0.52 0.15 56)" },
+        { k: "terracotta", name: "Terracotta", note: "Redder and dustier, like a clay pot", veg: "oklch(0.64 0.11 45)", vegan: "oklch(0.55 0.12 40)" },
+        { k: "burnt", name: "Burnt orange", note: "Warm and clearly orange, a little brown", veg: "oklch(0.67 0.13 58)", vegan: "oklch(0.58 0.14 50)" },
+        { k: "apricot", name: "Apricot", note: "The softest; pale ink", veg: "oklch(0.75 0.1 68)", vegan: "oklch(0.68 0.11 60)" },
+        { k: "rust", name: "Rust", note: "The darkest and most muted", veg: "oklch(0.58 0.1 42)", vegan: "oklch(0.48 0.1 38)" },
+      ];
+
+      const TILTS = [-12, -7, -16, -9, -4, -13];
+      const INK = { faint: 0.17, soft: 0.3, inked: 0.5 };
+      const SIZE = { regular: 50, large: 62, huge: 74 };
+      function colourVars(c) {
+        const col = COLOURS.find((x) => x.k === c);
+        return `--st-veg:${S.shades === "one" ? col.vegan : col.veg};--st-vegan:${col.vegan}`;
+      }
+      function stamp(d, r, k = S.style, extra = "") {
+        const st = STYLES.find((x) => x.k === k);
+        const tilt = S.angle === "varied" ? TILTS[r.id % TILTS.length] : -10;
+        const f = S.grain === "distressed" ? ` filter="url(#ink${r.id % 3})"` : "";
+        return `<svg class="stamp ${d}" style="--tilt:${tilt}deg;width:${SIZE[S.size]}%;${extra}" viewBox="0 0 120 120" aria-hidden="true"><g${f}>${st.draw(d)}</g></svg>`;
+      }
+
+      const RECIPES = [
+        {
+          id: 1,
+          title: "Linzensoep",
+          desc: "Rode linzen, komijn en citroen.",
+          diff: "easy",
+          time: "55 min",
+          serves: 4,
+          diet: "vegan",
+          cover: "radial-gradient(circle at 35% 40%, oklch(0.78 0.15 55), transparent 50%), radial-gradient(circle at 65% 65%, oklch(0.62 0.17 40), transparent 55%), oklch(0.68 0.14 50)",
+        },
+        {
+          id: 2,
+          title: "Poffertjes",
+          desc: "Met roomboter en poedersuiker.",
+          diff: "easy",
+          time: "25 min",
+          serves: 6,
+          diet: "veg",
+          cover:
+            "radial-gradient(circle at 30% 35%, oklch(0.93 0.02 90) 0 9%, transparent 10%), radial-gradient(circle at 62% 55%, oklch(0.93 0.02 90) 0 9%, transparent 10%), radial-gradient(circle at 45% 70%, oklch(0.75 0.12 70) 0 12%, transparent 13%), oklch(0.66 0.11 65)",
+        },
+        {
+          id: 3,
+          title: "Erwtensoep",
+          desc: "Dikke snert met rookworst.",
+          diff: "medium",
+          time: "3 h",
+          serves: 8,
+          diet: null,
+          cover: "radial-gradient(circle at 40% 45%, oklch(0.7 0.13 120), transparent 55%), radial-gradient(circle at 70% 60%, oklch(0.5 0.12 35) 0 7%, transparent 8%), oklch(0.6 0.11 110)",
+        },
+        {
+          id: 4,
+          title: "Groene curry met tofu",
+          desc: "Kokos, Thaise basilicum, krokante tofu.",
+          diff: "medium",
+          time: "45 min",
+          serves: 4,
+          diet: "vegan",
+          cover: "radial-gradient(circle at 50% 50%, oklch(0.75 0.13 130), transparent 60%), radial-gradient(circle at 30% 40%, oklch(0.94 0.03 95) 0 8%, transparent 9%), oklch(0.6 0.12 135)",
+        },
+        {
+          id: 5,
+          title: "Surinaamse roti met kip",
+          desc: "Masala-kip, kousenband en aardappel.",
+          diff: "hard",
+          time: "2 h 30",
+          serves: 4,
+          diet: null,
+          cover: "radial-gradient(circle at 40% 40%, oklch(0.8 0.13 85), transparent 50%), radial-gradient(circle at 65% 60%, oklch(0.6 0.14 50), transparent 50%), oklch(0.7 0.12 75)",
+        },
+        {
+          id: 6,
+          title: "Kaassoufflé",
+          desc: "Luchtig, met oude kaas.",
+          diff: "hard",
+          time: "50 min",
+          serves: 2,
+          diet: "veg",
+          cover: "radial-gradient(circle at 50% 45%, oklch(0.85 0.12 85), transparent 50%), oklch(0.72 0.12 70)",
+        },
+      ];
+
+      const RULES = [
+        "<b>Orange says nothing about food on its own</b>, so the word and the leaf shape carry the meaning: one leaf vs a sprout, VEGETARIAN vs VEGAN. That was already the rule; with orange it is the only cue.",
+        "<b>Orange is already busy on this site:</b> the primary button, the card's double border, the RECIPE label and the <i>medium</i> difficulty tab. That makes the stamp feel printed with the card, but it is the opposite of a separate signal.",
+        "<b>The tokens keep their names</b> (<code>--diet-veg</code>, <code>--diet-vegan</code>); only the values change. The Tags chips' leaf icons use them too, so they turn orange as well.",
+        "<b>Cut-out letters are a mask, not cream paint:</b> the paper (or the photo) shows through the holes. Painting cream on top would go muddy under multiply.",
+        "<b>Layers, angle, blend:</b> unchanged from last round: photo → stamp → text, multiply, the angle from the recipe id, never <code>Math.random()</code>.",
+      ];
+
+      const S = {
+        style: "2",
+        colour: "terracotta",
+        shades: "two",
+        size: "regular",
+        ink: "soft",
+        grain: "clean",
+        edge: "bleed",
+        angle: "varied",
+        picks: { style: null, colour: null },
+        pop: true,
+        sel: [],
+        detail: 1,
+        toast: null,
+      };
+
+      /* ---------------------------------------------------------------- pieces */
+      function card(r, where, opts = {}) {
+        const d = r.diet;
+        return `<article class="frame">
+          ${where === "grid" ? '<span class="washi" aria-hidden="true"></span>' : ""}
+          <div class="face">
+            <div class="photo" style="background:${r.cover}"></div>
+            ${d ? stamp(d, r, opts.k) : ""}
+            <div class="ruled"><h3><span class="rlabel" aria-hidden="true">Recipe</span>${r.title}</h3>${where !== "hand" ? `<p>${r.desc}</p>` : ""}</div>
+            <div class="meta"><span>${icon("clock", 15)}${r.time}</span><span>${icon("users", 15)}${r.serves}</span></div>
+            ${d ? `<span class="sr">${DIET_LABEL[d]}</span>` : ""}
+          </div>
+          <span class="tab ${r.diff}">${r.diff}</span>
+          ${opts.rank ? `<span class="rank" aria-hidden="true">${opts.rank}<small>♥</small></span>` : ""}
+        </article>`;
+      }
+      function filterBar() {
+        const on = (d) => S.sel.includes(d);
+        let pop = "";
+        if (S.pop) {
+          const chip = (d) => `<button class="chip ${on(d) ? "on" : ""}" aria-pressed="${on(d)}" data-act="diet" data-val="${d}"><span class="lf ${d}">${dietIcon(d)}</span>${DIET_LABEL[d]}</button>`;
+          pop = `<div class="fpop" role="dialog" aria-label="Filters"><div class="ghost"><div class="glabel">Difficulty · Max time</div><div class="chips"><span class="chip">Easy</span><span class="chip">Medium</span><span class="chip">Hard</span></div></div>
+            <div><div class="glabel">Tags <span>recipes with all chosen</span></div><div class="chips">${chip("veg")}${chip("vegan")}${["Feest", "Hollands", "Snel", "Soep", "Winter"].map((t) => `<span class="chip ghost">${t}</span>`).join("")}</div></div>
+            <div class="muted" style="font-size:12.5px">Only the two diet chips work in this mock.</div></div>`;
+        }
+        return `<div class="fbar"><div class="sbox">${icon("search", 16)}Search recipes</div><button class="fbtn" aria-expanded="${S.pop}" data-act="pop">${icon("sliders", 16)}Filters${S.sel.length ? `<span class="cnt">${S.sel.length}</span>` : ""}</button>${pop}</div>`;
+      }
+      const shown = () => RECIPES.filter((r) => S.sel.every((d) => (d === "veg" ? r.diet === "veg" || r.diet === "vegan" : r.diet === "vegan")));
+      function detail() {
+        const r = RECIPES.find((x) => x.id === S.detail);
+        const d = r.diet;
+        return `<div class="detail"><div class="dcol">
+            ${d ? stamp(d, r, S.style, "width:220px") : ""}
+            <h1>${r.title}</h1><p>${r.desc} Een vullende maaltijd voor koude dagen, klaar in één pan en nog lekkerder de dag erna.</p>
+            <div class="row"><span class="diffbadge ${r.diff}">${r.diff}</span>${d ? `<span class="sr">${DIET_LABEL[d]}</span>` : ""}</div>
+          </div></div>`;
+      }
+      const seg = (act, value, items) => `<div class="seg">${items.map(([v, l]) => `<button aria-pressed="${value === v}" data-act="${act}" data-val="${v}">${l}</button>`).join("")}</div>`;
+      const mine = (kind, k) => (S.picks[kind] === k ? '<span class="mine">your pick</span>' : "");
+      const tile = (act, k, label, vars, inner) =>
+        `<div class="kraft tile" role="button" tabindex="0" aria-pressed="${S[act] === k}" data-act="${act}" data-val="${k}" style="${vars}"><div class="th"><span class="k">${label[0]}</span>${label[1]}${mine(act, k)}</div>${label[2] ? `<div class="tnote">${label[2]}</div>` : ""}<div class="pair">${inner}</div></div>`;
+
+      /* ---------------------------------------------------------------- page */
+      function render() {
+        uid = 0;
+        const st = STYLES.find((x) => x.k === S.style);
+        const col = COLOURS.find((x) => x.k === S.colour);
+        const list = shown();
+        const optBtn = (o) =>
+          `<button class="opt" aria-pressed="${S.style === o.k}" data-act="style" data-val="${o.k}"><span class="k">${o.k}</span><span class="name">${o.name}${mine("style", o.k)}</span><span class="blurb">${o.blurb}</span></button>`;
+        const sw = (c) =>
+          `<button class="swatch" aria-pressed="${S.colour === c.k}" data-act="colour" data-val="${c.k}"><span class="dots"><i style="background:${c.veg}"></i><i style="background:${c.vegan}"></i></span><span><b>${c.name}</b>${mine("colour", c.k)}<br /><small>${c.note}</small></span></button>`;
+        const pickName = (kind, arr) => (S.picks[kind] ? arr.find((o) => o.k === S.picks[kind]).name : "—");
+        const app = document.getElementById("app");
+        app.className = S.edge === "bleed" ? "bleed" : "";
+        app.setAttribute("style", `--ink-o:${INK[S.ink]};${colourVars(S.colour)}`);
+        app.innerHTML = `
+          <div class="top"><h1>Diet stamp: the Ring, thicker and in orange — UI options</h1>
+            <p class="sub">Your settings are loaded: Soft, Clean, Bleeds off, angle varies per recipe. Six ways to make the Ring heavier, and six colours (five muted oranges plus last round's green). Choose a style and a colour; every section redraws.</p>
+            <div class="topbar"><span>Style: <b>${pickName("style", STYLES)}</b> &nbsp; Colour: <b>${pickName("colour", COLOURS)}</b></span><button class="btn btn-outline" data-act="copy">${icon("copy", 14)}Copy picks</button></div></div>
+          <div class="layout">
+            <aside class="side">
+              <h2>Stamp style</h2>${STYLES.map(optBtn).join("")}
+              <div class="panel"><h3>${st.k} · ${st.name}</h3><ul class="pros">${st.pros.map((p) => `<li>${p}</li>`).join("")}</ul><ul class="cons" style="margin-top:6px">${st.cons.map((p) => `<li>${p}</li>`).join("")}</ul><button class="btn btn-primary" style="margin-top:10px;width:100%" data-act="pick" data-val="style">${S.picks.style === st.k ? icon("check", 14) + "Picked" : "Pick style " + st.k}</button></div>
+              <h2>Colour</h2>${COLOURS.map(sw).join("")}
+              <button class="btn btn-primary" style="width:100%" data-act="pick" data-val="colour">${S.picks.colour === col.k ? icon("check", 14) + "Picked" : "Pick " + col.name}</button>
+              <h2>Try it with</h2>
+              <div class="panel">
+                <div class="ctl"><span>Shades</span>${seg("shades", S.shades, [
+                  ["two", "Two (vegan deeper)"],
+                  ["one", "One for both"],
+                ])}</div>
+                <div class="ctl"><span>Size</span>${seg("size", S.size, [
+                  ["regular", "Regular"],
+                  ["large", "Large"],
+                  ["huge", "Huge"],
+                ])}</div>
+                <div class="ctl"><span>Ink strength</span>${seg("ink", S.ink, [
+                  ["faint", "Faint"],
+                  ["soft", "Soft"],
+                  ["inked", "Inked"],
+                ])}</div>
+                <div class="ctl"><span>Ink texture</span>${seg("grain", S.grain, [
+                  ["distressed", "Distressed"],
+                  ["clean", "Clean"],
+                ])}</div>
+                <div class="ctl"><span>Edge</span>${seg("edge", S.edge, [
+                  ["inside", "Inside the border"],
+                  ["bleed", "Bleeds off"],
+                ])}</div>
+                <div class="ctl"><span>Angle</span>${seg("angle", S.angle, [
+                  ["varied", "Varies per recipe"],
+                  ["same", "Always the same"],
+                ])}</div>
+              </div>
+              <div class="panel"><h3>Worth knowing</h3><ul>${RULES.map((r) => `<li>${r}</li>`).join("")}</ul></div>
+            </aside>
+            <main class="stage">
+              <section><div class="sechead"><h2>Six ways to thicken the Ring<span class="route">${col.name}</span></h2><span class="muted">Vegan left, vegetarian right · click one to choose it</span></div>
+                <div class="glance">${STYLES.map((o) => tile("style", o.k, [o.k, o.name], "", card(RECIPES[0], "tile", { k: o.k }) + card(RECIPES[5], "tile", { k: o.k }))).join("")}</div></section>
+              <section><div class="sechead"><h2>Six colours<span class="route">style ${st.k} · ${st.name}</span></h2><span class="muted">Vegan left, vegetarian right · click one to choose it</span></div>
+                <div class="glance">${COLOURS.map((c, i) => tile("colour", c.k, [String(i + 1), c.name, c.note], colourVars(c.k), card(RECIPES[0], "tile") + card(RECIPES[5], "tile"))).join("")}</div></section>
+              <section><div class="sechead"><h2>The recipe grid<span class="route">/recipes</span></h2><span class="muted">${st.name} · ${col.name} · the Tags chips filter</span></div>
+                <div class="kraft">${filterBar()}<div class="resline" aria-live="polite">${list.length === RECIPES.length ? `${RECIPES.length} recipes` : `Showing ${list.length} of ${RECIPES.length} recipes`}</div><div class="grid">${list.map((r) => card(r, "grid")).join("")}</div></div></section>
+              <section><div class="sechead"><h2>The home page hand<span class="route">/ · Pick a card, any card</span></h2><span class="muted">No description here, so the stamp reaches over the photo's edge</span></div>
+                <div class="kraft hand">${[RECIPES[0], RECIPES[2], RECIPES[1]].map((r, i) => card(r, "hand", { rank: i + 1 })).join("")}</div></section>
+              <section><div class="sechead"><h2>The recipe page<span class="route">/recipes/[slug] · header</span></h2>${seg("detail", String(S.detail), [
+                ["1", "Linzensoep (vegan)"],
+                ["2", "Poffertjes (vegetarian)"],
+                ["3", "Erwtensoep (neither)"],
+              ])}</div>
+                <div class="kraft">${detail()}</div></section>
+            </main>
+          </div>${S.toast ? `<div class="toast" role="status">${S.toast}</div>` : ""}`;
+      }
+
+      let timer;
+      function toast(t) {
+        S.toast = t;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          S.toast = null;
+          render();
+        }, 3200);
+      }
+      function act(el) {
+        const a = el.dataset.act,
+          v = el.dataset.val;
+        switch (a) {
+          case "style":
+          case "colour":
+          case "shades":
+          case "size":
+          case "ink":
+          case "grain":
+          case "edge":
+          case "angle":
+            S[a] = v;
+            break;
+          case "pick":
+            S.picks[v] = S[v];
+            break;
+          case "pop":
+            S.pop = !S.pop;
+            break;
+          case "detail":
+            S.detail = Number(v);
+            break;
+          case "diet":
+            S.sel = S.sel.includes(v) ? S.sel.filter((x) => x !== v) : [...S.sel, v];
+            break;
+          case "copy": {
+            const p = (kind, arr) => (S.picks[kind] ? arr.find((o) => o.k === S.picks[kind]).name : "not picked");
+            const text = `Diet stamp: Ring, style ${S.picks.style || "not picked"} (${p("style", STYLES)}) · colour ${p("colour", COLOURS)}, ${S.shades === "two" ? "two shades" : "one shade"} · size ${S.size} · strength ${S.ink} · ink ${S.grain} · edge ${S.edge === "bleed" ? "bleeds off" : "inside the border"} · angle ${S.angle === "varied" ? "varies per recipe" : "always the same"}. Filter: leaf chips in Tags.`;
+            (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+              () => {
+                toast("Copied. Paste it into the chat.");
+                render();
+              },
+              () => {
+                toast(text);
+                render();
+              }
+            );
+            break;
+          }
+        }
+        render();
+      }
+      document.addEventListener("click", (e) => {
+        const el = e.target.closest("[data-act]");
+        if (el) act(el);
+      });
+      document.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && e.target.matches(".tile")) {
+          e.preventDefault();
+          act(e.target);
+        }
+      });
+      render();
+    </script>
+  </body>
+</html>
