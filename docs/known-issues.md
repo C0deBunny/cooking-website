@@ -9,6 +9,9 @@ dropped on 2026-12-18 as not worth tracking, and their numbers stay unused. Thei
 lives in [database-workflow.md](database-workflow.md) (non-deferrable ordering constraints) and
 [image-storage.md](image-storage.md) (storage drift and the by-hand bucket query).
 
+**As of 2026-12-23 every entry is resolved.** Some still list residual limits, so read an entry before
+changing the code it names.
+
 Companion to [database-workflow.md](database-workflow.md).
 
 Two larger topics have their own docs rather than an entry here:
@@ -63,7 +66,8 @@ photo uploads.
 **Rejected on the way**, for the record: a "restore draft?" prompt (restoring before anything can be
 typed removes the question of what a restore does to a wizard already in use); `beforeunload` alone
 (saves nothing); `sessionStorage` (dies with the tab); a database draft (a new table and grants for
-cross-device drafts the desktop-only admin cannot use yet). A real Save Draft button stays rejected
+cross-device drafts the then desktop-only admin could not use; that half of the reason expired on
+2026-12-20, when `/admin` started working on phones, issue 6). A real Save Draft button stays rejected
 for its id trap — a recipe has no id until its first save, so a button that saves and stays has to
 thread the returned id back into the draft, or the second click inserts a second recipe or trips
 23505 on the slug. That is why `saveRecipe` redirects rather than returning. Decisions 1–12 of
@@ -148,18 +152,19 @@ itself: it is `security invoker`, so it is only correct while `authenticated` ca
 **every** row of `recipe_images` and `recipe_steps`. Narrow either SELECT policy and unreadable rows
 start reporting as unreferenced.
 
-## 6. `/admin` on a phone — PARTLY RESOLVED: the cropper's touch fix needs a real-phone check
+## 6. ~~`/admin` on a phone~~ — RESOLVED
 
 - **Found:** 2026-08-06, designing the recipe-images work
-- **Partly resolved:** 2026-12-20, by `docs/plans/mobile-friendly/`
-- **Status:** **the layout works on a phone; the cropper is fixed but not yet confirmed on one.** The rail
+- **Resolved:** 2026-12-23. The layout on 2026-12-20, by `docs/plans/mobile-friendly/`; the cropper by
+  the touch fix below
+- **Status:** **fixed, and the cropper is confirmed on the owner's phone.** The rail
   turns into a ☰ drawer below `md`, the recipe table folds to priority columns and a ⋯ menu, and the
   wizard's stepper, ingredient and step rows reflow below `sm`. Measured at 360/390/768px, no admin
-  page scrolls sideways. `PreviewRail` is still hidden below 1024px (the Review step shows the same
+  page scrolls sideways. `PreviewRail` stays hidden below 1024px (the Review step shows the same
   article full-width, so nothing is lost).
 - **Where:** `recipe-wizard/CropDialog.tsx`, `recipe-wizard/PreviewRail.tsx`
 
-It matters because **the photos come from a phone**: the upload pipeline compresses in the browser
+Kept as a record. It mattered because **the photos come from a phone**: the upload pipeline compresses in the browser
 precisely because a phone photo is 4–12MB.
 
 **The cropper did fight the browser.** The owner tried it with a finger on 2026-12-23. The stage
@@ -172,8 +177,8 @@ photo jump. Fixed the same day, the way `react-easy-crop` does it:
 - Two-finger pinch zoom, anchored on the midpoint of the fingers.
 
 Checked with emulated touch in desktop Chromium: a 60px drag moves the photo 60px, and with the fix
-switched off the same drag is cancelled after 3 moves. That is not a real phone, so close this entry
-once drag and pinch are confirmed on one.
+switched off the same drag is cancelled after 3 moves. The owner then confirmed it on a real phone,
+on production, the same day.
 
 ## 7. ~~An existing recipe cannot gain a cover photo~~ — RESOLVED
 

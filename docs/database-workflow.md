@@ -81,7 +81,7 @@ real content yet. Once it does, stop running it — and delete it rather than gu
 
 ### Adding or changing a recipe
 
-Edit `seed-data.json`. Each recipe is the `save_recipe()` payload with two differences:
+Edit `seed-data.json`. Each recipe is the `save_recipe()` payload with three differences:
 
 - **No `slug`.** The script derives it from the title with the site's own `slugify()`, because the
   slug follows the title everywhere else. A hand-typed one that disagreed would change the recipe's
@@ -89,6 +89,10 @@ Edit `seed-data.json`. Each recipe is the `save_recipe()` payload with two diffe
 - **Photos are sources, not paths.** A recipe's `cover`, and optionally a step's `image`, is
   `{ "url": …, "credit": … }`. The script downloads, converts and uploads it, then writes the
   resulting path. `credit` is never sent anywhere; it records the attribution the license asks for.
+- **No tags.** Tags are saved by id, and ids are whatever the database handed out, so a data file
+  cannot name them. `validate()` refuses `tags` and `tag_ids`, and the script always sends an empty
+  list. A seed therefore removes every recipe's tags, though the tags themselves stay: re-tag the
+  recipes in the wizard afterwards.
 
 `notes` is not read: it is always sent as `null`, as the wizard sends it on create. The wizard has no
 notes field; on edit it passes the saved notes back untouched, so a seeded note would survive an edit
@@ -153,7 +157,9 @@ destroy still exists.
 
 ## `save_recipe(payload jsonb) returns bigint`
 
-The only write path for a recipe and its children.
+The only write path for a recipe and its children: ingredients, steps, images and tag links. A payload
+with an `id` updates that recipe, one without inserts a new one, and either way the children are
+replaced wholesale.
 
 **Why it exists:** Supabase JS sends every statement as its own transaction, so replacing children
 with a `delete` plus an `insert` could leave a recipe with no steps.
@@ -162,7 +168,14 @@ with a `delete` plus an `insert` could leave a recipe with no steps.
 `search_path = ''` and has `execute` revoked from `anon`.
 
 **How to extend it:** read another key off the payload rather than adding parameters, so existing
-callers keep working.
+callers keep working. `create or replace` restates the whole body, so start from the newest migration
+that defines it (`20261220120100_save_recipe_tags.sql` today) or an older version silently comes back.
+
+**Two rules it enforces for tags**, whoever calls it: an id in `tag_ids` whose tag no longer exists is
+dropped rather than failing the save, and a recipe tagged Vegan is also tagged Vegetarian.
+
+**It does not write `recipe_slug_history`.** The `recipes_record_slug_change` trigger on `recipes` does,
+so a rename is recorded whichever way it is made. See [permission-model.md](permission-model.md).
 
 ## `record_recipe_view(p_recipe_id bigint) returns void`
 
@@ -195,18 +208,21 @@ npx supabase db query --remote --read-only "select recipe_id, sum(views) from pu
 ## Constraints worth knowing
 
 - Every child table's `recipe_id` is a real foreign key with `on delete cascade`, so deleting a
-  recipe removes its steps, ingredients and images — **don't write cleanup code for that.** But
-  cascade deletes _rows_, not the files those rows name; see [image-storage.md](image-storage.md).
-- All three child tables are unique on `(recipe_id, <ordering column>)`, so a duplicate position
+  recipe removes its steps, ingredients, images, tag links, view counts and old slugs — **don't write
+  cleanup code for that.** But cascade deletes _rows_, not the files those rows name; see
+  [image-storage.md](image-storage.md).
+- Steps, ingredients and images are unique on `(recipe_id, <ordering column>)`, so a duplicate position
   fails at the database. `recipe_images` is additionally unique on `(recipe_id, storage_path)`, plus
   a partial unique index limiting each recipe to one `is_primary` row.
 - None of those constraints is deferrable. Today that bites nothing: `save_recipe()` replaces all
-  three child tables wholesale, so no update ever swaps two positions in place. It would bite an
+  three tables wholesale, so no update ever swaps two positions in place. It would bite an
   editor that patches rows in place, because Postgres checks a non-deferrable unique constraint after
   every row, so swapping positions 2 and 3 fails halfway even inside one statement. If that editor
   is ever built, the cheapest fix is one migration making the constraints
   `deferrable initially deferred` (checked at commit instead). The scalable one is gapped or
   fractional positions, so an insert never touches its neighbours.
+- `recipe_tags` has no ordering column: its primary key is `(recipe_id, tag_id)`, and the app sorts tags
+  itself (`compareTags` in `lib/tags/schema.ts`).
 - `difficulty` is a Postgres enum, which `db:types` emits as `"easy" | "medium" | "hard"`.
 - `updated_at` is maintained by a trigger, not by the app.
 

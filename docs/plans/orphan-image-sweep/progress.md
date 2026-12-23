@@ -7,6 +7,15 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-23 — status, checked during the docs audit
+
+- **The two orphans named below are gone from the bucket** (read-only check). That fits a working
+  sweep, but does not prove one: nothing records what removed them. The probe in
+  [image-storage.md](../../image-storage.md) is still unrun.
+- **A free test is coming.** Of the 9 files in the bucket, 2 are unreferenced: `3ee00bff…` and
+  `d8622451…`, both uploaded 2026-12-19. They pass the seven-day floor on 2026-12-26, so the first
+  recipe save or delete after that should remove them and log `[orphan-sweep] removed 2/2`.
+
 ## 2026-12-15 — status, checked during the docs audit
 
 - **Status: shipped (`88022a8`), and the JS half has never been observed working.** No doc, commit

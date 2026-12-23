@@ -7,6 +7,15 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-23 — status, checked during the docs audit
+
+- **Status: shipped** (`fc96b2b`). Tags joined the filter on 2026-12-20, through
+  [recipe-tags](../recipe-tags/plan.md), so the plan's "Tags have no schema yet" no longer holds.
+- **Correction:** the entry below calls the `cn` npm package unrelated. It is shadcn's own
+  replacement for `clsx` + `tailwind-merge`, and the project has used it since `2caf89c`
+  ([known issue 10](../../known-issues.md)).
+- **Still not built:** searching ingredient names (decision 3).
+
 ## 2026-12-19
 
 - Did: built the feature. `lib/recipes/schema.ts` gains

@@ -7,6 +7,16 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-23 — status, checked during the docs audit
+
+- **Status: shipped.** Committed as `a908486` and merged to `develop` and `main` on 2026-12-20.
+- **The cropper is done.** Dragging by finger was broken, was fixed in `b4384b5`, and the owner
+  confirmed it on a real phone. [Known issue 6](../../known-issues.md) is closed.
+- **Decision 11 is overtaken.** The project moved to the `cn` package in `2caf89c`
+  ([known issue 10](../../known-issues.md)), so `shadcn add` output no longer needs a hand edit.
+- **No record of being checked:** the rest of the real-device pass below (safe areas,
+  zoom-on-focus) and the look at dark mode and landscape.
+
 ## 2026-12-20
 
 - Did: built the whole plan on `feat/mobile-friendly` (not yet committed). Four parallel agents

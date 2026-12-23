@@ -77,7 +77,8 @@ JavaScript compiler API, which the `typescript@7` package no longer ships.
 
 `npm audit` has at times reported advisories in `sharp`, `postcss` and `brace-expansion`. All were
 transitive through `next` and `eslint` themselves — **there is nothing to fix here directly**; they
-clear when upstream ships a patch and you `npm update`. (As of 2026-12-15, `next` 16.5.2, the audit
+clear when upstream ships a patch and you `npm update`. `sharp` has since become a direct dependency
+too (the link-preview picture), at the same version `next` asks for; keep the two in step. (As of 2026-12-23, `next` 16.5.2, the audit
 is clean.)
 
 `--force` "fixes" them by installing `next@9.3.3`.

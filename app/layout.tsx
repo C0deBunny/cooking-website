@@ -4,6 +4,9 @@ import type { Metadata } from "next";
 // import fonts
 import { Alan_Sans, Fraunces, Kalam } from "next/font/google";
 
+// import lib
+import { SITE_NAME } from "@/lib/site";
+
 // import styles
 import "./globals.css";
 
@@ -36,7 +39,8 @@ const fontStrip = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Chique's Swiet Mofo",
+  // Pages that set a title get the site name after it, in the tab and in link previews alike.
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: "Author: C0deBunny",
 };
 

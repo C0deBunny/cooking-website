@@ -2,25 +2,34 @@
 
 A personal recipe website built with **Next.js** to store, organize, and share my mom’s recipes.
 
-The goal of this project is to digitize family recipes and make them easy to browse and search through. Visitors browse; the owner logs in to add recipes directly to the website.
+The goal is to preserve family recipes by turning them into a searchable online cookbook. Instead of
+keeping them scattered across notebooks and papers, everything lives on one simple website. Visitors
+browse; the owner logs in to add and edit recipes.
 
 ---
 
-## ✨ Features
+## ✨ What it does
 
-- 📖 Browse a list of recipes
-- 🔍 Search through recipes
-- 🔐 Secure login for the owner
-- ➕ Upload new recipes, with photos
-- 📱 Responsive design for mobile and desktop
+**For visitors**
 
-_This is the goal. What actually exists today is listed under Built, below._
+- 📖 Browse the recipes as handwritten recipe cards, in a site styled like a scrapbook album
+- 🔍 Search by title and description, and filter by difficulty, total time and tags. A filtered list
+  is a normal link you can share
+- 🍲 Recipe pages with ingredients, a step-by-step method, and photos
+- 🌿 Vegetarian and vegan recipes marked on their cards
+- 🃏 The five most-viewed recipes of the last 30 days on the home page
+- 💬 A shared recipe link shows a scrapbook picture with the photo, time, servings and difficulty
+- 📱 Works on phones, tablets and desktop, in light and dark mode
 
----
+**For the owner, behind a login**
 
-## 🧠 Project Goal
-
-This project aims to preserve family recipes by turning them into a searchable online cookbook. Instead of keeping recipes scattered across notebooks or papers, everything will live in one simple and accessible website.
+- ➕ Create and edit recipes in a four-step wizard with a preview
+- 🖼️ Add a cover photo and a photo per step, cropped to a square in the browser and stored as webp
+- 💾 A half-written new recipe is saved in the browser and restored after a refresh
+- 🗂️ Publish, unpublish, preview and delete recipes
+- 🏷️ Create, rename and delete tags
+- 🔗 Renaming a published recipe keeps its old links working
+- 🧹 Uploaded photos that no recipe uses are cleaned up automatically
 
 ---
 
@@ -34,24 +43,17 @@ This project aims to preserve family recipes by turning them into a searchable o
 
 ---
 
-## ✅ Built
+## 📂 Ideas
 
-- Browsing recipes, and a recipe page with its ingredients, method and photos
-- Login, and an admin area behind it
-- Creating a recipe through a four-step wizard with a live preview, including a cover photo and a
-  photo per step — cropped to a square in the browser and uploaded as webp
-- Managing recipes: publish, unpublish, delete, and preview a draft before it goes live
-- Automatic cleanup of uploaded photos that no recipe references
+Nothing here is planned in detail or promised yet.
 
-## 📂 Planned Features
-
-- **Editing an existing recipe.** The wizard was placed and shaped to be reused for it; the write
-  path already branches on an id. Until then, recipes created before photos existed cannot gain one.
-- **Linking the recipe grid.** Cards on `/recipes` do not link to the recipe page yet.
-- **Recipe tags.** `/admin/tags` is a placeholder with no schema behind it yet.
-- **Search filters.** There is no search of any kind yet.
-- **Admin on a phone.** The admin area is desktop-only — see
-  [docs/known-issues.md](docs/known-issues.md) #6.
+- **Backups** of the recipes and their photos, with a tested way to restore them
+- **Cook mode:** keep the screen on, and tick off ingredients and steps
+- **Servings scaler** that recalculates the ingredient amounts
+- **Better sharing:** photo previews for shared links, recipe data for search engines, and a sitemap
+- **The story behind a recipe:** a notes field in the wizard, shown on the recipe page
+- **Search by ingredient**
+- **Automatic checks** on GitHub: lint, typecheck and a first set of tests
 
 ---
 
@@ -68,6 +70,21 @@ npm run dev
 `.env.local` is required: without it every Supabase client throws at import time and the app will
 not boot. Both values come from the Supabase project's API settings.
 
-There is no local database — `npm run dev` talks to the hosted Supabase project, including its
-storage bucket. Contributor rules, commands and traps live in [CLAUDE.md](CLAUDE.md); the reasoning
-behind them lives in [docs/](docs/).
+> ⚠️ **There is no local database.** `npm run dev` talks to the hosted Supabase project, including
+> its storage bucket, so a change made while developing is a change to the live site. `npm run seed`
+> deletes every recipe in it.
+
+Before committing, run `npm run lint`, `npm run typecheck` and `npm run format`.
+
+---
+
+## 📚 Documentation
+
+- [CLAUDE.md](CLAUDE.md) — the rules, commands and traps to know before changing anything
+- [docs/database-workflow.md](docs/database-workflow.md) — changing and inspecting the database
+- [docs/permission-model.md](docs/permission-model.md) — who can read and write what
+- [docs/image-storage.md](docs/image-storage.md) — how photos are uploaded, stored and removed
+- [docs/rendering-and-caching.md](docs/rendering-and-caching.md) — caching and `Suspense`
+- [docs/toolchain.md](docs/toolchain.md) — tooling problems that look like bugs in the code
+- [docs/known-issues.md](docs/known-issues.md) — known issues and how each was resolved
+- [docs/plans/](docs/plans/) — the plan, decisions and progress log behind each feature

@@ -7,6 +7,11 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-23 — status, checked during the docs audit
+
+- **Status: shipped.** Committed as `4e5c5fc` and merged to `develop` and `main` on 2026-12-20, which
+  closes the "Next" below.
+
 ## 2026-12-20
 
 - Did:
