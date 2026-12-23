@@ -279,15 +279,39 @@ switch RLS on for any new table in `public`. Supabase installed them, not a migr
 drift in the strict sense. They are harmless, though: an `event_trigger` function cannot be called
 through the API. They are also helpful, so they stay unless `db:diff` starts reporting them.
 
-## 10. `components/ui/dropdown-menu.tsx` carries a hand edit that a re-add will undo
+## 10. ~~`components/ui/dropdown-menu.tsx` carries a hand edit that a re-add will undo~~ — RESOLVED
 
 - **Found:** 2026-12-20, adding the menu for the mobile recipe table
-- **Status:** accepted. Decision 11 of `docs/plans/mobile-friendly/decisions.md`
-- **Where:** `components/ui/dropdown-menu.tsx`, line 4
+- **Resolved:** 2026-12-23, by moving the project onto shadcn's `cn` package (`npx shadcn migrate cn`)
+- **Status:** **fixed.** `lib/utils.ts` now re-exports `cn` from the `cn` package, and `clsx` and
+  `tailwind-merge` are gone from `package.json`. A component that imports `cn` from `"cn"` and one
+  that imports it from `@/lib/utils` get the same function, so `npx shadcn add` output needs no
+  hand edit.
+- **Where:** `lib/utils.ts`, `package.json`
 
-The current shadcn registry writes `import { cn } from "cn"` and adds shadcn's `cn` npm package (a
-compiled replacement for `clsx` + `tailwind-merge`) as a dependency. Every other file in
-`components/ui/` imports `cn` from `@/lib/utils`, so that one import was changed by hand and the
-package was not added. **Re-running `npx shadcn add dropdown-menu` brings the `cn` import back** and
-re-adds the dependency. Redo the one-line edit, or decide deliberately to move the whole project
-onto the `cn` package (shadcn ships a migration for it), rather than end up with both.
+Kept as a record. The shadcn registry writes `import { cn } from "cn"` and adds the `cn` npm package
+(a compiled replacement for `clsx` + `tailwind-merge`) as a dependency. This entry treated that as a
+dropdown-menu problem. In fact **every component the registry serves does it**: a 2026-12-23 dry run
+of button, dialog, select, sheet and popover showed the same import. It had already happened once
+before, to `popover.tsx` in `docs/plans/recipes-search-filter/`. Each `shadcn add` meant a hand
+edit, and forgetting one would not have failed anything. `cn` was already in `node_modules` as a
+dependency of the `shadcn` CLI, so a stray `from "cn"` passed typecheck, lint and build, and
+quietly added a second class-merging implementation to the app.
+
+**How the switch was checked.** `cn` merges conflicts slightly differently. `tailwind-merge`
+treats `sr-only`, `truncate` and `place-items-*` / `place-content-*` as overriding the padding,
+size, overflow and alignment classes they imply, and drops those; `cn` keeps them. Three checks
+showed this changes nothing the site renders:
+
+- The old and new merge give identical output for all 199 `cn()` calls in the repo, with every
+  conditional class switched on at once.
+- The only cross-component override that differs is `<SheetHeader className="sr-only">` in
+  `components/ui/sidebar.tsx`'s mobile branch. That branch is unreachable, because `AdminSidebar`
+  passes `collapsible="none"`, and the element is hidden either way.
+- In the production build, the 544 distinct class attributes rendered on every public page and
+  every admin page and wizard step (create and edit) are identical under the old merge.
+
+**The trap now:** `clsx` is still installed, as a dependency of `class-variance-authority`. So
+`import { clsx } from "clsx"` would compile without being a dependency of this project. Use `cn`.
+`dropdown-menu.tsx` and `popover.tsx` still import from `@/lib/utils`. That is harmless, and
+changing them back would be churn.

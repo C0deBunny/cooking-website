@@ -74,7 +74,11 @@ Non-obvious files:
 
 - `proxy.ts` — Next 16's renamed middleware; refreshes the Supabase session cookie.
 - `types/database.ts` — GENERATED, don't hand-edit. Same for `components/ui/` (shadcn: regenerate).
-- `lib/utils.ts` — path must match the `utils` alias in `components.json`.
+- `lib/utils.ts` — path must match the `utils` alias in `components.json`. Its `cn` is a re-export
+  of shadcn's `cn` package, so a component importing `cn` from `"cn"` (as `shadcn add` writes it)
+  and one importing from `@/lib/utils` get the same function. Leave either form alone. Don't bring
+  back `clsx`/`tailwind-merge`: `clsx` still compiles, through `class-variance-authority`, but it is
+  not a dependency of this project. [Known issue 10](docs/known-issues.md).
 - `app/admin/page.tsx` — redirects to `/admin/manage`. **Never link or redirect to `/admin`**; target
   `/admin/manage` directly. The route only survives a hard load — on Vercel, client-router `<Link>`
   navigation and server-action redirects to it both fail, and **it is invisible in dev.** Symptoms
