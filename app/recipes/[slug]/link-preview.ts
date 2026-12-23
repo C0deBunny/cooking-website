@@ -1,8 +1,8 @@
+// import lib
+import { DESIGN_VERSION } from "@/lib/link-preview/metadata";
+
 // import types
 import type { Recipe } from "@/types/recipes";
-
-/** Bump when `LinkPreviewPicture` looks different, so every recipe's picture gets a new address. */
-const DESIGN_VERSION = 1;
 
 /**
  * The address of a recipe's link-preview picture.

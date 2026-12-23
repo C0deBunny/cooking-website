@@ -3,17 +3,17 @@ import { Suspense } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { getRecipeBySlug, getSlugRedirect } from "@/lib/recipes/queries";
+import { ALBUM_VIEWPORT, pictureMetadata } from "@/lib/link-preview/metadata";
 import { SITE_NAME } from "@/lib/site";
 import { linkPreviewUrl } from "./link-preview";
 
 // import components
 import RecipeArticle, { toRecipeView, QUAD_HAIRLINES, RECIPE_BAND_TINT } from "@/components/shared/RecipeArticle";
-import { PICTURE_SIZE } from "./_components/LinkPreviewPicture";
 import RecipeViewBeacon from "./_components/RecipeViewBeacon";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // import types
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 
 /**
  * The public recipe page — the first consumer `recipes.slug` has ever had.
@@ -67,26 +67,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Recipe not found" };
   }
 
-  // What a chat app shows under a shared link. Next fills in og:title, og:description and the
-  // twitter:* copies from the fields here. `summary_large_image` is what makes Discord draw the
-  // picture full width instead of as a thumbnail.
   return {
     title: recipe.title,
     description: recipe.description ?? undefined,
-    openGraph: {
-      type: "article",
-      siteName: SITE_NAME,
-      images: [{ url: linkPreviewUrl(recipe), ...PICTURE_SIZE, type: "image/jpeg", alt: recipe.title }],
-    },
-    twitter: { card: "summary_large_image" },
+    ...pictureMetadata({ url: linkPreviewUrl(recipe), alt: recipe.title, type: "article", siteName: SITE_NAME }),
   };
 }
 
-/**
- * --album-page as hex. Discord paints the bar beside a link preview in this colour; some phone
- * browsers also tint their address bar with it, which is why it is the page's own kraft.
- */
-export const viewport: Viewport = { themeColor: "#e2d3bd" };
+export const viewport = ALBUM_VIEWPORT;
 
 async function RecipeContent({ params }: Props) {
   const { slug } = await params;

@@ -63,10 +63,10 @@ lib/<domain>/actions.ts   writes — "use server". Only async functions may be e
 lib/<domain>/schema.ts    zod schemas + the useActionState state type.
 ```
 
-`lib/auth/`, `lib/recipes/` and `lib/tags/` all follow it in full; follow the same shape for new domains. The one
-exception is `lib/images/`, which holds a single plain module — the shape has no slot for an internal
-server-side write that must not become an endpoint. See the storage rule under Auth & permissions
-before adding a second one.
+`lib/auth/`, `lib/recipes/` and `lib/tags/` all follow it in full; follow the same shape for new domains. Two
+exceptions: `lib/images/` holds a single plain module — the shape has no slot for an internal
+server-side write that must not become an endpoint; see the storage rule under Auth & permissions
+before adding another. And `lib/link-preview/` reads and writes no data at all.
 Route-specific **components** colocate under their route in `_components/`, but domain logic does
 not — recipes are read from three routes.
 
@@ -276,14 +276,21 @@ Cache lifetimes, each request-data trap with the file it bit, and the `/admin` p
 
 ## Link previews
 
-What Discord, WhatsApp and the like show under a shared recipe link: `generateMetadata` in
-`app/recipes/[slug]/page.tsx` sets the text, and `link-preview.jpg/route.tsx` beside it draws the
-picture from `_components/LinkPreviewPicture.tsx`. Four traps, none of which raises an error:
+What Discord, WhatsApp and the like show under a shared link to the home page, `/recipes` or a recipe.
+Each page's metadata sets the text through `pictureMetadata()`, and the `link-preview.jpg/route.tsx`
+beside it draws the picture. The drawings sit in each route's `_components/` and are built from
+`components/link-preview/parts.tsx`; fonts, photos and cache headers are `lib/link-preview/draw.ts`.
+Traps, none of which raises an error:
 
-- **The picture's URL carries a version** (`link-preview.ts`), because it is cached forever by the CDN
-  and by the chat apps. `updated_at` covers recipe edits; **bump `DESIGN_VERSION` when the drawing
-  changes.** That is also why it isn't Next's `opengraph-image` file, whose address is fixed.
-- **The renderer draws WebP as blank space.** Every cover is WebP, so the route converts it to JPEG
+- **Every picture's URL carries a version**, because it is cached forever by the CDN and by the chat
+  apps. `updated_at` covers recipe edits, and `/recipes` adds the ids of the dishes it shows. **Bump
+  `DESIGN_VERSION` (`lib/link-preview/metadata.ts`) when a drawing changes, or when
+  `public/frontPicture.jpg` does.** That is also why these aren't Next's `opengraph-image` files,
+  whose address is fixed.
+- **`/recipes` shows the four most visited dishes, so its picture can change within the hour.** The
+  route caches forever only when the requested version is the current ranking; keep that check, or the
+  CDN stores the wrong dishes under an old address.
+- **The renderer draws WebP as blank space.** Every cover is WebP, so `loadCover()` converts it to JPEG
   first. Don't pass a storage URL straight to its `<img>`.
 - **`clip-path` polygons must have no space after their commas**, or the shape is cut to a stub.
 - **Album colours are restated as hex** — it knows no CSS variables, and `oklch()` throws. Retune a
@@ -328,7 +335,7 @@ _applied_ is not _present_. Check live with `pg_policies`, not by reading the mi
 
 **`lib/images/sweep.ts` must never become a server action**, and nothing in it may be re-exported
 from a `"use server"` file. Every export from one compiles to a public HTTP endpoint, and this one
-deletes files — not creating the endpoint beats defending it. It is why `lib/images/` is the single
+deletes files — not creating the endpoint beats defending it. It is why `lib/images/` is a
 folder under `lib/` without the queries/actions/schema trio; that is deliberate, not an omission.
 Its `after()` in `saveRecipe` also has to stay **above** the `redirect()`, which throws: below that
 line it never registers, and nothing reports it.

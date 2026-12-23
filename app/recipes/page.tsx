@@ -1,11 +1,28 @@
 // import lib
 import { Suspense } from "react";
 import { getRecipes } from "@/lib/recipes/queries";
+import { ALBUM_VIEWPORT, pictureMetadata } from "@/lib/link-preview/metadata";
+import { getPile } from "./link-preview";
 
 // import components
 import RecipeBrowser from "./_components/RecipeBrowser";
 import RecipeGrid from "./_components/RecipeGrid";
 import RecipesShell, { ResultBar, SearchRowPlaceholder } from "./_components/RecipesShell";
+
+// import types
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { version } = await getPile();
+
+  return {
+    title: "Recipes",
+    description: "All my Surinamese, Caribbean and Asian home cooking in one place. Search by name, or filter to find tonight's dinner.",
+    ...pictureMetadata({ url: `/recipes/link-preview.jpg?v=${version}`, alt: "Recipes", type: "website" }),
+  };
+}
+
+export const viewport = ALBUM_VIEWPORT;
 
 export default async function Recipes() {
   const recipes = await getRecipes();
