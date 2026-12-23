@@ -19,6 +19,15 @@ expiry**. `npm run build` prints the window per route, so a route showing `Reval
 That build output is the quickest way to confirm caching is actually on for a route rather than
 assuming it from the source.
 
+Two reads in `lib/recipes/queries.ts` set their own:
+
+- **`getPopularRecipes()` uses `cacheLife("hours")`**, because recording a view must never call
+  `updateTag`. The ranking catches up by itself, at most hourly.
+- **`getPopularRecipes()` and `getSlugRedirect()` drop to `cacheLife("minutes")` when their query
+  fails.** Both return a fallback instead of throwing, and `"use cache"` stores that fallback like any
+  other answer. The short lifetime stops one failed request from being served as the truth for long.
+  Do the same in any cached read that swallows an error.
+
 A cached function may not read cookies, which is why `lib/recipes/queries.ts` uses
 `lib/supabase/public-client.ts` rather than the cookie-backed server client.
 
@@ -29,7 +38,8 @@ Picking the wrong one of these is silent: the page just serves stale data.
 - **`updateTag("recipes")` — server actions only, read-your-own-writes.** The value is fresh on the
   same response, so a form submitter sees their own change. This is what you want for nearly every
   mutation in this project. `lib/recipes/actions.ts` calls it after `save_recipe` returns; follow
-  that.
+  that. `lib/tags/actions.ts` uses the same `recipes` tag, because the cached recipe reads carry tag
+  labels and slugs.
 - **`revalidateTag("recipes", profile)` — marks entries stale for a later background refresh.** The
   second argument is **required** in Next 16, and it does not guarantee freshness on the next read.
   For webhooks and external syncs, not form submissions.
@@ -38,7 +48,8 @@ Picking the wrong one of these is silent: the page just serves stale data.
   call it **alongside**
   `updateTag` and both are load-bearing: `updateTag` kills the cached public reads, without which a
   freshly published recipe stays missing from `/recipes` for the revalidate window, while
-  `revalidatePath` is what stops the manage-page row re-rendering its pre-click state.
+  `revalidatePath` is what stops the manage-page row re-rendering its pre-click state. The tag
+  actions make the same pair of calls, with `/admin/tags` as the path.
 
 A tag and a path are not alternatives — a mutation that changes both a cached read and an uncached
 admin view needs both calls. See the comment above `togglePublished` in `lib/recipes/actions.ts`.

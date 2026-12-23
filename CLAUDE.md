@@ -165,7 +165,7 @@ no hand-kept or derived schema document — it detaches from the real schema.
 - **Don't reintroduce hand-written row types.** `types/recipes.ts` derives from the generated types.
 
 Migration loop, the `db query` escape hatch, destructive-migration gating, and why `save_recipe`
-exists: [docs/database-workflow.md](docs/database-workflow.md). Open schema problems:
+exists: [docs/database-workflow.md](docs/database-workflow.md). Known issues, and how each was closed:
 [docs/known-issues.md](docs/known-issues.md).
 
 ## The recipe wizard

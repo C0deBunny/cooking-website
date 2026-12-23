@@ -7,6 +7,12 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-23 — status, checked during the docs audit
+
+- **The deferred mobile behaviour has shipped** (decision 3), through
+  [mobile-friendly](../mobile-friendly/plan.md) on 2026-12-20. Below `md` the rail becomes a drawer,
+  `AdminMobileNav`, rather than the primitive's own mobile mode that decision 3 expected.
+
 ## 2026-12-15 — closed during the docs audit
 
 - **Status: shipped. Nothing outstanding.** The one open item below — the inconsistent

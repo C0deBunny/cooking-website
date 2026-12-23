@@ -9,6 +9,9 @@ dropped on 2026-12-18 as not worth tracking, and their numbers stay unused. Thei
 lives in [database-workflow.md](database-workflow.md) (non-deferrable ordering constraints) and
 [image-storage.md](image-storage.md) (storage drift and the by-hand bucket query).
 
+**As of 2026-12-23 every entry is resolved.** Some still list residual limits, so read an entry before
+changing the code it names.
+
 Companion to [database-workflow.md](database-workflow.md).
 
 Two larger topics have their own docs rather than an entry here:
@@ -63,7 +66,8 @@ photo uploads.
 **Rejected on the way**, for the record: a "restore draft?" prompt (restoring before anything can be
 typed removes the question of what a restore does to a wizard already in use); `beforeunload` alone
 (saves nothing); `sessionStorage` (dies with the tab); a database draft (a new table and grants for
-cross-device drafts the desktop-only admin cannot use yet). A real Save Draft button stays rejected
+cross-device drafts the then desktop-only admin could not use; that half of the reason expired on
+2026-12-20, when `/admin` started working on phones, issue 6). A real Save Draft button stays rejected
 for its id trap — a recipe has no id until its first save, so a button that saves and stays has to
 thread the returned id back into the draft, or the second click inserts a second recipe or trips
 23505 on the slug. That is why `saveRecipe` redirects rather than returning. Decisions 1–12 of

@@ -7,6 +7,12 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-23 — status, checked during the docs audit
+
+- **The phone layout has shipped** (decision 14), through
+  [mobile-friendly](../mobile-friendly/plan.md) on 2026-12-20.
+- **Still open:** tickable ingredients (decision 7).
+
 ## 2026-09-11 — implemented, on `feat/recipe-detail-overhaul` (merged into `develop` as `7275aa3`)
 
 - **Did:** the whole plan, in three commits.

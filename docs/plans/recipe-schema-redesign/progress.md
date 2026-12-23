@@ -7,6 +7,14 @@
      - Next: <what remains> / Blocked: <on what>
 -->
 
+## 2026-12-23 — status, checked during the docs audit
+
+- **The two open items in the entry below have shipped:** edit mode
+  ([recipe-edit](../recipe-edit/plan.md), 2026-12-19) and tags ([recipe-tags](../recipe-tags/plan.md),
+  2026-12-20). "Treat tags as undesigned" no longer holds.
+- **Still open:** `notes` has a column and `save_recipe()` accepts it, but the wizard has no field for it
+  and the recipe page does not show it.
+
 ## 2026-12-15 — status, reconstructed during the docs audit
 
 - **Status: shipped.** "Not verified — the authenticated happy path" below has since been exercised
