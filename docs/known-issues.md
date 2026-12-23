@@ -148,23 +148,32 @@ itself: it is `security invoker`, so it is only correct while `authenticated` ca
 **every** row of `recipe_images` and `recipe_steps`. Narrow either SELECT policy and unreadable rows
 start reporting as unreferenced.
 
-## 6. `/admin` on a phone — PARTLY RESOLVED: the photo screens are still unchecked
+## 6. `/admin` on a phone — PARTLY RESOLVED: the cropper's touch fix needs a real-phone check
 
 - **Found:** 2026-08-06, designing the recipe-images work
 - **Partly resolved:** 2026-12-20, by `docs/plans/mobile-friendly/`
-- **Status:** **the layout works on a phone; taking photos on one is still unverified.** The rail
+- **Status:** **the layout works on a phone; the cropper is fixed but not yet confirmed on one.** The rail
   turns into a ☰ drawer below `md`, the recipe table folds to priority columns and a ⋯ menu, and the
   wizard's stepper, ingredient and step rows reflow below `sm`. Measured at 360/390/768px, no admin
-  page scrolls sideways. What decision 28 of `docs/plans/recipe-images/decisions.md` deferred is
-  still open: `CropDialog` has not been tried with a finger, and `PreviewRail` is still hidden below
-  1024px (the Review step shows the same article full-width, so nothing is lost).
+  page scrolls sideways. `PreviewRail` is still hidden below 1024px (the Review step shows the same
+  article full-width, so nothing is lost).
 - **Where:** `recipe-wizard/CropDialog.tsx`, `recipe-wizard/PreviewRail.tsx`
 
-The tension worth writing down is still that **the photos come from a phone.** The upload pipeline
-compresses in the browser precisely because a phone photo is 4–12MB. With the layout fixed, a phone
-can now reach the photo field, so the remaining question is whether the cropper's drag surface
-fights browser chrome under a thumb. Check that on a real device before relying on it. Before
-2026-12-20 the only workable place to run the pipeline was a laptop.
+It matters because **the photos come from a phone**: the upload pipeline compresses in the browser
+precisely because a phone photo is 4–12MB.
+
+**The cropper did fight the browser.** The owner tried it with a finger on 2026-12-23. The stage
+handled pointer events but never set `touch-action`, so the browser took each drag for a scroll and
+fired `pointercancel` after a few moves. It also tracked a single pointer, so a second finger made the
+photo jump. Fixed the same day, the way `react-easy-crop` does it:
+
+- `touch-none` (`touch-action: none`) on the stage. `cropperjs` and `react-image-crop` ship this too.
+- A non-passive `touchmove` listener that calls `preventDefault()`, as a backstop for iOS Safari.
+- Two-finger pinch zoom, anchored on the midpoint of the fingers.
+
+Checked with emulated touch in desktop Chromium: a 60px drag moves the photo 60px, and with the fix
+switched off the same drag is cancelled after 3 moves. That is not a real phone, so close this entry
+once drag and pinch are confirmed on one.
 
 ## 7. ~~An existing recipe cannot gain a cover photo~~ — RESOLVED
 
@@ -279,15 +288,39 @@ switch RLS on for any new table in `public`. Supabase installed them, not a migr
 drift in the strict sense. They are harmless, though: an `event_trigger` function cannot be called
 through the API. They are also helpful, so they stay unless `db:diff` starts reporting them.
 
-## 10. `components/ui/dropdown-menu.tsx` carries a hand edit that a re-add will undo
+## 10. ~~`components/ui/dropdown-menu.tsx` carries a hand edit that a re-add will undo~~ — RESOLVED
 
 - **Found:** 2026-12-20, adding the menu for the mobile recipe table
-- **Status:** accepted. Decision 11 of `docs/plans/mobile-friendly/decisions.md`
-- **Where:** `components/ui/dropdown-menu.tsx`, line 4
+- **Resolved:** 2026-12-23, by moving the project onto shadcn's `cn` package (`npx shadcn migrate cn`)
+- **Status:** **fixed.** `lib/utils.ts` now re-exports `cn` from the `cn` package, and `clsx` and
+  `tailwind-merge` are gone from `package.json`. A component that imports `cn` from `"cn"` and one
+  that imports it from `@/lib/utils` get the same function, so `npx shadcn add` output needs no
+  hand edit.
+- **Where:** `lib/utils.ts`, `package.json`
 
-The current shadcn registry writes `import { cn } from "cn"` and adds shadcn's `cn` npm package (a
-compiled replacement for `clsx` + `tailwind-merge`) as a dependency. Every other file in
-`components/ui/` imports `cn` from `@/lib/utils`, so that one import was changed by hand and the
-package was not added. **Re-running `npx shadcn add dropdown-menu` brings the `cn` import back** and
-re-adds the dependency. Redo the one-line edit, or decide deliberately to move the whole project
-onto the `cn` package (shadcn ships a migration for it), rather than end up with both.
+Kept as a record. The shadcn registry writes `import { cn } from "cn"` and adds the `cn` npm package
+(a compiled replacement for `clsx` + `tailwind-merge`) as a dependency. This entry treated that as a
+dropdown-menu problem. In fact **every component the registry serves does it**: a 2026-12-23 dry run
+of button, dialog, select, sheet and popover showed the same import. It had already happened once
+before, to `popover.tsx` in `docs/plans/recipes-search-filter/`. Each `shadcn add` meant a hand
+edit, and forgetting one would not have failed anything. `cn` was already in `node_modules` as a
+dependency of the `shadcn` CLI, so a stray `from "cn"` passed typecheck, lint and build, and
+quietly added a second class-merging implementation to the app.
+
+**How the switch was checked.** `cn` merges conflicts slightly differently. `tailwind-merge`
+treats `sr-only`, `truncate` and `place-items-*` / `place-content-*` as overriding the padding,
+size, overflow and alignment classes they imply, and drops those; `cn` keeps them. Three checks
+showed this changes nothing the site renders:
+
+- The old and new merge give identical output for all 199 `cn()` calls in the repo, with every
+  conditional class switched on at once.
+- The only cross-component override that differs is `<SheetHeader className="sr-only">` in
+  `components/ui/sidebar.tsx`'s mobile branch. That branch is unreachable, because `AdminSidebar`
+  passes `collapsible="none"`, and the element is hidden either way.
+- In the production build, the 544 distinct class attributes rendered on every public page and
+  every admin page and wizard step (create and edit) are identical under the old merge.
+
+**The trap now:** `clsx` is still installed, as a dependency of `class-variance-authority`. So
+`import { clsx } from "clsx"` would compile without being a dependency of this project. Use `cn`.
+`dropdown-menu.tsx` and `popover.tsx` still import from `@/lib/utils`. That is harmless, and
+changing them back would be churn.

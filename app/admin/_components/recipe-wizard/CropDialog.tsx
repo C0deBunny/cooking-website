@@ -13,8 +13,8 @@ import { Slider } from "@/components/ui/slider";
 import type { CropRect } from "./upload";
 
 /**
- * The 1:1 crop picker. Drag or arrow-key to position, wheel or slider to zoom, confirm to get a
- * source rectangle back.
+ * The 1:1 crop picker. Drag or arrow-key to position; pinch, wheel or slider to zoom; confirm to
+ * get a source rectangle back.
  *
  * **Cropping here is what makes every surface downstream simple.** Because the stored file is
  * already the final framing, nothing crops it again — which deletes the aspect check, the "this
@@ -102,6 +102,9 @@ export default function CropDialog({ bitmap, onConfirm, onCancel }: Props) {
     else write();
   }, []);
 
+  /** Every finger (or the mouse) currently down on the stage, by `pointerId`. One drags, two pinch. */
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+
   const apply = useCallback(() => {
     const canvas = imageRef.current;
     if (!canvas) return;
@@ -155,8 +158,11 @@ export default function CropDialog({ bitmap, onConfirm, onCancel }: Props) {
   useEffect(() => {
     if (!bitmap) return;
 
+    // A dialog closed mid-drag never saw that finger lift.
+    pointers.current.clear();
+
     let frame = 0;
-    let detachWheel: (() => void) | undefined;
+    let detachListeners: (() => void) | undefined;
 
     /**
      * ⚠ Retried on the next frame until **both** the nodes and a non-zero width exist, and the
@@ -227,8 +233,22 @@ export default function CropDialog({ bitmap, onConfirm, onCancel }: Props) {
         zoomTo(view.current.scale * (event.deltaY < 0 ? 1.12 : 1 / 1.12), event.clientX - box.left, event.clientY - box.top);
       }
 
+      /**
+       * The second half of the touch fix, behind `touch-none` on the stage: iOS Safari has a history
+       * of incomplete `touch-action` support, so the scroll is refused here as well. Non-passive for
+       * the same reason as the wheel. Pointer events still fire; only the browser's own gesture is
+       * cancelled.
+       */
+      function onTouchMove(event: TouchEvent) {
+        if (event.cancelable) event.preventDefault();
+      }
+
       stage.addEventListener("wheel", onWheel, { passive: false });
-      detachWheel = () => stage.removeEventListener("wheel", onWheel);
+      stage.addEventListener("touchmove", onTouchMove, { passive: false });
+      detachListeners = () => {
+        stage.removeEventListener("wheel", onWheel);
+        stage.removeEventListener("touchmove", onTouchMove);
+      };
     }
 
     setup();
@@ -239,7 +259,7 @@ export default function CropDialog({ bitmap, onConfirm, onCancel }: Props) {
     // symmetrical rather than relying on that.
     return () => {
       cancelAnimationFrame(frame);
-      detachWheel?.();
+      detachListeners?.();
       clearTimeout(guideTimer.current);
     };
   }, [bitmap, apply, zoomTo]);
@@ -255,34 +275,50 @@ export default function CropDialog({ bitmap, onConfirm, onCancel }: Props) {
     };
   }
 
-  // Pointer events rather than mouse events. /admin is desktop-only by route (decision 28), but
-  // that is a layout decision — hard-coding it into the event names would make it a code one too,
-  // and a trackpad, a pen and a touchscreen all speak this API.
-  const dragging = useRef(false);
-  const last = useRef({ x: 0, y: 0 });
+  // Pointer events rather than mouse events: a mouse, a trackpad, a pen and a finger all speak this
+  // API. For a finger they only work because the stage is `touch-none`. Without it the browser takes
+  // the gesture for a scroll or page zoom a few pixels in and fires `pointercancel`, ending the drag.
+
+  /** Midpoint of the fingers on the stage, and the gap between them (0 when there is only one). */
+  function gesture() {
+    const [a, b = a] = [...pointers.current.values()];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, gap: Math.hypot(a.x - b.x, a.y - b.y) };
+  }
 
   function onPointerDown(event: React.PointerEvent) {
-    dragging.current = true;
-    last.current = { x: event.clientX, y: event.clientY };
+    if (pointers.current.size === 2) return;
+
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     event.currentTarget.setPointerCapture(event.pointerId);
     showGuides(true);
   }
 
   function onPointerMove(event: React.PointerEvent) {
-    if (!dragging.current) return;
+    if (!pointers.current.has(event.pointerId)) return;
 
-    view.current.x += event.clientX - last.current.x;
-    view.current.y += event.clientY - last.current.y;
-    last.current = { x: event.clientX, y: event.clientY };
+    const before = gesture();
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const after = gesture();
+
+    // Pan by how far the midpoint moved, then zoom around where it is now, so the spot between two
+    // fingers stays between them. With one finger the midpoint is the finger: a plain drag.
+    view.current.x += after.x - before.x;
+    view.current.y += after.y - before.y;
+
+    if (before.gap && after.gap) {
+      const box = event.currentTarget.getBoundingClientRect();
+      zoomTo(view.current.scale * (after.gap / before.gap), after.x - box.left, after.y - box.top);
+      return;
+    }
 
     clamp();
     apply();
   }
 
-  function onPointerUp(event: React.PointerEvent) {
-    dragging.current = false;
-    event.currentTarget.releasePointerCapture(event.pointerId);
-    showGuides(false);
+  /** Up and cancel alike. Lifting one finger of a pinch leaves the other dragging, without a jump. */
+  function onPointerEnd(event: React.PointerEvent) {
+    pointers.current.delete(event.pointerId);
+    if (!pointers.current.size) showGuides(false);
   }
 
   /**
@@ -331,7 +367,7 @@ export default function CropDialog({ bitmap, onConfirm, onCancel }: Props) {
           {/* Names the arrow keys, because a control nobody can see is a control nobody uses — and
               because the wheel and the keys are the two things here that are not self-evident from
               the photo sitting under a grab cursor. */}
-          <DialogDescription>Drag or use the arrow keys to move — hold Shift for bigger steps. Scroll or use the slider to zoom. What you see is exactly what gets saved.</DialogDescription>
+          <DialogDescription>Drag or use the arrow keys to move — hold Shift for bigger steps. Pinch, scroll or use the slider to zoom. What you see is exactly what gets saved.</DialogDescription>
         </DialogHeader>
 
         {/* Focusable, with a role and a name, so the arrow-key pan is reachable: a bare `div` is
@@ -344,13 +380,10 @@ export default function CropDialog({ bitmap, onConfirm, onCancel }: Props) {
           tabIndex={0}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={() => {
-            dragging.current = false;
-            showGuides(false);
-          }}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
           onKeyDown={onKeyDown}
-          className="group relative aspect-square w-full cursor-grab overflow-hidden rounded-xl bg-foreground/5 ring-ring/50 select-none focus-visible:ring-3 focus-visible:outline-hidden active:cursor-grabbing"
+          className="group relative aspect-square w-full cursor-grab touch-none overflow-hidden rounded-xl bg-foreground/5 ring-ring/50 select-none focus-visible:ring-3 focus-visible:outline-hidden active:cursor-grabbing"
         >
           {/* No `transform` in this style object on purpose — it is written imperatively by
               `apply()` above, which is what keeps a drag from re-rendering the dialog per frame. */}

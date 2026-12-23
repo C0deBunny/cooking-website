@@ -150,3 +150,7 @@ The options for decisions 2–7 are drawn as phone mockups in
 - **Trade-off:** a one-line hand edit to a generated file. Re-running `shadcn add dropdown-menu`
   will bring the `cn` import back, so redo the edit. Moving the project onto `cn` is open as its own
   change: shadcn ships a migration for it.
+- **Superseded 2026-12-23:** the project moved onto the `cn` package after all, once it turned out
+  that every registry component, not just this one, imports from `"cn"`. `lib/utils.ts` re-exports
+  it, so both import paths resolve to the same function and the hand edit no longer matters. See
+  known issue 10 in `docs/known-issues.md`.
