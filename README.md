@@ -18,7 +18,7 @@ browse; the owner logs in to add and edit recipes.
 - 🍲 Recipe pages with ingredients, a step-by-step method, and photos
 - 🌿 Vegetarian and vegan recipes marked on their cards
 - 🃏 The five most-viewed recipes of the last 30 days on the home page
-- 💬 A shared recipe link shows a scrapbook picture with the photo, time, servings and difficulty
+- 💬 Shared links show a scrapbook picture: the portrait for the home page, the most visited dishes for the recipe list, and the photo, time, servings and difficulty for a recipe
 - 📱 Works on phones, tablets and desktop, in light and dark mode
 
 **For the owner, behind a login**
@@ -50,7 +50,7 @@ Nothing here is planned in detail or promised yet.
 - **Backups** of the recipes and their photos, with a tested way to restore them
 - **Cook mode:** keep the screen on, and tick off ingredients and steps
 - **Servings scaler** that recalculates the ingredient amounts
-- **Better sharing:** photo previews for shared links, recipe data for search engines, and a sitemap
+- **Better sharing:** recipe data for search engines, and a sitemap
 - **The story behind a recipe:** a notes field in the wizard, shown on the recipe page
 - **Search by ingredient**
 - **Automatic checks** on GitHub: lint, typecheck and a first set of tests

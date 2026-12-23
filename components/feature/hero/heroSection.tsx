@@ -1,4 +1,6 @@
 // import lib
+import { SITE_BLURB } from "@/lib/site";
+
 // import components
 import Image from "next/image";
 import { Camera } from "lucide-react";
@@ -50,7 +52,7 @@ export default function HeroSection() {
           </h1>
 
           <LinedScrap className="mt-6 max-w-[340px] rotate-[0.8deg]">
-            <p>Surinamese, Caribbean and Asian home cooking that brings warmth to your table. Every recipe tested in my own kitchen!</p>
+            <p>{SITE_BLURB}</p>
           </LinedScrap>
 
           <div className="mt-7 flex items-center gap-6">
@@ -85,7 +87,10 @@ export default function HeroSection() {
           </Polaroid>
 
           <Polaroid tape="mint" caption="Chiquetha ♥" className="z-2 mr-2 ml-auto w-56 rotate-3 sm:mr-6 sm:w-64 lg:w-72">
-            {/* The hero's LCP image, so eager + high fetch priority (`priority` is deprecated in Next
+            {/* ⚠ This file is also in the home page's link preview: replace it and bump DESIGN_VERSION in
+                lib/link-preview/metadata.ts, or chat apps keep the old portrait.
+
+                The hero's LCP image, so eager + high fetch priority (`priority` is deprecated in Next
                 16). Once BACK_PHOTO is set, check the LCP again: the back polaroid was picked over
                 this one on wide screens when it held a recipe photo, and then both need eager
                 loading and no `preload` — Next's image docs rule that out when the LCP varies by
