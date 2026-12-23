@@ -274,6 +274,24 @@ leaves photos to the sweep; never delete a draft's paths, a saved recipe may sha
 Cache lifetimes, each request-data trap with the file it bit, and the `/admin` prerender trade-off:
 [docs/rendering-and-caching.md](docs/rendering-and-caching.md).
 
+## Link previews
+
+What Discord, WhatsApp and the like show under a shared recipe link: `generateMetadata` in
+`app/recipes/[slug]/page.tsx` sets the text, and `link-preview.jpg/route.tsx` beside it draws the
+picture from `_components/LinkPreviewPicture.tsx`. Four traps, none of which raises an error:
+
+- **The picture's URL carries a version** (`link-preview.ts`), because it is cached forever by the CDN
+  and by the chat apps. `updated_at` covers recipe edits; **bump `DESIGN_VERSION` when the drawing
+  changes.** That is also why it isn't Next's `opengraph-image` file, whose address is fixed.
+- **The renderer draws WebP as blank space.** Every cover is WebP, so the route converts it to JPEG
+  first. Don't pass a storage URL straight to its `<img>`.
+- **`clip-path` polygons must have no space after their commas**, or the shape is cut to a stub.
+- **Album colours are restated as hex** — it knows no CSS variables, and `oklch()` throws. Retune a
+  token in `globals.css` and copy it there.
+
+Fonts are TTFs in `assets/link-preview/`; it cannot read the site's woff2. Test with
+`curl -A Discordbot`, and open the picture itself — a 200 says nothing about how it looks.
+
 ## Auth & permissions
 
 - **Writes** — every mutating action calls `await requireUser()` before touching the database. Keep
