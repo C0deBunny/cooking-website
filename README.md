@@ -18,6 +18,7 @@ browse; the owner logs in to add and edit recipes.
 - 🍲 Recipe pages with ingredients, a step-by-step method, and photos
 - 🌿 Vegetarian and vegan recipes marked on their cards
 - 🃏 The five most-viewed recipes of the last 30 days on the home page
+- 💬 A shared recipe link shows a scrapbook picture with the photo, time, servings and difficulty
 - 📱 Works on phones, tablets and desktop, in light and dark mode
 
 **For the owner, behind a login**
