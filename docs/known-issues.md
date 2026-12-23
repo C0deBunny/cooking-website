@@ -148,18 +148,19 @@ itself: it is `security invoker`, so it is only correct while `authenticated` ca
 **every** row of `recipe_images` and `recipe_steps`. Narrow either SELECT policy and unreadable rows
 start reporting as unreferenced.
 
-## 6. `/admin` on a phone — PARTLY RESOLVED: the cropper's touch fix needs a real-phone check
+## 6. ~~`/admin` on a phone~~ — RESOLVED
 
 - **Found:** 2026-08-06, designing the recipe-images work
-- **Partly resolved:** 2026-12-20, by `docs/plans/mobile-friendly/`
-- **Status:** **the layout works on a phone; the cropper is fixed but not yet confirmed on one.** The rail
+- **Resolved:** 2026-12-23. The layout on 2026-12-20, by `docs/plans/mobile-friendly/`; the cropper by
+  the touch fix below
+- **Status:** **fixed, and the cropper is confirmed on the owner's phone.** The rail
   turns into a ☰ drawer below `md`, the recipe table folds to priority columns and a ⋯ menu, and the
   wizard's stepper, ingredient and step rows reflow below `sm`. Measured at 360/390/768px, no admin
-  page scrolls sideways. `PreviewRail` is still hidden below 1024px (the Review step shows the same
+  page scrolls sideways. `PreviewRail` stays hidden below 1024px (the Review step shows the same
   article full-width, so nothing is lost).
 - **Where:** `recipe-wizard/CropDialog.tsx`, `recipe-wizard/PreviewRail.tsx`
 
-It matters because **the photos come from a phone**: the upload pipeline compresses in the browser
+Kept as a record. It mattered because **the photos come from a phone**: the upload pipeline compresses in the browser
 precisely because a phone photo is 4–12MB.
 
 **The cropper did fight the browser.** The owner tried it with a finger on 2026-12-23. The stage
@@ -172,8 +173,8 @@ photo jump. Fixed the same day, the way `react-easy-crop` does it:
 - Two-finger pinch zoom, anchored on the midpoint of the fingers.
 
 Checked with emulated touch in desktop Chromium: a 60px drag moves the photo 60px, and with the fix
-switched off the same drag is cancelled after 3 moves. That is not a real phone, so close this entry
-once drag and pinch are confirmed on one.
+switched off the same drag is cancelled after 3 moves. The owner then confirmed it on a real phone,
+on production, the same day.
 
 ## 7. ~~An existing recipe cannot gain a cover photo~~ — RESOLVED
 
